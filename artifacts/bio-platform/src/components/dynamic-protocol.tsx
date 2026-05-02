@@ -20,7 +20,7 @@ export function DynamicProtocol({ viewMode }: { viewMode: ViewMode }) {
   const [rationaleOpen, setRationaleOpen] = useState(false);
 
   const handleGenerate = () => {
-    generatePlan.mutate(undefined, {
+    generatePlan.mutate({ data: { viewMode } }, {
       onSuccess: () => {
         queryClient.invalidateQueries({ queryKey: getGetTodayPlanQueryKey() });
         queryClient.invalidateQueries({ queryKey: getGetDashboardSummaryQueryKey() });

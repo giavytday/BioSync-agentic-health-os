@@ -12,6 +12,8 @@ export * from "./dailyActionPlan";
 export * from "./dashboardSummary";
 export * from "./emotionalLog";
 export * from "./errorResponse";
+export * from "./generateAgentPlanBody";
+export * from "./generateAgentPlanBodyViewMode";
 export * from "./healthStatus";
 export * from "./listBiometricsParams";
 export * from "./simulateBiometricsBody";

@@ -119,6 +119,14 @@ export const SimulateBiometricsResponse = zod.object({
 /**
  * @summary Run the AI agent engine to generate today's dynamic plan
  */
+export const generateAgentPlanBodyViewModeDefault = `PRO`;
+
+export const GenerateAgentPlanBody = zod.object({
+  viewMode: zod
+    .enum(["PRO", "FLOW"])
+    .default(generateAgentPlanBodyViewModeDefault),
+});
+
 export const GenerateAgentPlanResponse = zod.object({
   id: zod.number(),
   nervousSystemState: zod.string(),

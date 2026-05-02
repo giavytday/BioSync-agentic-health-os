@@ -56,6 +56,18 @@ export interface CreateEmotionalCheckinBody {
   stressLevel: number;
 }
 
+export type GenerateAgentPlanBodyViewMode =
+  (typeof GenerateAgentPlanBodyViewMode)[keyof typeof GenerateAgentPlanBodyViewMode];
+
+export const GenerateAgentPlanBodyViewMode = {
+  PRO: "PRO",
+  FLOW: "FLOW",
+} as const;
+
+export interface GenerateAgentPlanBody {
+  viewMode?: GenerateAgentPlanBodyViewMode;
+}
+
 export type SimulateBiometricsBodyScenario =
   (typeof SimulateBiometricsBodyScenario)[keyof typeof SimulateBiometricsBodyScenario];
 

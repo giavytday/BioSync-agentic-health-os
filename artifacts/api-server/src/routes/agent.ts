@@ -11,6 +11,17 @@ const DEFAULT_PROTOCOL = {
   rest: "7-8 hours sleep, 10-minute evening wind-down",
 };
 
+const JSON_SCHEMA_REMINDER = `You MUST respond with valid JSON only, using exactly these keys:
+{
+  "adjustedExercise": string,
+  "exerciseChanged": boolean,
+  "adjustedDiet": string,
+  "dietChanged": boolean,
+  "adjustedRest": string,
+  "restChanged": boolean,
+  "supervisorRationale": string
+}`;
+
 function deriveNervousSystemState(hrv: number, sleep: number, stress: number): string {
   const score = (hrv / 100) * 40 + (sleep / 100) * 30 + ((10 - stress) / 10) * 30;
   if (score >= 70) return "Parasympathetic Dominant — High Recovery";
@@ -19,7 +30,21 @@ function deriveNervousSystemState(hrv: number, sleep: number, stress: number): s
   return "Sympathetic Overdrive — Critical Recovery Needed";
 }
 
+function buildSystemPersona(viewMode: string): string {
+  if (viewMode === "FLOW") {
+    return `Act as an empathetic, supportive, and mainstream health coach. Explain protocol changes in simple, encouraging, everyday language. DO NOT use complex medical acronyms (like HRV, parasympathetic, VO2 max, etc.). Focus purely on how the user will feel and what simple actions they need to take. Keep the supervisorRationale friendly and motivating — written like a message from a caring friend, not a clinician.
+
+${JSON_SCHEMA_REMINDER}`;
+  }
+
+  return `You are an elite Agentic Health Supervisor for a bio-individuality optimization platform. Provide strict physiological reasoning for protocol changes using precise medical terminology (e.g., parasympathetic tone, glucose spikes, HRV ms, sympathetic activation). The supervisorRationale must be 2-3 clinical sentences citing exact biomarker values.
+
+${JSON_SCHEMA_REMINDER}`;
+}
+
 router.post("/agent/generate-plan", async (req, res): Promise<void> => {
+  const { viewMode = "PRO" } = (req.body ?? {}) as { viewMode?: string };
+
   const [biometric] = await db
     .select()
     .from(biometricLogsTable)
@@ -43,28 +68,31 @@ router.post("/agent/generate-plan", async (req, res): Promise<void> => {
     biometric.stressIndex
   );
 
-  const completion = await openai.chat.completions.create({
-    model: "gpt-5.4",
-    max_completion_tokens: 1024,
-    response_format: { type: "json_object" },
-    messages: [
-      {
-        role: "system",
-        content: `You are an elite Agentic Health Supervisor for a bio-individuality optimization platform.
-You MUST respond with valid JSON only, using exactly these keys:
-{
-  "adjustedExercise": string,
-  "exerciseChanged": boolean,
-  "adjustedDiet": string,
-  "dietChanged": boolean,
-  "adjustedRest": string,
-  "restChanged": boolean,
-  "supervisorRationale": string
-}`,
-      },
-      {
-        role: "user",
-        content: `USER'S STATIC BASELINE PLAN:
+  const systemPersona = buildSystemPersona(viewMode);
+
+  const userPrompt =
+    viewMode === "FLOW"
+      ? `USER'S DEFAULT PLAN:
+- Exercise: ${DEFAULT_PROTOCOL.exercise}
+- Nutrition: ${DEFAULT_PROTOCOL.diet}
+- Rest: ${DEFAULT_PROTOCOL.rest}
+
+HOW THE USER IS FEELING TODAY:
+- Energy level: ${Math.round((biometric.recoveryScore / 100) * 10)}/10
+- Sleep quality: ${biometric.sleepScore}/100
+- Stress level: ${biometric.stressIndex}/10
+- Body stress signals: ${nervousSystemState.split(" — ")[1] ?? nervousSystemState}
+${emotional ? `- They said: "${emotional.content}" (stress: ${emotional.stressLevel}/10, feeling: ${emotional.dominantEmotion})` : "- No check-in logged today"}
+
+COACHING RULES — adapt the plan based on how the user feels:
+- If they seem tired or stressed → suggest lighter, restorative movement and comfort-focused nutrition
+- If they seem energized and rested → encourage them to stick with the plan or go a little harder
+- If stress is very high → focus on calming activities and nourishing food
+- Keep all language warm, simple, and action-oriented
+- Set exerciseChanged/dietChanged/restChanged to true ONLY when you actually change something
+
+Write the supervisorRationale as if you're sending a supportive text message. 1-2 sentences max.`
+      : `USER'S STATIC BASELINE PLAN:
 - Exercise: ${DEFAULT_PROTOCOL.exercise}
 - Diet: ${DEFAULT_PROTOCOL.diet}
 - Rest: ${DEFAULT_PROTOCOL.rest}
@@ -87,8 +115,15 @@ AGENTIC RULES — apply aggressively based on biomarker signals:
 - Treat emotional check-in as a valid physiological signal — high stress text = downgrade physical load
 - Set exerciseChanged/dietChanged/restChanged to true ONLY when you actually alter the protocol
 
-Analyze this N=1 state and output a highly personalized adjusted plan. The supervisorRationale must be 2-3 clinical sentences explaining exactly why each change was made based on the specific biomarker values.`,
-      },
+Analyze this N=1 state and output a highly personalized adjusted plan. The supervisorRationale must be 2-3 clinical sentences explaining exactly why each change was made based on the specific biomarker values.`;
+
+  const completion = await openai.chat.completions.create({
+    model: "gpt-5.4",
+    max_completion_tokens: 1024,
+    response_format: { type: "json_object" },
+    messages: [
+      { role: "system", content: systemPersona },
+      { role: "user", content: userPrompt },
     ],
   });
 

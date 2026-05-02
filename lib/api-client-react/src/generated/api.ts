@@ -23,6 +23,7 @@ import type {
   DashboardSummary,
   EmotionalLog,
   ErrorResponse,
+  GenerateAgentPlanBody,
   HealthStatus,
   ListBiometricsParams,
   SimulateBiometricsBody,
@@ -612,11 +613,14 @@ export const getGenerateAgentPlanUrl = () => {
 };
 
 export const generateAgentPlan = async (
+  generateAgentPlanBody?: GenerateAgentPlanBody,
   options?: RequestInit,
 ): Promise<DailyActionPlan> => {
   return customFetch<DailyActionPlan>(getGenerateAgentPlanUrl(), {
     ...options,
     method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(generateAgentPlanBody),
   });
 };
 
@@ -627,14 +631,14 @@ export const getGenerateAgentPlanMutationOptions = <
   mutation?: UseMutationOptions<
     Awaited<ReturnType<typeof generateAgentPlan>>,
     TError,
-    void,
+    { data: BodyType<GenerateAgentPlanBody> },
     TContext
   >;
   request?: SecondParameter<typeof customFetch>;
 }): UseMutationOptions<
   Awaited<ReturnType<typeof generateAgentPlan>>,
   TError,
-  void,
+  { data: BodyType<GenerateAgentPlanBody> },
   TContext
 > => {
   const mutationKey = ["generateAgentPlan"];
@@ -648,9 +652,11 @@ export const getGenerateAgentPlanMutationOptions = <
 
   const mutationFn: MutationFunction<
     Awaited<ReturnType<typeof generateAgentPlan>>,
-    void
-  > = () => {
-    return generateAgentPlan(requestOptions);
+    { data: BodyType<GenerateAgentPlanBody> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return generateAgentPlan(data, requestOptions);
   };
 
   return { mutationFn, ...mutationOptions };
@@ -659,7 +665,7 @@ export const getGenerateAgentPlanMutationOptions = <
 export type GenerateAgentPlanMutationResult = NonNullable<
   Awaited<ReturnType<typeof generateAgentPlan>>
 >;
-
+export type GenerateAgentPlanMutationBody = BodyType<GenerateAgentPlanBody>;
 export type GenerateAgentPlanMutationError = ErrorType<ErrorResponse>;
 
 /**
@@ -672,14 +678,14 @@ export const useGenerateAgentPlan = <
   mutation?: UseMutationOptions<
     Awaited<ReturnType<typeof generateAgentPlan>>,
     TError,
-    void,
+    { data: BodyType<GenerateAgentPlanBody> },
     TContext
   >;
   request?: SecondParameter<typeof customFetch>;
 }): UseMutationResult<
   Awaited<ReturnType<typeof generateAgentPlan>>,
   TError,
-  void,
+  { data: BodyType<GenerateAgentPlanBody> },
   TContext
 > => {
   return useMutation(getGenerateAgentPlanMutationOptions(options));

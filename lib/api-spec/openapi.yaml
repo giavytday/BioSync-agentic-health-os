@@ -155,6 +155,12 @@ paths:
       operationId: generateAgentPlan
       tags: [agent]
       summary: Run the AI agent engine to generate today's dynamic plan
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GenerateAgentPlanBody"
       responses:
         "200":
           description: Generated plan
@@ -317,6 +323,14 @@ components:
       required:
         - content
         - stressLevel
+
+    GenerateAgentPlanBody:
+      type: object
+      properties:
+        viewMode:
+          type: string
+          enum: [PRO, FLOW]
+          default: PRO
 
     SimulateBiometricsBody:
       type: object
