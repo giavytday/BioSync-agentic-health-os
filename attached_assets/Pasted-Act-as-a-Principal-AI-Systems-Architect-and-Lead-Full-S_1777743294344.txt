@@ -1,0 +1,41 @@
+Act as a Principal AI Systems Architect and Lead Full-Stack Developer. Your goal is to build the MVP for an "Agentic Bio-Individuality Platform" that hyper-personalizes preventative health, diet, and emotional well-being based on continuous time-series data. 
+
+Avoid building a static "fitness tracker." This must be an agentic system that adjusts a user's daily schedule dynamically.
+
+TECH STACK:
+- Next.js (App Router), TypeScript, Tailwind CSS, Shadcn UI
+- Prisma ORM with PostgreSQL
+- Vercel AI SDK 
+
+PROJECT REQUIREMENTS & FILE STRUCTURE:
+
+1. DATABASE SCHEMA (Prisma):
+Create a schema that captures the "N=1" user state. Include models for:
+- UserProfile (baseline metrics)
+- BiometricLog (time-series mock data: HRV, Sleep Score, Glucose spikes)
+- EmotionalLog (text-based check-ins, stress levels)
+- DailyActionPlan (the AI's dynamically generated schedule: Exercise, Diet, Rest)
+
+2. MOCK DATA GENERATOR (API Route):
+Create an API route `/api/simulate-biometrics` that generates random but realistic health data for the current day (e.g., simulating a "bad sleep, high stress" day vs. a "high recovery" day). 
+
+3. THE AGENTIC ENGINE (AI Logic Route):
+Create a core AI orchestration route `/api/agent-engine`. This route must:
+- Fetch the user's latest BiometricLog and EmotionalLog from the database.
+- Feed this data into an LLM prompt acting as a "Health Supervisor."
+- The Supervisor must output a structured JSON response adjusting the user's day. 
+  * Example logic: IF sleep < 60 AND stress is HIGH -> Change "Heavy Lifting" to "Zone 2 Somatic Walk" AND recommend an anti-inflammatory dinner.
+
+4. THE "ANTI-DASHBOARD" UI (Frontend):
+Create a clean, minimalist Next.js dashboard that displays:
+- A "Current Nervous System State" widget (displaying the mock biometrics).
+- A "Dynamic Daily Protocol" section. This must visually show how the AI has *altered* the user's day based on their current state (e.g., crossing out a scheduled hard workout and replacing it with recovery protocols).
+- A simple text input for "Emotional Check-in" that instantly triggers the AI to recalculate the day's plan.
+
+EXECUTION STEPS FOR YOU (THE AI):
+1. First, set up the `schema.prisma` file and give me the command to push it to the Replit database.
+2. Second, build the API routes for data simulation and AI generation.
+3. Third, build the frontend UI components.
+4. Keep all styling clean, dark-mode preferred, and highly modern. 
+
+Do not explain what you are going to do. Just write the code, scaffold the files, and guide me through the deployment steps one by one.

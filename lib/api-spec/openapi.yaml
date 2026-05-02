@@ -3,20 +3,29 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Agentic Bio-Individuality Platform API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: biometrics
+    description: Biometric log operations
+  - name: emotional
+    description: Emotional check-in operations
+  - name: plan
+    description: Daily action plan operations
+  - name: simulate
+    description: Data simulation operations
+  - name: agent
+    description: AI agent engine operations
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +33,155 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /biometrics/latest:
+    get:
+      operationId: getLatestBiometrics
+      tags: [biometrics]
+      summary: Get latest biometric log
+      responses:
+        "200":
+          description: Latest biometric data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BiometricLog"
+        "404":
+          description: No biometric data found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /biometrics:
+    get:
+      operationId: listBiometrics
+      tags: [biometrics]
+      summary: List biometric logs
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 7
+      responses:
+        "200":
+          description: List of biometric logs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/BiometricLog"
+
+  /emotional/checkin:
+    post:
+      operationId: createEmotionalCheckin
+      tags: [emotional]
+      summary: Submit emotional check-in
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateEmotionalCheckinBody"
+      responses:
+        "201":
+          description: Emotional check-in created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EmotionalLog"
+
+  /emotional/latest:
+    get:
+      operationId: getLatestEmotional
+      tags: [emotional]
+      summary: Get latest emotional check-in
+      responses:
+        "200":
+          description: Latest emotional log
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EmotionalLog"
+        "404":
+          description: No emotional log found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /plan/today:
+    get:
+      operationId: getTodayPlan
+      tags: [plan]
+      summary: Get today's dynamic action plan
+      responses:
+        "200":
+          description: Today's plan
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DailyActionPlan"
+        "404":
+          description: No plan generated yet
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /simulate:
+    post:
+      operationId: simulateBiometrics
+      tags: [simulate]
+      summary: Simulate biometric data for today
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SimulateBiometricsBody"
+      responses:
+        "200":
+          description: Simulated biometric log
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BiometricLog"
+
+  /agent/generate-plan:
+    post:
+      operationId: generateAgentPlan
+      tags: [agent]
+      summary: Run the AI agent engine to generate today's dynamic plan
+      responses:
+        "200":
+          description: Generated plan
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DailyActionPlan"
+        "400":
+          description: Missing required data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /dashboard/summary:
+    get:
+      operationId: getDashboardSummary
+      tags: [agent]
+      summary: Get aggregated dashboard summary (nervous system state, trends)
+      responses:
+        "200":
+          description: Dashboard summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +192,168 @@ components:
       required:
         - status
 
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+
+    BiometricLog:
+      type: object
+      properties:
+        id:
+          type: integer
+        hrvScore:
+          type: number
+        sleepScore:
+          type: number
+        glucoseLevel:
+          type: number
+        restingHeartRate:
+          type: number
+        recoveryScore:
+          type: number
+        stressIndex:
+          type: number
+        scenario:
+          type: string
+        recordedAt:
+          type: string
+          format: date-time
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - hrvScore
+        - sleepScore
+        - glucoseLevel
+        - restingHeartRate
+        - recoveryScore
+        - stressIndex
+        - scenario
+        - recordedAt
+        - createdAt
+
+    EmotionalLog:
+      type: object
+      properties:
+        id:
+          type: integer
+        content:
+          type: string
+        stressLevel:
+          type: integer
+        dominantEmotion:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - content
+        - stressLevel
+        - dominantEmotion
+        - createdAt
+
+    DailyActionPlan:
+      type: object
+      properties:
+        id:
+          type: integer
+        nervousSystemState:
+          type: string
+        originalExercise:
+          type: string
+        adjustedExercise:
+          type: string
+        exerciseChanged:
+          type: boolean
+        originalDiet:
+          type: string
+        adjustedDiet:
+          type: string
+        dietChanged:
+          type: boolean
+        originalRest:
+          type: string
+        adjustedRest:
+          type: string
+        restChanged:
+          type: boolean
+        supervisorRationale:
+          type: string
+        planDate:
+          type: string
+          format: date-time
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - nervousSystemState
+        - originalExercise
+        - adjustedExercise
+        - exerciseChanged
+        - originalDiet
+        - adjustedDiet
+        - dietChanged
+        - originalRest
+        - adjustedRest
+        - restChanged
+        - supervisorRationale
+        - planDate
+        - createdAt
+
+    CreateEmotionalCheckinBody:
+      type: object
+      properties:
+        content:
+          type: string
+        stressLevel:
+          type: integer
+      required:
+        - content
+        - stressLevel
+
+    SimulateBiometricsBody:
+      type: object
+      properties:
+        scenario:
+          type: string
+          enum: [bad_sleep_high_stress, high_recovery, moderate, random]
+          default: random
+      required:
+        - scenario
+
+    DashboardSummary:
+      type: object
+      properties:
+        nervousSystemState:
+          type: string
+        nervousSystemScore:
+          type: number
+        avgHrv7Days:
+          type: number
+        avgSleep7Days:
+          type: number
+        avgRecovery7Days:
+          type: number
+        currentStressIndex:
+          type: number
+        trend:
+          type: string
+        lastUpdated:
+          type: ["string", "null"]
+          format: date-time
+      required:
+        - nervousSystemState
+        - nervousSystemScore
+        - avgHrv7Days
+        - avgSleep7Days
+        - avgRecovery7Days
+        - currentStressIndex
+        - trend
+        - lastUpdated
