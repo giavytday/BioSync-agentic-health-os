@@ -175,6 +175,36 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
 
+  /user/profile:
+    get:
+      operationId: getUserProfile
+      tags: [user]
+      summary: Get or create the demo user profile
+      responses:
+        "200":
+          description: User profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfile"
+    put:
+      operationId: updateUserProfile
+      tags: [user]
+      summary: Update the demo user profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateUserProfileBody"
+      responses:
+        "200":
+          description: Updated user profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfile"
+
   /dashboard/summary:
     get:
       operationId: getDashboardSummary
@@ -323,6 +353,50 @@ components:
       required:
         - content
         - stressLevel
+
+    UserProfile:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        primaryGoal:
+          type: string
+          enum: [PERFORMANCE, RECOVERY, LONGEVITY]
+        connectedDevice:
+          type: string
+          enum: [OURA, APPLE_HEALTH, NONE]
+        onboardingCompleted:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - name
+        - primaryGoal
+        - connectedDevice
+        - onboardingCompleted
+        - createdAt
+        - updatedAt
+
+    UpdateUserProfileBody:
+      type: object
+      properties:
+        name:
+          type: string
+        primaryGoal:
+          type: string
+          enum: [PERFORMANCE, RECOVERY, LONGEVITY]
+        connectedDevice:
+          type: string
+          enum: [OURA, APPLE_HEALTH, NONE]
+        onboardingCompleted:
+          type: boolean
 
     GenerateAgentPlanBody:
       type: object

@@ -15,6 +15,27 @@ import type { ViewMode } from "@/pages/home";
 const glass =
   "rounded-3xl bg-white/[0.05] backdrop-blur-2xl border border-white/[0.08] shadow-2xl overflow-hidden";
 
+type DeviceKey = "OURA" | "APPLE_HEALTH" | "NONE";
+
+const DEVICE_BADGES: Record<
+  DeviceKey,
+  { label: string; color: string; border: string; glow: string } | null
+> = {
+  OURA: {
+    label: "💍 Oura Ring Active",
+    color: "rgba(167,139,250,0.9)",
+    border: "rgba(167,139,250,0.3)",
+    glow: "rgba(167,139,250,0.15)",
+  },
+  APPLE_HEALTH: {
+    label: "🍎 Apple Health Synced",
+    color: "rgba(52,211,153,0.9)",
+    border: "rgba(52,211,153,0.3)",
+    glow: "rgba(52,211,153,0.12)",
+  },
+  NONE: null,
+};
+
 function VitalChip({
   icon,
   label,
@@ -54,12 +75,19 @@ function VitalChip({
   );
 }
 
-function BodyBattery({ hrv, sleep, recovery, stress }: { hrv: number; sleep: number; recovery: number; stress: number }) {
+function BodyBattery({
+  hrv,
+  sleep,
+  recovery,
+  stress,
+}: {
+  hrv: number;
+  sleep: number;
+  recovery: number;
+  stress: number;
+}) {
   const score = Math.round(
-    (hrv / 150) * 100 * 0.30 +
-    sleep * 0.30 +
-    recovery * 0.25 +
-    ((10 - stress) / 10) * 100 * 0.15
+    (hrv / 150) * 100 * 0.3 + sleep * 0.3 + recovery * 0.25 + ((10 - stress) / 10) * 100 * 0.15
   );
   const capped = Math.min(Math.max(score, 0), 100);
 
@@ -97,29 +125,28 @@ function BodyBattery({ hrv, sleep, recovery, stress }: { hrv: number; sleep: num
 
   return (
     <div className="flex flex-col items-center gap-5 py-4">
-      {/* Circular arc */}
       <div className="relative w-40 h-40 flex items-center justify-center">
         <svg className="absolute inset-0 -rotate-90" width="160" height="160" viewBox="0 0 160 160">
           <circle cx="80" cy="80" r="54" fill="none" stroke="rgba(255,255,255,0.07)" strokeWidth="10" />
           <circle
             cx="80" cy="80" r="54" fill="none"
-            stroke={color}
-            strokeWidth="10"
-            strokeLinecap="round"
-            strokeDasharray={circumference}
-            strokeDashoffset={offset}
+            stroke={color} strokeWidth="10" strokeLinecap="round"
+            strokeDasharray={circumference} strokeDashoffset={offset}
             style={{ filter: `drop-shadow(0 0 10px ${glow})`, transition: "stroke-dashoffset 0.8s ease" }}
           />
         </svg>
         <div className="flex flex-col items-center gap-0.5">
-          <span className="text-4xl font-semibold tracking-tight" style={{ color, textShadow: `0 0 20px ${glow}` }}>
+          <span
+            className="text-4xl font-semibold tracking-tight"
+            style={{ color, textShadow: `0 0 20px ${glow}` }}
+          >
             {capped}
           </span>
-          <span className="text-[10px] font-semibold uppercase tracking-widest text-white/35">readiness</span>
+          <span className="text-[10px] font-semibold uppercase tracking-widest text-white/35">
+            readiness
+          </span>
         </div>
       </div>
-
-      {/* Label + message */}
       <div className="text-center px-4 space-y-2">
         <p className="text-lg font-semibold" style={{ color }}>{label}</p>
         <p className="text-sm text-white/50 leading-relaxed max-w-xs">{message}</p>
@@ -128,7 +155,13 @@ function BodyBattery({ hrv, sleep, recovery, stress }: { hrv: number; sleep: num
   );
 }
 
-export function NervousSystemState({ viewMode }: { viewMode: ViewMode }) {
+export function NervousSystemState({
+  viewMode,
+  connectedDevice = "NONE",
+}: {
+  viewMode: ViewMode;
+  connectedDevice?: string;
+}) {
   const { data: latest, isLoading } = useGetLatestBiometrics();
   const { data: history } = useListBiometrics({ limit: 10 });
   const queryClient = useQueryClient();
@@ -153,7 +186,10 @@ export function NervousSystemState({ viewMode }: { viewMode: ViewMode }) {
     return (
       <div
         className="h-72 rounded-3xl animate-pulse"
-        style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.06)" }}
+        style={{
+          background: "rgba(255,255,255,0.04)",
+          border: "1px solid rgba(255,255,255,0.06)",
+        }}
       />
     );
   }
@@ -197,6 +233,9 @@ export function NervousSystemState({ viewMode }: { viewMode: ViewMode }) {
       ? "rgba(251,191,36,0.9)"
       : "rgba(248,113,113,0.9)";
 
+  const deviceKey = (connectedDevice as DeviceKey) in DEVICE_BADGES ? (connectedDevice as DeviceKey) : "NONE";
+  const badge = DEVICE_BADGES[deviceKey];
+
   const simButtons = [
     { label: "High Stress", scenario: "bad_sleep_high_stress" as const, color: "rgba(248,113,113,0.15)", border: "rgba(248,113,113,0.3)", text: "rgb(248,113,113)" },
     { label: "Recovery", scenario: "high_recovery" as const, color: "rgba(52,211,153,0.12)", border: "rgba(52,211,153,0.3)", text: "rgb(52,211,153)" },
@@ -222,21 +261,45 @@ export function NervousSystemState({ viewMode }: { viewMode: ViewMode }) {
             {viewMode === "FLOW" ? "Daily Readiness" : "Live Telemetry"}
           </span>
         </div>
-        <span
-          className="text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full animate-pulse"
-          style={{
-            background: "rgba(34,211,238,0.08)",
-            border: "1px solid rgba(34,211,238,0.2)",
-            color: "rgba(34,211,238,0.7)",
-          }}
-        >
-          ACTIVE
-        </span>
+
+        <div className="flex items-center gap-2">
+          {/* Device status badge */}
+          {badge && (
+            <div
+              className="flex items-center gap-1.5 px-2.5 py-1 rounded-full"
+              style={{
+                background: badge.glow,
+                border: `1px solid ${badge.border}`,
+              }}
+            >
+              <div
+                className="w-1.5 h-1.5 rounded-full animate-pulse"
+                style={{ background: badge.color, boxShadow: `0 0 5px ${badge.color}` }}
+              />
+              <span
+                className="text-[10px] font-semibold"
+                style={{ color: badge.color }}
+              >
+                {badge.label}
+              </span>
+            </div>
+          )}
+
+          <span
+            className="text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full animate-pulse"
+            style={{
+              background: "rgba(34,211,238,0.08)",
+              border: "1px solid rgba(34,211,238,0.2)",
+              color: "rgba(34,211,238,0.7)",
+            }}
+          >
+            ACTIVE
+          </span>
+        </div>
       </div>
 
       <div className="p-5 space-y-6">
         {viewMode === "FLOW" ? (
-          /* ── FLOW mode: Body Battery widget ── */
           <BodyBattery
             hrv={latest.hrvScore}
             sleep={latest.sleepScore}
@@ -244,7 +307,6 @@ export function NervousSystemState({ viewMode }: { viewMode: ViewMode }) {
             stress={latest.stressIndex}
           />
         ) : (
-          /* ── PRO mode: detailed telemetry ── */
           <>
             {/* HRV Hero */}
             <div className="flex items-end justify-between gap-4">
@@ -277,7 +339,14 @@ export function NervousSystemState({ viewMode }: { viewMode: ViewMode }) {
                 <ResponsiveContainer width="100%" height="100%">
                   <LineChart data={hrvData}>
                     <YAxis domain={["dataMin - 10", "dataMax + 10"]} hide />
-                    <Line type="monotone" dataKey="value" stroke={hrvGlowColor} strokeWidth={2} dot={false} isAnimationActive={false} />
+                    <Line
+                      type="monotone"
+                      dataKey="value"
+                      stroke={hrvGlowColor}
+                      strokeWidth={2}
+                      dot={false}
+                      isAnimationActive={false}
+                    />
                   </LineChart>
                 </ResponsiveContainer>
               </div>
@@ -285,15 +354,39 @@ export function NervousSystemState({ viewMode }: { viewMode: ViewMode }) {
 
             {/* Vitals grid */}
             <div className="grid grid-cols-2 gap-x-6 gap-y-5">
-              <VitalChip icon={<BatteryCharging className="h-3.5 w-3.5" />} label="Recovery" value={latest.recoveryScore} unit="/100" barValue={latest.recoveryScore} barColor="rgba(52,211,153,0.8)" />
-              <VitalChip icon={<Brain className="h-3.5 w-3.5" />} label="Stress Index" value={latest.stressIndex} unit="/10" barValue={(latest.stressIndex / 10) * 100} barColor="rgba(248,113,113,0.8)" />
-              <VitalChip icon={<Activity className="h-3.5 w-3.5" />} label="Resting HR" value={latest.restingHeartRate} unit="bpm" />
-              <VitalChip icon={<Thermometer className="h-3.5 w-3.5" />} label="Glucose" value={latest.glucoseLevel} unit="mg/dL" />
+              <VitalChip
+                icon={<BatteryCharging className="h-3.5 w-3.5" />}
+                label="Recovery"
+                value={latest.recoveryScore}
+                unit="/100"
+                barValue={latest.recoveryScore}
+                barColor="rgba(52,211,153,0.8)"
+              />
+              <VitalChip
+                icon={<Brain className="h-3.5 w-3.5" />}
+                label="Stress Index"
+                value={latest.stressIndex}
+                unit="/10"
+                barValue={(latest.stressIndex / 10) * 100}
+                barColor="rgba(248,113,113,0.8)"
+              />
+              <VitalChip
+                icon={<Activity className="h-3.5 w-3.5" />}
+                label="Resting HR"
+                value={latest.restingHeartRate}
+                unit="bpm"
+              />
+              <VitalChip
+                icon={<Thermometer className="h-3.5 w-3.5" />}
+                label="Glucose"
+                value={latest.glucoseLevel}
+                unit="mg/dL"
+              />
             </div>
           </>
         )}
 
-        {/* Simulation controls — same in both modes */}
+        {/* Simulation controls */}
         <div>
           <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-white/25 mb-3">
             Simulation Controls
@@ -305,7 +398,11 @@ export function NervousSystemState({ viewMode }: { viewMode: ViewMode }) {
                 onClick={() => handleSimulate(btn.scenario)}
                 disabled={simulate.isPending}
                 className="px-4 py-2.5 rounded-xl text-xs font-semibold min-h-[44px] transition-all duration-200 disabled:opacity-50"
-                style={{ background: btn.color, border: `1px solid ${btn.border}`, color: btn.text }}
+                style={{
+                  background: btn.color,
+                  border: `1px solid ${btn.border}`,
+                  color: btn.text,
+                }}
                 data-testid={`button-sim-${btn.scenario}`}
               >
                 {simulate.isPending ? "…" : btn.label}

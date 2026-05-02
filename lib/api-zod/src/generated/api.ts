@@ -145,6 +145,39 @@ export const GenerateAgentPlanResponse = zod.object({
 });
 
 /**
+ * @summary Get or create the demo user profile
+ */
+export const GetUserProfileResponse = zod.object({
+  id: zod.string(),
+  name: zod.string(),
+  primaryGoal: zod.enum(["PERFORMANCE", "RECOVERY", "LONGEVITY"]),
+  connectedDevice: zod.enum(["OURA", "APPLE_HEALTH", "NONE"]),
+  onboardingCompleted: zod.boolean(),
+  createdAt: zod.coerce.date(),
+  updatedAt: zod.coerce.date(),
+});
+
+/**
+ * @summary Update the demo user profile
+ */
+export const UpdateUserProfileBody = zod.object({
+  name: zod.string().optional(),
+  primaryGoal: zod.enum(["PERFORMANCE", "RECOVERY", "LONGEVITY"]).optional(),
+  connectedDevice: zod.enum(["OURA", "APPLE_HEALTH", "NONE"]).optional(),
+  onboardingCompleted: zod.boolean().optional(),
+});
+
+export const UpdateUserProfileResponse = zod.object({
+  id: zod.string(),
+  name: zod.string(),
+  primaryGoal: zod.enum(["PERFORMANCE", "RECOVERY", "LONGEVITY"]),
+  connectedDevice: zod.enum(["OURA", "APPLE_HEALTH", "NONE"]),
+  onboardingCompleted: zod.boolean(),
+  createdAt: zod.coerce.date(),
+  updatedAt: zod.coerce.date(),
+});
+
+/**
  * @summary Get aggregated dashboard summary (nervous system state, trends)
  */
 export const GetDashboardSummaryResponse = zod.object({

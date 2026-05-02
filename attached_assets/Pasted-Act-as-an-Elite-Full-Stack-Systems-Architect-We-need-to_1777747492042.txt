@@ -1,0 +1,35 @@
+Act as an Elite Full-Stack Systems Architect. We need to build a premium "User Profile Onboarding & Mock Hardware Integration" flow. I know we are using Drizzle ORM + Express on the backend, so adapt these instructions to our actual stack.
+
+DO NOT break the existing "Liquid Glass" UI.
+
+1. Database Schema Update (Drizzle)
+Update our user schema to include new fields:
+
+onboardingCompleted (boolean, default false)
+
+primaryGoal (string, e.g., 'PERFORMANCE', 'RECOVERY', 'LONGEVITY')
+
+connectedDevice (string, e.g., 'OURA', 'APPLE_HEALTH', 'NONE')
+
+2. The "First-Touch" Onboarding Modal (UI)
+If onboardingCompleted is false, block the main dashboard with a full-screen, highly blurred glassmorphic overlay (backdrop-blur-3xl bg-black/60).
+
+Inside the overlay, create a sleek onboarding card (bg-white/5 border-white/10 rounded-[32px]) with three steps:
+
+Step 1: "Establish N=1 Baseline" (Text input for Name).
+
+Step 2: "Select Optimization Goal" (Three sleek toggle buttons: Performance, Recovery, Longevity).
+
+Step 3: "Sync Telemetry" (Two large, premium buttons: "Connect Oura Ring" and "Sync Apple Health").
+
+When a user clicks a device button, simulate a 1.5-second loading state (e.g., "Authenticating API..."), then light the button up with a neon accent color to show it's connected.
+
+Add a "Complete Setup" button that saves this data to the backend and hides the modal.
+
+3. Dashboard Integration
+On the main dashboard, add a sleek "Device Status" badge near the top of the Telemetry grid (e.g., a small glass pill that says "🟢 Oura Ring Active" or "🟢 Apple Health Synced" based on the database state).
+
+Ensure the mock biometrics API uses the connectedDevice state. (If Oura, maybe generate slightly more precise mock HRV numbers; if Apple Health, focus on Readiness).
+
+Execution Mandate:
+Write the necessary Drizzle schema updates, Express route modifications, and the React frontend code for the Onboarding Modal. Ensure all transitions are smooth and feel like a premium native iOS app. Do not explain your steps, just provide the necessary code to implement this feature fully.

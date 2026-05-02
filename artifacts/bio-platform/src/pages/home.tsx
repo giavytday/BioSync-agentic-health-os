@@ -1,13 +1,21 @@
 import { useState } from "react";
+import { useGetUserProfile } from "@workspace/api-client-react";
 import { DashboardSummary } from "@/components/dashboard-summary";
 import { NervousSystemState } from "@/components/nervous-system-state";
 import { DynamicProtocol } from "@/components/dynamic-protocol";
 import { EmotionalCheckin } from "@/components/emotional-checkin";
+import { OnboardingModal } from "@/components/onboarding-modal";
 
 export type ViewMode = "PRO" | "FLOW";
 
 export default function Home() {
   const [viewMode, setViewMode] = useState<ViewMode>("PRO");
+  const [forceShowOnboarding, setForceShowOnboarding] = useState(false);
+
+  const { data: profile, isLoading: profileLoading } = useGetUserProfile();
+
+  const showOnboarding =
+    forceShowOnboarding || (!profileLoading && profile && !profile.onboardingCompleted);
 
   return (
     <div className="relative min-h-[100dvh] bg-[#070912] text-white overflow-x-hidden">
@@ -30,7 +38,7 @@ export default function Home() {
               <div className="flex items-center gap-2 mb-1">
                 <div className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse shadow-[0_0_8px_rgba(34,211,238,0.8)]" />
                 <span className="text-[11px] font-semibold uppercase tracking-[0.15em] text-white/40">
-                  Telemetry Active
+                  {profile?.name ? `Welcome back, ${profile.name}` : "Telemetry Active"}
                 </span>
               </div>
               <h1 className="text-2xl md:text-3xl font-semibold tracking-tight text-white truncate">
@@ -39,43 +47,47 @@ export default function Home() {
               </h1>
             </div>
 
-            {/* PRO / FLOW segmented control */}
-            <div
-              className="flex items-center shrink-0 p-1 rounded-full"
-              style={{
-                background: "rgba(255,255,255,0.05)",
-                border: "1px solid rgba(255,255,255,0.1)",
-              }}
-            >
-              {(["PRO", "FLOW"] as ViewMode[]).map((mode) => {
-                const active = viewMode === mode;
-                return (
-                  <button
-                    key={mode}
-                    onClick={() => setViewMode(mode)}
-                    className="relative px-4 py-1.5 rounded-full text-[11px] font-bold tracking-widest transition-all duration-300 min-h-[36px] min-w-[52px]"
-                    style={{
-                      background: active ? "rgba(255,255,255,0.18)" : "transparent",
-                      color: active ? "rgba(255,255,255,0.95)" : "rgba(255,255,255,0.35)",
-                      boxShadow: active ? "0 2px 12px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.15)" : "none",
-                    }}
-                  >
-                    {mode}
-                  </button>
-                );
-              })}
+            <div className="flex items-center gap-2 shrink-0">
+              {/* PRO / FLOW segmented control */}
+              <div
+                className="flex items-center p-1 rounded-full"
+                style={{
+                  background: "rgba(255,255,255,0.05)",
+                  border: "1px solid rgba(255,255,255,0.1)",
+                }}
+              >
+                {(["PRO", "FLOW"] as ViewMode[]).map((mode) => {
+                  const active = viewMode === mode;
+                  return (
+                    <button
+                      key={mode}
+                      onClick={() => setViewMode(mode)}
+                      className="px-4 py-1.5 rounded-full text-[11px] font-bold tracking-widest transition-all duration-300 min-h-[36px] min-w-[52px]"
+                      style={{
+                        background: active ? "rgba(255,255,255,0.18)" : "transparent",
+                        color: active ? "rgba(255,255,255,0.95)" : "rgba(255,255,255,0.35)",
+                        boxShadow: active
+                          ? "0 2px 12px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.15)"
+                          : "none",
+                      }}
+                    >
+                      {mode}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           </div>
         </header>
 
-        {/* Metric carousel — same in both modes */}
+        {/* Metric carousel */}
         <div className="px-4 md:px-8 mb-6">
           <DashboardSummary />
         </div>
 
         {/* Main content stack */}
         <div className="px-4 md:px-8 space-y-5">
-          <NervousSystemState viewMode={viewMode} />
+          <NervousSystemState viewMode={viewMode} connectedDevice={profile?.connectedDevice ?? "NONE"} />
           <DynamicProtocol viewMode={viewMode} />
         </div>
       </div>
@@ -93,6 +105,11 @@ export default function Home() {
       >
         <EmotionalCheckin />
       </div>
+
+      {/* Onboarding modal overlay */}
+      {showOnboarding && (
+        <OnboardingModal onComplete={() => setForceShowOnboarding(false)} />
+      )}
     </div>
   );
 }

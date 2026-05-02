@@ -56,6 +56,59 @@ export interface CreateEmotionalCheckinBody {
   stressLevel: number;
 }
 
+export type UserProfilePrimaryGoal =
+  (typeof UserProfilePrimaryGoal)[keyof typeof UserProfilePrimaryGoal];
+
+export const UserProfilePrimaryGoal = {
+  PERFORMANCE: "PERFORMANCE",
+  RECOVERY: "RECOVERY",
+  LONGEVITY: "LONGEVITY",
+} as const;
+
+export type UserProfileConnectedDevice =
+  (typeof UserProfileConnectedDevice)[keyof typeof UserProfileConnectedDevice];
+
+export const UserProfileConnectedDevice = {
+  OURA: "OURA",
+  APPLE_HEALTH: "APPLE_HEALTH",
+  NONE: "NONE",
+} as const;
+
+export interface UserProfile {
+  id: string;
+  name: string;
+  primaryGoal: UserProfilePrimaryGoal;
+  connectedDevice: UserProfileConnectedDevice;
+  onboardingCompleted: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type UpdateUserProfileBodyPrimaryGoal =
+  (typeof UpdateUserProfileBodyPrimaryGoal)[keyof typeof UpdateUserProfileBodyPrimaryGoal];
+
+export const UpdateUserProfileBodyPrimaryGoal = {
+  PERFORMANCE: "PERFORMANCE",
+  RECOVERY: "RECOVERY",
+  LONGEVITY: "LONGEVITY",
+} as const;
+
+export type UpdateUserProfileBodyConnectedDevice =
+  (typeof UpdateUserProfileBodyConnectedDevice)[keyof typeof UpdateUserProfileBodyConnectedDevice];
+
+export const UpdateUserProfileBodyConnectedDevice = {
+  OURA: "OURA",
+  APPLE_HEALTH: "APPLE_HEALTH",
+  NONE: "NONE",
+} as const;
+
+export interface UpdateUserProfileBody {
+  name?: string;
+  primaryGoal?: UpdateUserProfileBodyPrimaryGoal;
+  connectedDevice?: UpdateUserProfileBodyConnectedDevice;
+  onboardingCompleted?: boolean;
+}
+
 export type GenerateAgentPlanBodyViewMode =
   (typeof GenerateAgentPlanBodyViewMode)[keyof typeof GenerateAgentPlanBodyViewMode];
 
