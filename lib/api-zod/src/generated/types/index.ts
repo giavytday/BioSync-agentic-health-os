@@ -15,6 +15,7 @@ export * from "./errorResponse";
 export * from "./generateAgentPlanBody";
 export * from "./generateAgentPlanBodyViewMode";
 export * from "./healthStatus";
+export * from "./historicalDataPoint";
 export * from "./listBiometricsParams";
 export * from "./simulateBiometricsBody";
 export * from "./simulateBiometricsBodyScenario";

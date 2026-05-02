@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useGetUserProfile } from "@workspace/api-client-react";
 import { DashboardSummary } from "@/components/dashboard-summary";
 import { NervousSystemState } from "@/components/nervous-system-state";
+import { HistoricalTrendChart } from "@/components/historical-trend-chart";
 import { DynamicProtocol } from "@/components/dynamic-protocol";
 import { EmotionalCheckin } from "@/components/emotional-checkin";
 import { OnboardingModal } from "@/components/onboarding-modal";
@@ -42,7 +43,7 @@ export default function Home() {
                 </span>
               </div>
               <h1 className="text-2xl md:text-3xl font-semibold tracking-tight text-white truncate">
-                Bio-Individuality
+                BioSync
                 <span className="text-white/30 ml-2 font-light">OS</span>
               </h1>
             </div>
@@ -88,6 +89,7 @@ export default function Home() {
         {/* Main content stack */}
         <div className="px-4 md:px-8 space-y-5">
           <NervousSystemState viewMode={viewMode} connectedDevice={profile?.connectedDevice ?? "NONE"} />
+          <HistoricalTrendChart />
           <DynamicProtocol viewMode={viewMode} />
         </div>
       </div>

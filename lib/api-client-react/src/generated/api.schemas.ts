@@ -56,6 +56,13 @@ export interface CreateEmotionalCheckinBody {
   stressLevel: number;
 }
 
+export interface HistoricalDataPoint {
+  day: string;
+  hrv: number;
+  recovery: number;
+  stress: number;
+}
+
 export type UserProfilePrimaryGoal =
   (typeof UserProfilePrimaryGoal)[keyof typeof UserProfilePrimaryGoal];
 

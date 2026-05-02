@@ -145,6 +145,17 @@ export const GenerateAgentPlanResponse = zod.object({
 });
 
 /**
+ * @summary Get 7-day historical biometric trend (positive-trend mock)
+ */
+export const GetHistoryResponseItem = zod.object({
+  day: zod.string(),
+  hrv: zod.number(),
+  recovery: zod.number(),
+  stress: zod.number(),
+});
+export const GetHistoryResponse = zod.array(GetHistoryResponseItem);
+
+/**
  * @summary Get or create the demo user profile
  */
 export const GetUserProfileResponse = zod.object({

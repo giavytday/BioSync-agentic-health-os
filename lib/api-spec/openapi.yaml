@@ -175,6 +175,21 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
 
+  /history:
+    get:
+      operationId: getHistory
+      tags: [biometrics]
+      summary: Get 7-day historical biometric trend (positive-trend mock)
+      responses:
+        "200":
+          description: Array of 7 daily biometric summaries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/HistoricalDataPoint"
+
   /user/profile:
     get:
       operationId: getUserProfile
@@ -353,6 +368,23 @@ components:
       required:
         - content
         - stressLevel
+
+    HistoricalDataPoint:
+      type: object
+      properties:
+        day:
+          type: string
+        hrv:
+          type: number
+        recovery:
+          type: number
+        stress:
+          type: number
+      required:
+        - day
+        - hrv
+        - recovery
+        - stress
 
     UserProfile:
       type: object

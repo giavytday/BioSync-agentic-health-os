@@ -1,0 +1,39 @@
+Act as an Elite Full-Stack Systems Architect and UI/UX Engineer. We need to rebrand the app and add a "7-Day Historical Trend" visualization to prove the AI's efficacy to the user.
+
+DO NOT break the existing "Liquid Glass" UI or the Drizzle/Express backend structure.
+
+1. App Rebrand & Dependency Install
+Open the main dashboard file (likely app/page.tsx or client/src/pages/Dashboard.tsx depending on Vite setup) and change the main header text from "Bio-Individuality OS" to "BioSync OS".
+
+Install the recharts library for rendering our trend graph.
+
+2. Backend: Mock Historical Data Generator
+Create a new API route (e.g., GET /api/history) or update the existing simulation logic to return an array of 7 days of historical biometric data.
+
+Crucial: The mock data must show a positive trend to prove the AI is working.
+
+Day 1 (7 days ago): High Stress (8/10), Low HRV (35ms), Low Recovery (40%).
+
+Day 7 (Today): Low Stress (3/10), High HRV (65ms), High Recovery (85%).
+
+Return this array formatted cleanly for a charting library (e.g., { day: 'Mon', hrv: 35, recovery: 40, stress: 8 }).
+
+3. Frontend: The Liquid Glass Trend Chart
+Build a new React component called <HistoricalTrendChart />.
+
+Placement: Insert this component on the main dashboard immediately below the "Telemetry" grid, but above the "AI Protocol Override" section.
+
+Design (Liquid Glass): Wrap the chart in our signature glass panel: bg-white/5 backdrop-blur-xl border border-white/10 rounded-[32px] shadow-2xl p-6.
+
+The Chart (recharts): Use a ResponsiveContainer and a LineChart (or AreaChart).
+
+Plot HRV and Recovery on the graph.
+
+Hide the grid lines for a cleaner look (<CartesianGrid vertical={false} stroke="rgba(255,255,255,0.1)" />).
+
+Use vibrant, glowing hex colors for the lines (e.g., a neon green #10b981 for Recovery, and a vibrant blue #3b82f6 for HRV) to make them pop against the dark glass background.
+
+Make the lines smooth (type="monotone").
+
+Execution Mandate:
+Install recharts, write the backend mock data route, update the header text, and build/inject the glassmorphic <HistoricalTrendChart /> component. Ensure it looks like a premium, native iOS health widget. Do not explain your steps, just provide the necessary code.

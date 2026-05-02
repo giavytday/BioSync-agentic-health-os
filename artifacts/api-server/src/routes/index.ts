@@ -6,6 +6,7 @@ import simulateRouter from "./simulate";
 import planRouter from "./plan";
 import agentRouter from "./agent";
 import userRouter from "./user";
+import historyRouter from "./history";
 
 const router: IRouter = Router();
 
@@ -16,5 +17,6 @@ router.use(simulateRouter);
 router.use(planRouter);
 router.use(agentRouter);
 router.use(userRouter);
+router.use(historyRouter);
 
 export default router;
