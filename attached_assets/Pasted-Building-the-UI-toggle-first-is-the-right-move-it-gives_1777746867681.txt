@@ -1,0 +1,31 @@
+Building the UI toggle first is the right move—it gives you that instant gratification of seeing the product morph between an elite biohacker dashboard and a clean, mainstream consumer app without having to touch the backend database yet.
+
+To execute this flawlessly without the Replit Agent breaking your current "Liquid Glass" aesthetic, we are going to give it strict instructions to add a React state toggle and conditionally render the UI blocks.
+
+Copy and paste this exact engineered prompt into your Replit Agent chat:
+
+Act as an Elite UI/UX Engineer. Your task is to update app/page.tsx to implement a "Progressive Disclosure" UI toggle. We need a "PRO" mode (for biohackers) and a "FLOW" mode (for mainstream users).
+
+DO NOT change the overall "Liquid Glass" aesthetic (keep the deep background, glowing orbs, and bg-white/5 backdrop-blur-xl cards). DO NOT change any API fetch logic.
+
+1. The State & Toggle UI
+Add a React state: const [viewMode, setViewMode] = useState<'PRO' | 'FLOW'>('PRO');
+
+In the main header (next to the "Agentic Bio-Engine" title), add a sleek, glassmorphic segmented control toggle.
+
+The toggle should look native to iOS: an outer pill with bg-white/5, and the active mode getting a glowing, semi-transparent background (e.g., bg-white/20 shadow-md) with smooth transitions.
+
+2. Conditional Rendering: "Flow Mode" Abstraction
+When viewMode === 'FLOW', completely abstract the complex data into friendly, mainstream concepts:
+
+The Telemetry Section: Hide the complex HRV, Sleep Score, and Glucose numbers. Replace the grid with a single, massive "Body Battery" or "Daily Readiness" widget. Calculate a mock percentage (e.g., average the HRV and Sleep scores) and show a simple status message like "Your system is under stress today. Prioritize recovery."
+
+The AI Overrides: Hide the crossed-out (strikethrough) original plans. A mainstream user just wants to be told what to do. Only show the new adjusted plan, and strip out the intense clinical language.
+
+The Rationale: Hide the "✨ Why did my plan change?" button entirely in Flow mode. Mainstream users don't need the physiological breakdown.
+
+3. Conditional Rendering: "Pro Mode" Preservation
+When viewMode === 'PRO', render the exact UI we currently have: the detailed 3-metric telemetry grid, the complex "Why did my plan change?" sliding rationale, and the strikethrough original plan vs. the glowing new plan.
+
+Execution:
+Provide the complete, updated app/page.tsx code. Ensure all transitions between PRO and FLOW mode feel instant and smooth. Do not explain your steps, just provide the complete code block.
