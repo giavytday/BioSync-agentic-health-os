@@ -1,0 +1,115 @@
+'use client';
+
+import { useState } from 'react';
+
+export default function Dashboard() {
+  const [biometrics, setBiometrics] = useState<any>(null);
+  const [emotionalText, setEmotionalText] = useState('');
+  const [plan, setPlan] = useState<any>(null);
+  const [loading, setLoading] = useState(false);
+
+  const simulateData = async () => {
+    const res = await fetch('/api/simulate-biometrics', {
+      method: 'POST',
+      body: JSON.stringify({ userId: 'demo-user-1' })
+    });
+    const data = await res.json();
+    setBiometrics(data);
+  };
+
+  const triggerAgent = async () => {
+    setLoading(true);
+    const res = await fetch('/api/agent-engine', {
+      method: 'POST',
+      body: JSON.stringify({ userId: 'demo-user-1', emotionalText })
+    });
+    const data = await res.json();
+    setPlan(data.plan);
+    setLoading(false);
+  };
+
+  return (
+    <div className="min-h-screen bg-gray-950 text-gray-100 p-8 font-sans">
+      <div className="max-w-4xl mx-auto space-y-8">
+        
+        <header className="border-b border-gray-800 pb-4">
+          <h1 className="text-3xl font-bold tracking-tight">Agentic Bio-Engine</h1>
+          <p className="text-gray-400">Dynamic N=1 System State</p>
+        </header>
+
+        {/* Biometric Ingestion */}
+        <section className="bg-gray-900 p-6 rounded-xl border border-gray-800">
+          <div className="flex justify-between items-center mb-4">
+            <h2 className="text-xl font-semibold">1. Sensor Ingestion</h2>
+            <button onClick={simulateData} className="px-4 py-2 bg-blue-600 hover:bg-blue-700 rounded-md text-sm font-medium transition">
+              Simulate Wearable Sync
+            </button>
+          </div>
+          {biometrics ? (
+            <div className="grid grid-cols-3 gap-4">
+              <div className="p-4 bg-gray-800 rounded-lg">
+                <span className="text-sm text-gray-400 block">HRV</span>
+                <span className={`text-2xl font-bold ${biometrics.hrv < 50 ? 'text-red-400' : 'text-green-400'}`}>{biometrics.hrv} ms</span>
+              </div>
+              <div className="p-4 bg-gray-800 rounded-lg">
+                <span className="text-sm text-gray-400 block">Sleep Score</span>
+                <span className={`text-2xl font-bold ${biometrics.sleepScore < 70 ? 'text-red-400' : 'text-green-400'}`}>{biometrics.sleepScore}</span>
+              </div>
+              <div className="p-4 bg-gray-800 rounded-lg">
+                <span className="text-sm text-gray-400 block">Glucose</span>
+                <span className="text-2xl font-bold text-yellow-400">{biometrics.glucose}</span>
+              </div>
+            </div>
+          ) : (
+            <p className="text-gray-500 text-sm">Awaiting biometric data...</p>
+          )}
+        </section>
+
+        {/* Emotional Log & Agent Trigger */}
+        <section className="bg-gray-900 p-6 rounded-xl border border-gray-800 space-y-4">
+          <h2 className="text-xl font-semibold">2. Emotional State & Agent Trigger</h2>
+          <textarea 
+            className="w-full bg-gray-800 border border-gray-700 rounded-lg p-3 text-sm focus:ring-2 focus:ring-blue-500 outline-none"
+            rows={3}
+            placeholder="How is your nervous system feeling right now? (e.g., stressed, slept poorly, energetic)"
+            value={emotionalText}
+            onChange={(e) => setEmotionalText(e.target.value)}
+          />
+          <button 
+            onClick={triggerAgent} 
+            disabled={!biometrics || loading}
+            className="w-full px-4 py-3 bg-white text-black hover:bg-gray-200 disabled:opacity-50 disabled:cursor-not-allowed rounded-md font-semibold transition"
+          >
+            {loading ? 'Agent Orchestrating...' : 'Run Dynamic Adjustments'}
+          </button>
+        </section>
+
+        {/* Output Protocol */}
+        {plan && (
+          <section className="bg-gray-900 p-6 rounded-xl border border-blue-500/30 space-y-4 relative overflow-hidden">
+            <div className="absolute top-0 left-0 w-1 h-full bg-blue-500"></div>
+            <h2 className="text-xl font-semibold">3. Dynamic Protocol Active</h2>
+            <div className="p-4 bg-blue-900/20 border border-blue-500/20 rounded-lg">
+              <p className="text-sm text-blue-300 mb-2"><strong>Agent Reasoning:</strong> {plan.reasoning}</p>
+            </div>
+            
+            <div className="space-y-3">
+              <div className="flex justify-between p-3 bg-gray-800 rounded-lg items-center">
+                <span className="text-gray-400 line-through text-sm">{plan.originalPlan.workout}</span>
+                <span className="text-white font-medium text-right ml-4">➔ {plan.adjustedPlan.adjustedWorkout}</span>
+              </div>
+              <div className="flex justify-between p-3 bg-gray-800 rounded-lg items-center">
+                <span className="text-gray-400 line-through text-sm">{plan.originalPlan.diet}</span>
+                <span className="text-white font-medium text-right ml-4">➔ {plan.adjustedPlan.adjustedDiet}</span>
+              </div>
+              <div className="flex justify-between p-3 bg-gray-800 rounded-lg items-center">
+                <span className="text-gray-400 line-through text-sm">{plan.originalPlan.recovery}</span>
+                <span className="text-white font-medium text-right ml-4">➔ {plan.adjustedPlan.adjustedRecovery}</span>
+              </div>
+            </div>
+          </section>
+        )}
+      </div>
+    </div>
+  );
+}

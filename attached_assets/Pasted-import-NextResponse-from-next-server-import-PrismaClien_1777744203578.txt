@@ -1,0 +1,70 @@
+import { NextResponse } from 'next/server';
+import { PrismaClient } from '@prisma/client';
+import { generateObject } from 'ai';
+import { openai } from '@ai-sdk/openai';
+import { z } from 'zod';
+
+const prisma = new PrismaClient();
+
+export async function POST(req: Request) {
+  try {
+    const { userId, emotionalText } = await req.json();
+    const activeUserId = userId || "demo-user-1";
+
+    // 1. Log emotional check-in
+    await prisma.emotionalLog.create({
+      data: { userId: activeUserId, checkIn: emotionalText },
+    });
+
+    // 2. Fetch latest biometrics
+    const latestBiometrics = await prisma.biometricLog.findFirst({
+      where: { userId: activeUserId },
+      orderBy: { createdAt: 'desc' },
+    });
+
+    if (!latestBiometrics) {
+      return NextResponse.json({ error: 'No biometric data found' }, { status: 400 });
+    }
+
+    // 3. Define the baseline static plan
+    const originalPlan = {
+      workout: "Heavy Back Squats (5x5)",
+      diet: "High Carb, Caloric Surplus",
+      recovery: "None scheduled"
+    };
+
+    // 4. Agentic AI Evaluation
+    const { object } = await generateObject({
+      model: openai('gpt-4-turbo'),
+      schema: z.object({
+        adjustedWorkout: z.string(),
+        adjustedDiet: z.string(),
+        adjustedRecovery: z.string(),
+        reasoning: z.string(),
+      }),
+      prompt: `
+        You are an elite Agentic Health Supervisor. 
+        User's Static Plan: ${JSON.stringify(originalPlan)}
+        Current Biometrics: HRV ${latestBiometrics.hrv}, Sleep ${latestBiometrics.sleepScore}/100, Glucose ${latestBiometrics.glucose}.
+        User's Emotional State: "${emotionalText}"
+        
+        Analyze this "N=1" state. If sleep is low, HRV is low, or stress is high, aggressively downgrade the physical stress and increase recovery protocols. Output a highly personalized adjusted plan in JSON format.
+      `,
+    });
+
+    // 5. Save the adjusted plan
+    const newPlan = await prisma.dailyActionPlan.create({
+      data: {
+        userId: activeUserId,
+        originalPlan: originalPlan,
+        adjustedPlan: object,
+        reasoning: object.reasoning,
+      },
+    });
+
+    return NextResponse.json({ biometrics: latestBiometrics, plan: newPlan });
+  } catch (error) {
+    console.error(error);
+    return NextResponse.json({ error: 'AI Orchestration failed' }, { status: 500 });
+  }
+}

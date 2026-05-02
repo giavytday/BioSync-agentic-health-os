@@ -6,8 +6,8 @@ import { openai } from "@workspace/integrations-openai-ai-server";
 const router: IRouter = Router();
 
 const DEFAULT_PROTOCOL = {
-  exercise: "45-minute strength training (compound lifts)",
-  diet: "High-protein balanced macros — lean protein, complex carbs, vegetables",
+  exercise: "45-minute strength training — Heavy Back Squats (5x5)",
+  diet: "High-protein balanced macros — lean protein, complex carbs, caloric surplus",
   rest: "7-8 hours sleep, 10-minute evening wind-down",
 };
 
@@ -43,47 +43,53 @@ router.post("/agent/generate-plan", async (req, res): Promise<void> => {
     biometric.stressIndex
   );
 
-  const prompt = `You are an elite Health Supervisor AI for a bio-individuality optimization platform.
-
-CURRENT PATIENT STATE:
-- HRV Score: ${biometric.hrvScore} (baseline ~60ms optimal)
-- Sleep Score: ${biometric.sleepScore}/100
-- Glucose Level: ${biometric.glucoseLevel} mg/dL
-- Resting Heart Rate: ${biometric.restingHeartRate} bpm
-- Recovery Score: ${biometric.recoveryScore}/100
-- Stress Index: ${biometric.stressIndex}/10
-- Nervous System State: ${nervousSystemState}
-${emotional ? `- Emotional Check-in: "${emotional.content}" (Stress: ${emotional.stressLevel}/10, Emotion: ${emotional.dominantEmotion})` : "- No emotional check-in today"}
-
-DEFAULT DAILY PROTOCOL:
+  const completion = await openai.chat.completions.create({
+    model: "gpt-5.4",
+    max_completion_tokens: 1024,
+    response_format: { type: "json_object" },
+    messages: [
+      {
+        role: "system",
+        content: `You are an elite Agentic Health Supervisor for a bio-individuality optimization platform.
+You MUST respond with valid JSON only, using exactly these keys:
+{
+  "adjustedExercise": string,
+  "exerciseChanged": boolean,
+  "adjustedDiet": string,
+  "dietChanged": boolean,
+  "adjustedRest": string,
+  "restChanged": boolean,
+  "supervisorRationale": string
+}`,
+      },
+      {
+        role: "user",
+        content: `USER'S STATIC BASELINE PLAN:
 - Exercise: ${DEFAULT_PROTOCOL.exercise}
 - Diet: ${DEFAULT_PROTOCOL.diet}
 - Rest: ${DEFAULT_PROTOCOL.rest}
 
-TASK: Analyze this patient's current state and determine if any protocol adjustments are needed. Apply bio-individuality principles — the body's current state dictates the optimal intervention.
+CURRENT BIOMETRICS (N=1 state):
+- HRV Score: ${biometric.hrvScore}ms (optimal ~60ms)
+- Sleep Score: ${biometric.sleepScore}/100
+- Glucose: ${biometric.glucoseLevel} mg/dL
+- Resting Heart Rate: ${biometric.restingHeartRate} bpm
+- Recovery Score: ${biometric.recoveryScore}/100
+- Stress Index: ${biometric.stressIndex}/10
+- Nervous System State: ${nervousSystemState}
+${emotional ? `- Emotional Check-in: "${emotional.content}" (Stress: ${emotional.stressLevel}/10, Dominant emotion: ${emotional.dominantEmotion})` : "- No emotional check-in logged today"}
 
-KEY RULES:
-- IF sleep < 60 AND stress > 6 → Replace intense exercise with recovery movement (Zone 2, somatic walk, yoga)
-- IF HRV < 35 → Mandatory rest day or very light movement only
-- IF glucose > 140 → Anti-inflammatory diet, no refined carbs/sugars
-- IF recovery > 80 → Approve high-intensity training
-- Consider emotional state as a valid physiological signal
+AGENTIC RULES — apply aggressively based on biomarker signals:
+- IF sleep < 60 AND stress > 6 → Replace heavy lifting with Zone 2 cardio or somatic movement
+- IF HRV < 35 → Mandatory full rest day or very light yoga only
+- IF glucose > 140 → Anti-inflammatory diet, eliminate refined carbs and sugars entirely
+- IF recovery > 80 AND HRV > 60 → Approve and encourage high-intensity training
+- Treat emotional check-in as a valid physiological signal — high stress text = downgrade physical load
+- Set exerciseChanged/dietChanged/restChanged to true ONLY when you actually alter the protocol
 
-Respond with ONLY valid JSON in this exact format:
-{
-  "adjustedExercise": "specific exercise recommendation",
-  "exerciseChanged": true or false,
-  "adjustedDiet": "specific diet recommendation", 
-  "dietChanged": true or false,
-  "adjustedRest": "specific rest recommendation",
-  "restChanged": true or false,
-  "supervisorRationale": "2-3 sentence clinical explanation of the adjustments made based on the biomarker data"
-}`;
-
-  const completion = await openai.chat.completions.create({
-    model: "gpt-5.4",
-    max_completion_tokens: 1024,
-    messages: [{ role: "user", content: prompt }],
+Analyze this N=1 state and output a highly personalized adjusted plan. The supervisorRationale must be 2-3 clinical sentences explaining exactly why each change was made based on the specific biomarker values.`,
+      },
+    ],
   });
 
   const content = completion.choices[0]?.message?.content;
@@ -103,8 +109,7 @@ Respond with ONLY valid JSON in this exact format:
   };
 
   try {
-    const jsonMatch = content.match(/\{[\s\S]*\}/);
-    agentOutput = JSON.parse(jsonMatch ? jsonMatch[0] : content);
+    agentOutput = JSON.parse(content);
   } catch {
     req.log.error({ content }, "Failed to parse AI agent response");
     res.status(500).json({ error: "Failed to parse AI agent response" });
@@ -165,19 +170,15 @@ router.get("/dashboard/summary", async (req, res): Promise<void> => {
     );
     nervousSystemScore = Math.round(
       (latestBiometric.hrvScore / 100) * 40 +
-      (latestBiometric.sleepScore / 100) * 30 +
-      ((10 - latestBiometric.stressIndex) / 10) * 30
+        (latestBiometric.sleepScore / 100) * 30 +
+        ((10 - latestBiometric.stressIndex) / 10) * 30
     );
     currentStressIndex = latestBiometric.stressIndex;
     lastUpdated = latestBiometric.recordedAt.toISOString();
   }
 
   const trend =
-    avgRecovery >= 75
-      ? "improving"
-      : avgRecovery >= 50
-      ? "stable"
-      : "declining";
+    avgRecovery >= 75 ? "improving" : avgRecovery >= 50 ? "stable" : "declining";
 
   res.json({
     nervousSystemState,
