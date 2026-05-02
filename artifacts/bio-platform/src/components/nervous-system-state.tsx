@@ -1,19 +1,57 @@
-import { 
-  useGetLatestBiometrics, 
-  useListBiometrics, 
+import {
+  useGetLatestBiometrics,
+  useListBiometrics,
   useSimulateBiometrics,
   getGetLatestBiometricsQueryKey,
   getListBiometricsQueryKey,
-  getGetDashboardSummaryQueryKey
+  getGetDashboardSummaryQueryKey,
 } from "@workspace/api-client-react";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Progress } from "@/components/ui/progress";
 import { useQueryClient } from "@tanstack/react-query";
-import { Button } from "@/components/ui/button";
 import { Play, Activity, Thermometer, Brain, HeartPulse, BatteryCharging } from "lucide-react";
 import { motion } from "framer-motion";
 import { LineChart, Line, ResponsiveContainer, YAxis } from "recharts";
+
+const glass =
+  "rounded-3xl bg-white/[0.05] backdrop-blur-2xl border border-white/[0.08] shadow-2xl overflow-hidden";
+
+function VitalChip({
+  icon,
+  label,
+  value,
+  unit,
+  barValue,
+  barColor,
+}: {
+  icon: React.ReactNode;
+  label: string;
+  value: string | number;
+  unit?: string;
+  barValue?: number;
+  barColor?: string;
+}) {
+  return (
+    <div className="flex flex-col gap-2">
+      <div className="flex items-center gap-1.5">
+        <span className="text-white/25">{icon}</span>
+        <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-white/35">
+          {label}
+        </span>
+      </div>
+      <div className="text-xl font-semibold text-white tracking-tight">
+        {value}
+        {unit && <span className="text-xs text-white/30 font-normal ml-1">{unit}</span>}
+      </div>
+      {barValue !== undefined && (
+        <div className="h-0.5 rounded-full bg-white/10 overflow-hidden">
+          <div
+            className="h-full rounded-full transition-all duration-700"
+            style={{ width: `${Math.min(barValue, 100)}%`, background: barColor }}
+          />
+        </div>
+      )}
+    </div>
+  );
+}
 
 export function NervousSystemState() {
   const { data: latest, isLoading } = useGetLatestBiometrics();
@@ -21,117 +59,236 @@ export function NervousSystemState() {
   const queryClient = useQueryClient();
   const simulate = useSimulateBiometrics();
 
-  const handleSimulate = (scenario: "bad_sleep_high_stress" | "high_recovery" | "moderate" | "random") => {
-    simulate.mutate({ data: { scenario } }, {
-      onSuccess: () => {
-        queryClient.invalidateQueries({ queryKey: getGetLatestBiometricsQueryKey() });
-        queryClient.invalidateQueries({ queryKey: getListBiometricsQueryKey() });
-        queryClient.invalidateQueries({ queryKey: getGetDashboardSummaryQueryKey() });
+  const handleSimulate = (
+    scenario: "bad_sleep_high_stress" | "high_recovery" | "moderate" | "random"
+  ) => {
+    simulate.mutate(
+      { data: { scenario } },
+      {
+        onSuccess: () => {
+          queryClient.invalidateQueries({ queryKey: getGetLatestBiometricsQueryKey() });
+          queryClient.invalidateQueries({ queryKey: getListBiometricsQueryKey() });
+          queryClient.invalidateQueries({ queryKey: getGetDashboardSummaryQueryKey() });
+        },
       }
-    });
+    );
   };
 
   if (isLoading) {
-    return <Skeleton className="h-96 bg-card border-border border" />;
+    return (
+      <div
+        className="h-72 rounded-3xl animate-pulse"
+        style={{
+          background: "rgba(255,255,255,0.04)",
+          border: "1px solid rgba(255,255,255,0.06)",
+        }}
+      />
+    );
   }
 
   if (!latest) {
     return (
-      <Card className="border-border bg-card rounded-none h-full flex flex-col items-center justify-center p-8 text-center">
-        <Activity className="h-12 w-12 text-muted-foreground mb-4" />
-        <h3 className="text-xl font-mono mb-2">No Biometric Data</h3>
-        <p className="text-muted-foreground text-sm max-w-sm mb-6">
-          System requires initial calibration. Connect biometric sensors or simulate data stream to begin.
-        </p>
-        <Button 
-          variant="outline" 
-          className="rounded-none border-primary text-primary hover:bg-primary/10"
+      <div className={`${glass} p-8 flex flex-col items-center text-center gap-5`}>
+        <div
+          className="w-16 h-16 rounded-2xl flex items-center justify-center"
+          style={{ background: "rgba(34,211,238,0.1)", border: "1px solid rgba(34,211,238,0.2)" }}
+        >
+          <Activity className="h-8 w-8 text-cyan-400" />
+        </div>
+        <div>
+          <h3 className="text-lg font-semibold text-white mb-1">No Biometric Data</h3>
+          <p className="text-sm text-white/40 max-w-xs leading-relaxed">
+            System requires initial calibration. Simulate a data stream to begin.
+          </p>
+        </div>
+        <button
           onClick={() => handleSimulate("random")}
+          className="flex items-center gap-2 px-6 py-3 rounded-2xl text-sm font-semibold transition-all duration-200 min-h-[44px]"
+          style={{
+            background: "rgba(34,211,238,0.12)",
+            border: "1px solid rgba(34,211,238,0.3)",
+            color: "rgb(34,211,238)",
+          }}
           data-testid="button-simulate-initial"
         >
-          <Play className="mr-2 h-4 w-4" /> Initialize Telemetry
-        </Button>
-      </Card>
+          <Play className="h-4 w-4" /> Initialize Telemetry
+        </button>
+      </div>
     );
   }
 
-  const hrvData = history?.map(h => ({ value: h.hrvScore })).reverse() || [];
-  
+  const hrvData = history?.map((h) => ({ value: h.hrvScore })).reverse() || [];
+
+  const hrvGlowColor =
+    latest.hrvScore >= 60
+      ? "rgba(52,211,153,0.9)"
+      : latest.hrvScore >= 40
+      ? "rgba(251,191,36,0.9)"
+      : "rgba(248,113,113,0.9)";
+
+  const simButtons = [
+    {
+      label: "High Stress",
+      scenario: "bad_sleep_high_stress" as const,
+      color: "rgba(248,113,113,0.15)",
+      border: "rgba(248,113,113,0.3)",
+      text: "rgb(248,113,113)",
+    },
+    {
+      label: "Recovery",
+      scenario: "high_recovery" as const,
+      color: "rgba(52,211,153,0.12)",
+      border: "rgba(52,211,153,0.3)",
+      text: "rgb(52,211,153)",
+    },
+    {
+      label: "Moderate",
+      scenario: "moderate" as const,
+      color: "rgba(251,191,36,0.1)",
+      border: "rgba(251,191,36,0.25)",
+      text: "rgb(251,191,36)",
+    },
+    {
+      label: "Random",
+      scenario: "random" as const,
+      color: "rgba(255,255,255,0.06)",
+      border: "rgba(255,255,255,0.12)",
+      text: "rgba(255,255,255,0.7)",
+    },
+  ];
+
   return (
-    <Card className="border-border bg-card rounded-none h-full flex flex-col">
-      <CardHeader className="border-b border-border p-4 bg-muted/30">
-        <CardTitle className="text-sm font-mono uppercase tracking-widest flex items-center justify-between">
-          <span className="flex items-center gap-2"><Activity className="h-4 w-4 text-primary" /> Live Telemetry</span>
-          <span className="text-xs text-primary bg-primary/10 px-2 py-0.5 animate-pulse">ACTIVE</span>
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="p-6 flex-1 flex flex-col gap-6">
-        
-        {/* HRV Hero Metric */}
-        <div className="flex flex-col md:flex-row gap-6 items-end">
+    <motion.div
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.4, delay: 0.1 }}
+      className={glass}
+    >
+      {/* Header */}
+      <div
+        className="px-5 py-4 flex items-center justify-between"
+        style={{ borderBottom: "1px solid rgba(255,255,255,0.06)" }}
+      >
+        <div className="flex items-center gap-2">
+          <div className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse shadow-[0_0_6px_rgba(34,211,238,0.8)]" />
+          <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-white/50">
+            Live Telemetry
+          </span>
+        </div>
+        <span
+          className="text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full animate-pulse"
+          style={{
+            background: "rgba(34,211,238,0.08)",
+            border: "1px solid rgba(34,211,238,0.2)",
+            color: "rgba(34,211,238,0.7)",
+          }}
+        >
+          ACTIVE
+        </span>
+      </div>
+
+      <div className="p-5 space-y-6">
+        {/* HRV Hero */}
+        <div className="flex items-end justify-between gap-4">
           <div className="flex-1">
-            <p className="text-xs text-muted-foreground uppercase tracking-widest mb-1 flex items-center gap-2">
-              <HeartPulse className="h-3 w-3" /> Heart Rate Variability
-            </p>
-            <div className="text-5xl font-mono font-light text-foreground flex items-baseline gap-2">
-              {latest.hrvScore} <span className="text-lg text-muted-foreground">ms</span>
+            <div className="flex items-center gap-1.5 mb-2">
+              <HeartPulse className="h-3.5 w-3.5 text-white/30" />
+              <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-white/35">
+                Heart Rate Variability
+              </span>
             </div>
-            <Progress value={Math.min((latest.hrvScore / 150) * 100, 100)} className="h-1 mt-3 bg-muted" indicatorClassName="bg-primary" />
+            <div
+              className="text-[56px] leading-none font-semibold tracking-tight"
+              style={{ color: hrvGlowColor, textShadow: `0 0 24px ${hrvGlowColor}40` }}
+            >
+              {latest.hrvScore}
+              <span className="text-xl text-white/25 font-normal ml-2">ms</span>
+            </div>
+            <div className="h-0.5 rounded-full bg-white/10 mt-3 overflow-hidden">
+              <div
+                className="h-full rounded-full transition-all duration-700"
+                style={{
+                  width: `${Math.min((latest.hrvScore / 150) * 100, 100)}%`,
+                  background: hrvGlowColor,
+                  boxShadow: `0 0 8px ${hrvGlowColor}60`,
+                }}
+              />
+            </div>
           </div>
-          
-          <div className="h-16 w-full md:w-32 opacity-70">
+          <div className="h-16 w-28 opacity-60 shrink-0">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={hrvData}>
-                <YAxis domain={['dataMin - 10', 'dataMax + 10']} hide />
-                <Line type="monotone" dataKey="value" stroke="hsl(var(--primary))" strokeWidth={2} dot={false} isAnimationActive={false} />
+                <YAxis domain={["dataMin - 10", "dataMax + 10"]} hide />
+                <Line
+                  type="monotone"
+                  dataKey="value"
+                  stroke={hrvGlowColor}
+                  strokeWidth={2}
+                  dot={false}
+                  isAnimationActive={false}
+                />
               </LineChart>
             </ResponsiveContainer>
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-x-8 gap-y-6 mt-4">
-          <div>
-            <p className="text-xs text-muted-foreground uppercase tracking-widest mb-1 flex items-center gap-2">
-              <BatteryCharging className="h-3 w-3 text-chart-3" /> Recovery
-            </p>
-            <div className="text-2xl font-mono text-foreground">{latest.recoveryScore}/100</div>
-            <Progress value={latest.recoveryScore} className="h-0.5 mt-2 bg-muted" indicatorClassName="bg-chart-3" />
-          </div>
-          
-          <div>
-            <p className="text-xs text-muted-foreground uppercase tracking-widest mb-1 flex items-center gap-2">
-              <Brain className="h-3 w-3 text-chart-5" /> Stress Index
-            </p>
-            <div className="text-2xl font-mono text-foreground">{latest.stressIndex}/10</div>
-            <Progress value={(latest.stressIndex / 10) * 100} className="h-0.5 mt-2 bg-muted" indicatorClassName="bg-chart-5" />
-          </div>
-
-          <div>
-            <p className="text-xs text-muted-foreground uppercase tracking-widest mb-1 flex items-center gap-2">
-              <Activity className="h-3 w-3 text-chart-2" /> Resting HR
-            </p>
-            <div className="text-2xl font-mono text-foreground">{latest.restingHeartRate} <span className="text-sm text-muted-foreground">bpm</span></div>
-          </div>
-          
-          <div>
-            <p className="text-xs text-muted-foreground uppercase tracking-widest mb-1 flex items-center gap-2">
-              <Thermometer className="h-3 w-3 text-chart-4" /> Glucose
-            </p>
-            <div className="text-2xl font-mono text-foreground">{latest.glucoseLevel} <span className="text-sm text-muted-foreground">mg/dL</span></div>
-          </div>
+        {/* Vitals grid */}
+        <div className="grid grid-cols-2 gap-x-6 gap-y-5">
+          <VitalChip
+            icon={<BatteryCharging className="h-3.5 w-3.5" />}
+            label="Recovery"
+            value={latest.recoveryScore}
+            unit="/100"
+            barValue={latest.recoveryScore}
+            barColor="rgba(52,211,153,0.8)"
+          />
+          <VitalChip
+            icon={<Brain className="h-3.5 w-3.5" />}
+            label="Stress Index"
+            value={latest.stressIndex}
+            unit="/10"
+            barValue={(latest.stressIndex / 10) * 100}
+            barColor="rgba(248,113,113,0.8)"
+          />
+          <VitalChip
+            icon={<Activity className="h-3.5 w-3.5" />}
+            label="Resting HR"
+            value={latest.restingHeartRate}
+            unit="bpm"
+          />
+          <VitalChip
+            icon={<Thermometer className="h-3.5 w-3.5" />}
+            label="Glucose"
+            value={latest.glucoseLevel}
+            unit="mg/dL"
+          />
         </div>
 
-        <div className="mt-auto pt-6 border-t border-border">
-          <p className="text-xs text-muted-foreground uppercase tracking-widest mb-3">Simulation Controls</p>
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
-            <Button variant="outline" size="sm" className="rounded-none text-xs h-8 border-border hover:bg-chart-5 hover:text-white hover:border-chart-5 transition-colors" onClick={() => handleSimulate("bad_sleep_high_stress")} data-testid="button-sim-stress">High Stress</Button>
-            <Button variant="outline" size="sm" className="rounded-none text-xs h-8 border-border hover:bg-chart-3 hover:text-white hover:border-chart-3 transition-colors" onClick={() => handleSimulate("high_recovery")} data-testid="button-sim-recovery">Recovery</Button>
-            <Button variant="outline" size="sm" className="rounded-none text-xs h-8 border-border hover:bg-primary/20 hover:text-primary transition-colors" onClick={() => handleSimulate("moderate")} data-testid="button-sim-moderate">Moderate</Button>
-            <Button variant="outline" size="sm" className="rounded-none text-xs h-8 border-border hover:bg-primary/20 hover:text-primary transition-colors" onClick={() => handleSimulate("random")} data-testid="button-sim-random">Random</Button>
+        {/* Simulation controls */}
+        <div>
+          <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-white/25 mb-3">
+            Simulation Controls
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {simButtons.map((btn) => (
+              <button
+                key={btn.scenario}
+                onClick={() => handleSimulate(btn.scenario)}
+                disabled={simulate.isPending}
+                className="px-4 py-2.5 rounded-xl text-xs font-semibold min-h-[44px] transition-all duration-200 disabled:opacity-50"
+                style={{
+                  background: btn.color,
+                  border: `1px solid ${btn.border}`,
+                  color: btn.text,
+                }}
+                data-testid={`button-sim-${btn.scenario}`}
+              >
+                {simulate.isPending ? "…" : btn.label}
+              </button>
+            ))}
           </div>
         </div>
-
-      </CardContent>
-    </Card>
+      </div>
+    </motion.div>
   );
 }

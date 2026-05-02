@@ -1,0 +1,36 @@
+Act as an Elite UI/UX Engineer and Next.js Expert specializing in Apple's Human Interface Guidelines (HIG) and premium "Liquid Glass" aesthetics.
+
+Your task is to completely overhaul my app/page.tsx file. We are transforming a data-heavy, developer-style dashboard into a premium, iOS-first mobile application.
+
+DO NOT change the underlying API calls, state management, or data structures. ONLY completely rewrite the UI, styling, and UX flow based on the strict architectural blueprints below.
+
+1. The "Liquid Glass" Visual Language
+Implement a true depth-based glassmorphism system. Do not use flat, opaque colors.
+
+The Underlay (Background): Remove the flat #111 or bg-gray-950. Replace it with a very dark background featuring subtle, blurred "glowing orbs" (e.g., deep purples, blues, or health greens) positioned behind the main content to give the glass something to refract.
+
+The Glass Cards: Replace all solid panels with highly translucent glass using this exact Tailwind formula:
+bg-white/5 backdrop-blur-xl border border-white/10 shadow-2xl
+
+Squircles & Softness: Apple does not use harsh corners. Enforce extreme softness. Upgrade all card radii to rounded-3xl or rounded-[32px].
+
+Typography: Strip out all monospace fonts for standard text. Use standard sans-serif system fonts (tracking tightly to mimic iOS San Francisco).
+
+2. Mobile-First & Layout Architecture
+This must feel like a native app on a mobile device, not a zoomed-out website.
+
+Stacking & Scrolling: Snap the "System Score", "State", and "Telemetry" blocks into a vertical stack or a horizontal scrolling carousel. Do not use dense, side-by-side grids on mobile.
+
+Touch Targets: Ensure every interactive element, button, and input is at least 44x44px with ample padding.
+
+Bottom Action Zone: Move the primary user input (the "Psychological Stress" text area and the "Run Supervisor" submit button) to the very bottom of the screen. It should act as a fixed or semi-fixed bottom interaction zone where the user's thumbs naturally rest.
+
+3. UX Content Refinement (Taming the Data)
+Do not render all the AI's logic on the screen at once. Curate the data flow.
+
+Hide the Rationale: The massive "Supervisor Rationale" block must be hidden by default. Create a sleek, glassmorphic button that says ✨ Why did my plan change?. When clicked, conditionally render the rationale text in a clean, animated dropdown or simulated bottom-sheet.
+
+The Overrides (Strikethroughs): Elevate the visual feedback of the AI's schedule changes. The original baseline plan must be faded (opacity-50 with a clean strikethrough). The new AI-adjusted plan must pop beneath it using a vibrant, glowing accent color (like a neon green or vibrant ring blue) to emphasize the active change.
+
+Execution Mandate:
+Write the complete, updated Next.js app/page.tsx code. Use standard React state (useState) and Tailwind CSS for the interactions (like the rationale toggle). Do not add new external animation libraries unless strictly necessary. Provide the full code block without explaining what you are going to do.

@@ -1,10 +1,12 @@
 import { useState } from "react";
-import { useCreateEmotionalCheckin, useGenerateAgentPlan, getGetLatestEmotionalQueryKey } from "@workspace/api-client-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
+import {
+  useCreateEmotionalCheckin,
+  useGenerateAgentPlan,
+  getGetLatestEmotionalQueryKey,
+} from "@workspace/api-client-react";
 import { Slider } from "@/components/ui/slider";
-import { MessageSquare, Send } from "lucide-react";
+import { Textarea } from "@/components/ui/textarea";
+import { Send, Brain } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 
@@ -20,78 +22,106 @@ export function EmotionalCheckin() {
     e.preventDefault();
     if (!content.trim()) return;
 
-    createCheckin.mutate({ data: { content, stressLevel: stressLevel[0] } }, {
-      onSuccess: () => {
-        setContent("");
-        setStressLevel([5]);
-        queryClient.invalidateQueries({ queryKey: getGetLatestEmotionalQueryKey() });
-        
-        toast({
-          title: "Check-in logged",
-          description: "Recalibrating protocol based on new psychological data...",
-        });
+    createCheckin.mutate(
+      { data: { content, stressLevel: stressLevel[0] } },
+      {
+        onSuccess: () => {
+          setContent("");
+          setStressLevel([5]);
+          queryClient.invalidateQueries({ queryKey: getGetLatestEmotionalQueryKey() });
 
-        // Trigger plan regeneration automatically
-        generatePlan.mutate(undefined, {
-          onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ["/api/plan/today"] });
-          }
-        });
+          toast({
+            title: "Check-in logged",
+            description: "Recalibrating protocol based on new psychological data…",
+          });
+
+          generatePlan.mutate(undefined, {
+            onSuccess: () => {
+              queryClient.invalidateQueries({ queryKey: ["/api/plan/today"] });
+            },
+          });
+        },
       }
-    });
+    );
   };
 
+  const stressColor =
+    stressLevel[0] <= 3
+      ? "rgba(52,211,153,1)"
+      : stressLevel[0] <= 6
+      ? "rgba(251,191,36,1)"
+      : "rgba(248,113,113,1)";
+
+  const isSubmitting = createCheckin.isPending || generatePlan.isPending;
+
   return (
-    <Card className="border-border bg-card rounded-none h-full">
-      <CardHeader className="border-b border-border p-4 bg-muted/30">
-        <CardTitle className="text-sm font-mono uppercase tracking-widest flex items-center gap-2">
-          <MessageSquare className="h-4 w-4 text-primary" /> Psychological Input
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="p-6">
-        <form onSubmit={handleSubmit} className="space-y-6 flex flex-col h-full">
-          
-          <div className="space-y-3">
-            <div className="flex justify-between items-center">
-              <label className="text-xs font-mono uppercase text-muted-foreground tracking-widest">Perceived Stress</label>
-              <span className="text-sm font-mono text-primary bg-primary/10 px-2 py-0.5">{stressLevel[0]}/10</span>
-            </div>
-            <Slider 
-              value={stressLevel} 
-              onValueChange={setStressLevel} 
-              max={10} 
-              min={1} 
-              step={1}
-              className="py-2"
-              data-testid="slider-stress"
-            />
-          </div>
+    <form onSubmit={handleSubmit} className="px-4 py-4 md:px-6 space-y-3 max-w-2xl mx-auto">
+      {/* Label row */}
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <Brain className="h-3.5 w-3.5 text-white/30" />
+          <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-white/40">
+            Psychological Check-in
+          </span>
+        </div>
+        <span
+          className="text-xs font-bold px-2.5 py-0.5 rounded-full transition-all duration-300"
+          style={{
+            background: `${stressColor.replace(",1)", ",0.1)")}`,
+            border: `1px solid ${stressColor.replace(",1)", ",0.3)")}`,
+            color: stressColor,
+          }}
+        >
+          Stress {stressLevel[0]}/10
+        </span>
+      </div>
 
-          <div className="space-y-2 flex-1 flex flex-col">
-            <label className="text-xs font-mono uppercase text-muted-foreground tracking-widest">Journal Context</label>
-            <Textarea 
-              value={content}
-              onChange={(e) => setContent(e.target.value)}
-              placeholder="Dump unstructured psychological data here..."
-              className="flex-1 min-h-[120px] rounded-none bg-muted/20 border-border font-mono text-sm resize-none focus-visible:ring-1 focus-visible:ring-primary focus-visible:ring-offset-0"
-              data-testid="input-journal"
-            />
-          </div>
+      {/* Stress slider */}
+      <div className="px-1">
+        <Slider
+          value={stressLevel}
+          onValueChange={setStressLevel}
+          max={10}
+          min={1}
+          step={1}
+          className="py-1"
+          data-testid="slider-stress"
+        />
+      </div>
 
-          <Button 
-            type="submit" 
-            className="w-full rounded-none bg-primary text-primary-foreground hover:bg-primary/90 font-mono uppercase tracking-widest"
-            disabled={createCheckin.isPending || !content.trim()}
-            data-testid="button-submit-checkin"
-          >
-            {createCheckin.isPending ? (
-              "Processing..."
-            ) : (
-              <><Send className="mr-2 h-4 w-4" /> Submit & Recalibrate</>
-            )}
-          </Button>
-        </form>
-      </CardContent>
-    </Card>
+      {/* Textarea + send button */}
+      <div className="flex gap-2 items-end">
+        <Textarea
+          value={content}
+          onChange={(e) => setContent(e.target.value)}
+          placeholder="How are you feeling today? Describe your mental state…"
+          className="flex-1 min-h-[52px] max-h-[110px] text-sm resize-none leading-relaxed"
+          style={{
+            background: "rgba(255,255,255,0.05)",
+            border: "1px solid rgba(255,255,255,0.1)",
+            borderRadius: "16px",
+            color: "rgba(255,255,255,0.85)",
+            outline: "none",
+          }}
+          data-testid="input-journal"
+        />
+        <button
+          type="submit"
+          disabled={isSubmitting || !content.trim()}
+          className="shrink-0 w-[52px] h-[52px] rounded-2xl flex items-center justify-center transition-all duration-200 disabled:opacity-40"
+          style={{
+            background: isSubmitting
+              ? "rgba(34,211,238,0.05)"
+              : "rgba(34,211,238,0.15)",
+            border: "1px solid rgba(34,211,238,0.3)",
+            color: "rgb(34,211,238)",
+            boxShadow: isSubmitting ? "none" : "0 0 16px rgba(34,211,238,0.2)",
+          }}
+          data-testid="button-submit-checkin"
+        >
+          <Send className={`h-4 w-4 ${isSubmitting ? "animate-pulse" : ""}`} />
+        </button>
+      </div>
+    </form>
   );
 }

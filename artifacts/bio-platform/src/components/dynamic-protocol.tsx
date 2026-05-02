@@ -1,164 +1,303 @@
-import { useGetTodayPlan, useGenerateAgentPlan, getGetTodayPlanQueryKey, getGetDashboardSummaryQueryKey } from "@workspace/api-client-react";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Bot, RefreshCw, Dumbbell, Apple, Moon } from "lucide-react";
+import { useState } from "react";
+import {
+  useGetTodayPlan,
+  useGenerateAgentPlan,
+  getGetTodayPlanQueryKey,
+  getGetDashboardSummaryQueryKey,
+} from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
+import { Bot, RefreshCw, Dumbbell, Apple, Moon, ChevronDown, Sparkles } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+
+const glass =
+  "rounded-3xl bg-white/[0.05] backdrop-blur-2xl border border-white/[0.08] shadow-2xl overflow-hidden";
 
 export function DynamicProtocol() {
   const { data: plan, isLoading } = useGetTodayPlan();
   const generatePlan = useGenerateAgentPlan();
   const queryClient = useQueryClient();
+  const [rationaleOpen, setRationaleOpen] = useState(false);
 
   const handleGenerate = () => {
     generatePlan.mutate(undefined, {
       onSuccess: () => {
         queryClient.invalidateQueries({ queryKey: getGetTodayPlanQueryKey() });
         queryClient.invalidateQueries({ queryKey: getGetDashboardSummaryQueryKey() });
-      }
+        setRationaleOpen(false);
+      },
     });
   };
 
   if (isLoading) {
-    return <Skeleton className="h-96 bg-card border-border border" />;
+    return (
+      <div
+        className="h-64 rounded-3xl animate-pulse"
+        style={{
+          background: "rgba(255,255,255,0.04)",
+          border: "1px solid rgba(255,255,255,0.06)",
+        }}
+      />
+    );
   }
 
   const isProcessing = generatePlan.isPending;
 
   return (
-    <Card className="border-border bg-card rounded-none h-full flex flex-col relative overflow-hidden">
+    <motion.div
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.4, delay: 0.2 }}
+      className={`${glass} relative`}
+    >
+      {/* Processing overlay */}
       <AnimatePresence>
         {isProcessing && (
-          <motion.div 
-            initial={{ opacity: 0 }} 
-            animate={{ opacity: 1 }} 
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="absolute inset-0 bg-background/80 backdrop-blur-sm z-10 flex flex-col items-center justify-center"
+            className="absolute inset-0 flex flex-col items-center justify-center gap-4"
+            style={{
+              background: "rgba(7,9,18,0.85)",
+              backdropFilter: "blur(12px)",
+              zIndex: 10,
+            }}
           >
-            <Bot className="h-12 w-12 text-primary animate-pulse mb-4" />
-            <p className="font-mono text-primary text-sm uppercase tracking-widest animate-pulse">Recalibrating Protocol...</p>
+            <div
+              className="w-14 h-14 rounded-2xl flex items-center justify-center"
+              style={{
+                background: "rgba(34,211,238,0.08)",
+                border: "1px solid rgba(34,211,238,0.2)",
+                boxShadow: "0 0 32px rgba(34,211,238,0.15)",
+              }}
+            >
+              <Bot className="h-7 w-7 text-cyan-400 animate-pulse" />
+            </div>
+            <div className="text-center">
+              <p className="text-sm font-semibold text-white mb-1">Recalibrating Protocol</p>
+              <p className="text-xs text-white/40">AI Supervisor is analyzing your telemetry…</p>
+            </div>
           </motion.div>
         )}
       </AnimatePresence>
 
-      <CardHeader className="border-b border-border p-4 bg-muted/30 flex flex-row items-center justify-between">
-        <CardTitle className="text-sm font-mono uppercase tracking-widest flex items-center gap-2">
-          <Bot className="h-4 w-4 text-primary" /> AI Protocol Override
-        </CardTitle>
-        <Button 
-          variant="ghost" 
-          size="sm" 
-          onClick={handleGenerate} 
+      {/* Header */}
+      <div
+        className="px-5 py-4 flex items-center justify-between"
+        style={{ borderBottom: "1px solid rgba(255,255,255,0.06)" }}
+      >
+        <div className="flex items-center gap-2">
+          <Bot className="h-4 w-4 text-white/30" />
+          <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-white/50">
+            AI Protocol Override
+          </span>
+        </div>
+        <button
+          onClick={handleGenerate}
           disabled={isProcessing}
-          className="h-8 rounded-none border-border hover:bg-primary/20 hover:text-primary transition-colors text-xs font-mono"
+          className="flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold min-h-[44px] transition-all duration-200 disabled:opacity-50"
+          style={{
+            background: "rgba(34,211,238,0.08)",
+            border: "1px solid rgba(34,211,238,0.2)",
+            color: "rgba(34,211,238,0.9)",
+          }}
           data-testid="button-run-ai"
         >
-          <RefreshCw className={`mr-2 h-3 w-3 ${isProcessing ? 'animate-spin' : ''}`} /> 
+          <RefreshCw className={`h-3.5 w-3.5 ${isProcessing ? "animate-spin" : ""}`} />
           Run Supervisor
-        </Button>
-      </CardHeader>
-      
-      <CardContent className="p-0 flex-1 overflow-y-auto">
-        {!plan ? (
-          <div className="p-8 text-center h-full flex flex-col items-center justify-center">
-            <Bot className="h-12 w-12 text-muted-foreground mb-4 opacity-50" />
-            <h3 className="text-xl font-mono mb-2">No Protocol Active</h3>
-            <p className="text-muted-foreground text-sm max-w-sm mb-6">
-              Run the AI Health Supervisor to generate your optimized daily plan based on current telemetry.
+        </button>
+      </div>
+
+      {/* Content */}
+      {!plan ? (
+        <div className="p-8 flex flex-col items-center text-center gap-5">
+          <div
+            className="w-16 h-16 rounded-2xl flex items-center justify-center"
+            style={{
+              background: "rgba(255,255,255,0.04)",
+              border: "1px solid rgba(255,255,255,0.08)",
+            }}
+          >
+            <Bot className="h-8 w-8 text-white/20" />
+          </div>
+          <div>
+            <h3 className="text-lg font-semibold text-white mb-1">No Protocol Active</h3>
+            <p className="text-sm text-white/40 max-w-xs leading-relaxed">
+              Run the AI Health Supervisor to generate your optimized daily plan based on current
+              biometric telemetry.
             </p>
-            <Button 
-              className="rounded-none bg-primary text-primary-foreground hover:bg-primary/90"
-              onClick={handleGenerate}
-              data-testid="button-generate-initial-plan"
+          </div>
+          <button
+            onClick={handleGenerate}
+            className="flex items-center gap-2 px-6 py-3 rounded-2xl text-sm font-semibold min-h-[44px] transition-all duration-200"
+            style={{
+              background: "rgba(34,211,238,0.12)",
+              border: "1px solid rgba(34,211,238,0.3)",
+              color: "rgb(34,211,238)",
+            }}
+            data-testid="button-generate-initial-plan"
+          >
+            <Bot className="h-4 w-4" /> Generate AI Plan
+          </button>
+        </div>
+      ) : (
+        <div className="p-5 space-y-6">
+          {/* Rationale toggle */}
+          <div>
+            <button
+              onClick={() => setRationaleOpen((v) => !v)}
+              className="w-full flex items-center justify-between gap-3 px-4 py-3 rounded-2xl min-h-[44px] transition-all duration-200"
+              style={{
+                background: "rgba(139,92,246,0.08)",
+                border: "1px solid rgba(139,92,246,0.2)",
+              }}
             >
-              Generate AI Plan
-            </Button>
+              <div className="flex items-center gap-2">
+                <Sparkles className="h-4 w-4 text-violet-400" />
+                <span className="text-sm font-medium text-violet-300">
+                  Why did my plan change?
+                </span>
+              </div>
+              <ChevronDown
+                className="h-4 w-4 text-violet-400 transition-transform duration-300 shrink-0"
+                style={{ transform: rationaleOpen ? "rotate(180deg)" : "rotate(0deg)" }}
+              />
+            </button>
+
+            <AnimatePresence>
+              {rationaleOpen && (
+                <motion.div
+                  initial={{ opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: "auto" }}
+                  exit={{ opacity: 0, height: 0 }}
+                  transition={{ duration: 0.25, ease: "easeInOut" }}
+                  className="overflow-hidden"
+                >
+                  <div
+                    className="mt-2 px-4 py-4 rounded-2xl"
+                    style={{
+                      background: "rgba(139,92,246,0.06)",
+                      border: "1px solid rgba(139,92,246,0.12)",
+                    }}
+                  >
+                    <p className="text-sm text-white/70 leading-relaxed">
+                      "{plan.supervisorRationale}"
+                    </p>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
-        ) : (
-          <div className="flex flex-col h-full">
-            <div className="p-4 bg-accent/10 border-b border-accent/20">
-              <p className="text-xs text-accent-foreground uppercase tracking-widest font-mono mb-2 flex items-center gap-2">
-                Supervisor Rationale
-              </p>
-              <p className="text-sm text-foreground/90 font-mono leading-relaxed">
-                "{plan.supervisorRationale}"
-              </p>
-            </div>
 
-            <div className="flex-1 p-6 space-y-8">
-              <ProtocolBlock 
-                icon={<Dumbbell className="h-4 w-4" />}
-                title="Exercise"
-                original={plan.originalExercise}
-                adjusted={plan.adjustedExercise}
-                changed={plan.exerciseChanged}
-                colorClass="text-chart-2"
-                bgClass="bg-chart-2/10"
-                borderClass="border-chart-2/20"
-              />
-
-              <ProtocolBlock 
-                icon={<Apple className="h-4 w-4" />}
-                title="Diet"
-                original={plan.originalDiet}
-                adjusted={plan.adjustedDiet}
-                changed={plan.dietChanged}
-                colorClass="text-chart-3"
-                bgClass="bg-chart-3/10"
-                borderClass="border-chart-3/20"
-              />
-
-              <ProtocolBlock 
-                icon={<Moon className="h-4 w-4" />}
-                title="Rest"
-                original={plan.originalRest}
-                adjusted={plan.adjustedRest}
-                changed={plan.restChanged}
-                colorClass="text-chart-1"
-                bgClass="bg-chart-1/10"
-                borderClass="border-chart-1/20"
-              />
-            </div>
+          {/* Protocol blocks */}
+          <div className="space-y-5">
+            <ProtocolBlock
+              icon={<Dumbbell className="h-4 w-4" />}
+              title="Exercise"
+              original={plan.originalExercise}
+              adjusted={plan.adjustedExercise}
+              changed={plan.exerciseChanged}
+              accentColor="rgba(52,211,153"
+            />
+            <ProtocolBlock
+              icon={<Apple className="h-4 w-4" />}
+              title="Nutrition"
+              original={plan.originalDiet}
+              adjusted={plan.adjustedDiet}
+              changed={plan.dietChanged}
+              accentColor="rgba(251,191,36"
+            />
+            <ProtocolBlock
+              icon={<Moon className="h-4 w-4" />}
+              title="Rest"
+              original={plan.originalRest}
+              adjusted={plan.adjustedRest}
+              changed={plan.restChanged}
+              accentColor="rgba(167,139,250"
+            />
           </div>
-        )}
-      </CardContent>
-    </Card>
+        </div>
+      )}
+    </motion.div>
   );
 }
 
-function ProtocolBlock({ icon, title, original, adjusted, changed, colorClass, bgClass, borderClass }: any) {
+function ProtocolBlock({
+  icon,
+  title,
+  original,
+  adjusted,
+  changed,
+  accentColor,
+}: {
+  icon: React.ReactNode;
+  title: string;
+  original: string;
+  adjusted: string;
+  changed: boolean;
+  accentColor: string;
+}) {
   return (
     <div>
-      <div className="flex items-center gap-2 mb-3">
-        <div className={`p-1.5 ${bgClass} ${colorClass} border ${borderClass}`}>
-          {icon}
+      {/* Section label */}
+      <div className="flex items-center justify-between mb-3">
+        <div className="flex items-center gap-2">
+          <span style={{ color: `${accentColor},0.6)` }}>{icon}</span>
+          <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-white/35">
+            {title}
+          </span>
         </div>
-        <h4 className="text-sm font-mono uppercase tracking-widest text-muted-foreground">{title}</h4>
         {changed && (
-          <span className="ml-auto text-[10px] font-mono uppercase bg-destructive/20 text-destructive px-2 py-0.5 border border-destructive/30 animate-pulse">
+          <span
+            className="text-[9px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full"
+            style={{
+              background: `${accentColor},0.1)`,
+              border: `1px solid ${accentColor},0.3)`,
+              color: `${accentColor},0.9)`,
+            }}
+          >
             OVERRIDDEN
           </span>
         )}
       </div>
-      
-      <div className="pl-9 space-y-2">
+
+      {/* Protocol text */}
+      <div
+        className="px-4 py-3 rounded-2xl space-y-2.5"
+        style={{
+          background: changed
+            ? `${accentColor},0.05)`
+            : "rgba(255,255,255,0.03)",
+          border: changed
+            ? `1px solid ${accentColor},0.15)`
+            : "1px solid rgba(255,255,255,0.06)",
+          boxShadow: changed
+            ? `0 0 20px ${accentColor},0.08)`
+            : "none",
+        }}
+      >
         {changed ? (
           <>
-            <div className="relative">
-              <div className="absolute inset-0 top-1/2 h-px bg-muted-foreground/50 -rotate-1 pointer-events-none"></div>
-              <p className="text-sm text-muted-foreground font-mono opacity-50">{original}</p>
-            </div>
-            <motion.div 
-              initial={{ opacity: 0, x: -10 }}
+            {/* Stricken original */}
+            <p className="text-sm text-white/30 line-through leading-snug">
+              {original}
+            </p>
+            {/* Glowing adjusted */}
+            <motion.p
+              initial={{ opacity: 0, x: -6 }}
               animate={{ opacity: 1, x: 0 }}
-              className={`p-3 border-l-2 ${borderClass} bg-muted/30`}
+              transition={{ duration: 0.3, delay: 0.1 }}
+              className="text-sm font-medium leading-snug"
+              style={{
+                color: `${accentColor},1)`,
+                textShadow: `0 0 16px ${accentColor},0.4)`,
+              }}
             >
-              <p className={`text-sm font-mono ${colorClass}`}>{adjusted}</p>
-            </motion.div>
+              {adjusted}
+            </motion.p>
           </>
         ) : (
-          <p className="text-sm text-foreground font-mono">{original}</p>
+          <p className="text-sm text-white/65 leading-snug">{original}</p>
         )}
       </div>
     </div>

@@ -2,51 +2,74 @@ import { DashboardSummary } from "@/components/dashboard-summary";
 import { NervousSystemState } from "@/components/nervous-system-state";
 import { DynamicProtocol } from "@/components/dynamic-protocol";
 import { EmotionalCheckin } from "@/components/emotional-checkin";
-import { Terminal } from "lucide-react";
 
 export default function Home() {
   return (
-    <div className="min-h-[100dvh] bg-background text-foreground p-4 md:p-8 font-sans selection:bg-primary selection:text-primary-foreground overflow-x-hidden">
-      <div className="max-w-7xl mx-auto space-y-8">
-        
+    <div className="relative min-h-[100dvh] bg-[#070912] text-white overflow-x-hidden">
+
+      {/* Ambient orb underlay — fixed so they glow behind all content */}
+      <div className="fixed inset-0 pointer-events-none overflow-hidden" style={{ zIndex: 0 }}>
+        <div className="absolute -top-48 -left-32 w-[500px] h-[500px] rounded-full bg-purple-600/20 blur-[120px]" />
+        <div className="absolute top-1/3 -right-24 w-[400px] h-[400px] rounded-full bg-cyan-500/12 blur-[100px]" />
+        <div className="absolute bottom-32 left-1/4 w-[360px] h-[360px] rounded-full bg-indigo-500/15 blur-[100px]" />
+        <div className="absolute top-2/3 left-1/2 w-[300px] h-[300px] rounded-full bg-emerald-600/8 blur-[90px]" />
+      </div>
+
+      {/* Scrollable content — padded bottom for fixed check-in zone */}
+      <div className="relative pb-[236px]" style={{ zIndex: 10 }}>
+
         {/* Header */}
-        <header className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-4 border-b border-border">
-          <div>
-            <h1 className="text-2xl md:text-3xl font-mono tracking-tighter uppercase flex items-center gap-3">
-              <Terminal className="h-6 w-6 text-primary" />
-              Bio-Individuality <span className="text-muted-foreground">OS</span>
-            </h1>
-            <p className="text-sm font-mono text-muted-foreground tracking-widest mt-1">v0.1.0-alpha // Telemetry Active</p>
-          </div>
-          <div className="flex gap-2">
-            <div className="h-2 w-2 rounded-full bg-primary animate-pulse" />
-            <div className="h-2 w-2 rounded-full bg-primary animate-pulse delay-75" />
-            <div className="h-2 w-2 rounded-full bg-primary animate-pulse delay-150" />
+        <header className="px-4 pt-8 pb-6 md:px-8 md:pt-10">
+          <div className="flex items-center justify-between">
+            <div>
+              <div className="flex items-center gap-2 mb-1">
+                <div className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse shadow-[0_0_8px_rgba(34,211,238,0.8)]" />
+                <span className="text-[11px] font-semibold uppercase tracking-[0.15em] text-white/40">
+                  Telemetry Active
+                </span>
+              </div>
+              <h1 className="text-2xl md:text-3xl font-semibold tracking-tight text-white">
+                Bio-Individuality
+                <span className="text-white/30 ml-2 font-light">OS</span>
+              </h1>
+            </div>
+            <div
+              className="px-3 py-1.5 rounded-full text-[11px] font-semibold tracking-widest uppercase"
+              style={{
+                background: "rgba(34,211,238,0.08)",
+                border: "1px solid rgba(34,211,238,0.2)",
+                color: "rgba(34,211,238,0.8)",
+              }}
+            >
+              v0.1.0-α
+            </div>
           </div>
         </header>
 
-        {/* Top Summary Row */}
-        <DashboardSummary />
-
-        {/* Main Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          
-          {/* Left Column: Vitals & Inputs */}
-          <div className="lg:col-span-5 space-y-8 flex flex-col h-full">
-            <div className="flex-1">
-              <NervousSystemState />
-            </div>
-            <div className="flex-none">
-              <EmotionalCheckin />
-            </div>
-          </div>
-
-          {/* Right Column: AI Protocol */}
-          <div className="lg:col-span-7 h-full">
-            <DynamicProtocol />
-          </div>
-          
+        {/* Metric carousel */}
+        <div className="px-4 md:px-8 mb-6">
+          <DashboardSummary />
         </div>
+
+        {/* Main content stack */}
+        <div className="px-4 md:px-8 space-y-5">
+          <NervousSystemState />
+          <DynamicProtocol />
+        </div>
+      </div>
+
+      {/* Fixed bottom action zone */}
+      <div
+        className="fixed bottom-0 left-0 right-0"
+        style={{
+          zIndex: 20,
+          background: "rgba(7,9,18,0.75)",
+          backdropFilter: "blur(32px) saturate(1.4)",
+          WebkitBackdropFilter: "blur(32px) saturate(1.4)",
+          borderTop: "1px solid rgba(255,255,255,0.07)",
+        }}
+      >
+        <EmotionalCheckin />
       </div>
     </div>
   );
