@@ -360,7 +360,7 @@ function EcosystemCard({ device }: { device: EcosystemDevice }) {
                     onClick={handleRevoke}
                     className="flex items-center gap-1.5 text-[10px] font-semibold text-white/25 hover:text-red-400/70 transition-colors duration-200"
                   >
-                    <LinkOff className="h-3 w-3" /> Revoke Access
+                    <Link2Off className="h-3 w-3" /> Revoke Access
                   </button>
                 </div>
               )}
