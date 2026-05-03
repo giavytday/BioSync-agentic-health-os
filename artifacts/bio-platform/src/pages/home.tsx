@@ -8,20 +8,21 @@ import { EmotionalCheckin } from "@/components/emotional-checkin";
 import { OnboardingModal } from "@/components/onboarding-modal";
 import { TrainingView } from "@/components/training-view";
 import { NutritionView } from "@/components/nutrition-view";
+import { TodaySynthesis } from "@/components/today-synthesis";
 import { AnimatePresence, motion } from "framer-motion";
 
 export type ViewMode = "PRO" | "FLOW";
-type Tab = "Dashboard" | "Training" | "Nutrition";
+type Tab = "Health" | "Fitness" | "Diet";
 
 const TABS: { id: Tab; emoji: string }[] = [
-  { id: "Dashboard", emoji: "📊" },
-  { id: "Training",  emoji: "🏋️" },
-  { id: "Nutrition", emoji: "🥗" },
+  { id: "Health",  emoji: "❤️" },
+  { id: "Fitness", emoji: "🏋️" },
+  { id: "Diet",    emoji: "🥗" },
 ];
 
 export default function Home() {
   const [viewMode, setViewMode] = useState<ViewMode>("PRO");
-  const [activeTab, setActiveTab] = useState<Tab>("Dashboard");
+  const [activeTab, setActiveTab] = useState<Tab>("Health");
   const [forceShowOnboarding, setForceShowOnboarding] = useState(false);
 
   const { data: profile, isLoading: profileLoading } = useGetUserProfile();
@@ -62,10 +63,7 @@ export default function Home() {
             {/* PRO / FLOW segmented control */}
             <div
               className="flex items-center p-1 rounded-full shrink-0"
-              style={{
-                background: "rgba(255,255,255,0.05)",
-                border: "1px solid rgba(255,255,255,0.1)",
-              }}
+              style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.1)" }}
             >
               {(["PRO", "FLOW"] as ViewMode[]).map((mode) => {
                 const active = viewMode === mode;
@@ -76,10 +74,8 @@ export default function Home() {
                     className="px-4 py-1.5 rounded-full text-[11px] font-bold tracking-widest transition-all duration-300 min-h-[36px] min-w-[52px]"
                     style={{
                       background: active ? "rgba(255,255,255,0.18)" : "transparent",
-                      color: active ? "rgba(255,255,255,0.95)" : "rgba(255,255,255,0.35)",
-                      boxShadow: active
-                        ? "0 2px 12px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.15)"
-                        : "none",
+                      color:      active ? "rgba(255,255,255,0.95)" : "rgba(255,255,255,0.35)",
+                      boxShadow:  active ? "0 2px 12px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.15)" : "none",
                     }}
                   >
                     {mode}
@@ -94,10 +90,7 @@ export default function Home() {
         <div className="px-4 md:px-8 mb-5">
           <div
             className="flex items-center p-1 rounded-2xl gap-1"
-            style={{
-              background: "rgba(255,255,255,0.04)",
-              border: "1px solid rgba(255,255,255,0.08)",
-            }}
+            style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)" }}
           >
             {TABS.map((tab) => {
               const active = activeTab === tab.id;
@@ -108,10 +101,8 @@ export default function Home() {
                   className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-xs font-semibold transition-all duration-300 min-h-[44px]"
                   style={{
                     background: active ? "rgba(255,255,255,0.12)" : "transparent",
-                    color: active ? "rgba(255,255,255,0.92)" : "rgba(255,255,255,0.3)",
-                    boxShadow: active
-                      ? "0 2px 12px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.12)"
-                      : "none",
+                    color:      active ? "rgba(255,255,255,0.92)" : "rgba(255,255,255,0.3)",
+                    boxShadow:  active ? "0 2px 12px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.12)" : "none",
                   }}
                 >
                   <span className="text-sm">{tab.emoji}</span>
@@ -124,24 +115,25 @@ export default function Home() {
 
         {/* Tab content */}
         <AnimatePresence mode="wait">
-          {activeTab === "Dashboard" && (
+          {activeTab === "Health" && (
             <motion.div
-              key="dashboard"
+              key="health"
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
               transition={{ duration: 0.25 }}
             >
-              {/* Metric carousel */}
               <div className="px-4 md:px-8 mb-5">
                 <DashboardSummary />
               </div>
-
-              {/* Main content stack */}
               <div className="px-4 md:px-8 space-y-5">
                 <NervousSystemState
                   viewMode={viewMode}
                   connectedDevice={profile?.connectedDevice ?? "NONE"}
+                />
+                <TodaySynthesis
+                  onJumpToFitness={() => setActiveTab("Fitness")}
+                  onJumpToDiet={() => setActiveTab("Diet")}
                 />
                 <HistoricalTrendChart />
                 <DynamicProtocol viewMode={viewMode} />
@@ -149,9 +141,9 @@ export default function Home() {
             </motion.div>
           )}
 
-          {activeTab === "Training" && (
+          {activeTab === "Fitness" && (
             <motion.div
-              key="training"
+              key="fitness"
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
@@ -161,9 +153,9 @@ export default function Home() {
             </motion.div>
           )}
 
-          {activeTab === "Nutrition" && (
+          {activeTab === "Diet" && (
             <motion.div
-              key="nutrition"
+              key="diet"
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
@@ -175,8 +167,8 @@ export default function Home() {
         </AnimatePresence>
       </div>
 
-      {/* Fixed bottom action zone — only on Dashboard */}
-      {activeTab === "Dashboard" && (
+      {/* Fixed bottom action zone — only on Health */}
+      {activeTab === "Health" && (
         <div
           className="fixed bottom-0 left-0 right-0"
           style={{
@@ -191,7 +183,7 @@ export default function Home() {
         </div>
       )}
 
-      {/* Onboarding modal overlay */}
+      {/* Onboarding modal */}
       {showOnboarding && (
         <OnboardingModal onComplete={() => setForceShowOnboarding(false)} />
       )}

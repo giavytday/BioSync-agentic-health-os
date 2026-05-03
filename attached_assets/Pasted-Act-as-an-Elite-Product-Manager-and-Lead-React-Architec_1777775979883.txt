@@ -1,0 +1,46 @@
+Act as an Elite Product Manager and Lead React Architect. We are refining the "BioSync OS" to improve product-market fit, holistic data integration, and daily utility.
+
+STRICT DESIGN MANDATE: Maintain the premium "Liquid Glass" iOS aesthetic (bg-white/5 backdrop-blur-xl border-white/10). All new components must feel like a native Apple application.
+
+1. Global Rebranding & Navigation
+Update the global navigation tabs from [Dashboard, Training, Nutrition] to [Health, Fitness, Diet].
+
+Ensure the React state routing (activeTab) correctly matches these new names.
+
+2. The "Health" Tab (Holistic Dashboard Integration)
+We need to tie the Fitness and Diet data directly into the main Health dashboard so it acts as a true command center.
+
+Just below the "Live Telemetry" grid, add a new glassmorphic section called "Today's Synthesis".
+
+Left Column (Fitness Summary): Show a quick summary of today's workout (e.g., "On Deck: Functional Hypertrophy - 45 Mins") with a quick "Jump to Session" button that switches the tab to Fitness.
+
+Right Column (Diet Summary): Show a mini-progress ring or bar chart for today's Macro Goals (Calories, Protein, Carbs, Fats) with a "View Meal Plan" button that switches to the Diet tab.
+
+3. The "Diet" Tab Overhaul (Immersive UI & Dish Swapping)
+Better Visuals: Make the meal cards larger. The HD Unsplash placeholder images should span edge-to-edge at the top of the card (like a premium UberEats or Apple Fitness card) before fading into the dark glass content area below.
+
+The "Swap Menu" Modal:
+
+When the ↺ Swap button is clicked, DO NOT just auto-swap the dish. Instead, open a full-screen, highly blurred glassmorphic overlay modal (backdrop-blur-3xl bg-black/80).
+
+Inside the modal, display a "Menu of the Week" grid featuring 4-6 alternative dishes (with HD images and titles).
+
+When the user clicks an alternative dish, close the modal, update the React state to replace the current meal with the selected one, and instantly recalculate the macros.
+
+4. The "Grocery Mode" Integration (Utility/PLG Feature)
+At the very top of the Diet tab (next to the Weekly Day-Selector), add a glowing, premium button: 🛒 Generate Weekly Grocery List.
+
+When clicked, transition the Diet view into a "Grocery Mode".
+
+Grocery UI: Display a consolidated list of all ingredients needed for the week.
+
+Format this list to look like the native iOS Reminders app:
+
+Group items by category (e.g., Produce, Proteins, Pantry).
+
+Use large, easy-to-tap circular checkboxes for each item so the user can physically check them off while walking through the supermarket.
+
+Add a "Back to Meal Plan" button to exit Grocery Mode.
+
+Execution Mandate:
+Update the main page component to reflect the new tab names and the Health dashboard synthesis. Rewrite the DietView (formerly Nutrition) to include the new edge-to-edge card layouts, the React state for the Swap Modal, and the complex logic for the Grocery Mode view. Output the complete code for these components to ensure the UI remains unbroken and buttery smooth.
