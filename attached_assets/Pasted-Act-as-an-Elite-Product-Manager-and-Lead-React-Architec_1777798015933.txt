@@ -1,0 +1,43 @@
+Act as an Elite Product Manager and Lead React Architect. We are upgrading the visual hierarchy of the exercise rows within the "Fitness" tab of BioSync OS. We need to integrate premium exercise thumbnails and refine the typographic layout to optimize for gym-environment scannability.
+
+STRICT MANDATE: Maintain the premium "Liquid Glass" iOS aesthetic (bg-white/5 backdrop-blur-3xl border-white/10).
+
+1. Mock Data Update (Image Injection)
+Update the mock exercises array to include two new properties for each exercise object:
+
+thumbnailUrl: A premium, dark-aesthetic fitness image from Unsplash (e.g., https://images.unsplash.com/photo-1534438327276-14e5300c3a48?...).
+
+targetMuscle: A string representing the primary mover (e.g., "Quads", "Lats", "CNS").
+
+2. The Exercise Row Layout (Flexbox Restructure)
+Restructure the individual exercise row into a highly organized, flex-row container with three distinct columns.
+
+Column 1 (The Visual Anchor): * Add a sleek, square image container on the far left (w-14 h-14 flex-shrink-0 rounded-xl overflow-hidden border border-white/10 relative).
+
+Inside, render the thumbnailUrl using object-cover.
+
+Pro-touch: Add a subtle dark gradient overlay inside the image container so it blends perfectly with the dark glass UI.
+
+Column 2 (The Data Core):
+
+This is the middle column (flex-1 flex flex-col justify-center pl-4).
+
+Top: Add a tiny, glowing micro-badge for the targetMuscle (e.g., text-[10px] tracking-wider uppercase text-emerald-400 font-semibold mb-1).
+
+Middle: The Exercise Name (text-lg font-bold text-white/90 leading-tight).
+
+Bottom: The prescription metrics (e.g., "4 Sets • 8-10 Reps • 2 Min Rest"). Ensure this is highly legible (text-sm text-white/70 font-medium mt-1).
+
+Column 3 (The Intensity & Action):
+
+This is the far-right column (flex flex-col items-end justify-center space-y-2).
+
+Keep the semantic RPE badge we built previously at the top right.
+
+Keep the interactive [ ⌄ ] chevron below it for the expandable "Form Cues" state.
+
+3. Row Container Styling
+Ensure the row itself is a premium touch-target. It should be a subtle glass panel (bg-white/[0.02] hover:bg-white/[0.06] border border-white/[0.05] rounded-2xl p-3 transition-all cursor-pointer).
+
+Execution Mandate:
+Provide the updated React code for the FitnessView component. Ensure the flexbox layout prevents text from wrapping awkwardly on smaller screens, and that the image thumbnails render beautifully without breaking the glass aesthetic.

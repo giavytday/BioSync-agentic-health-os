@@ -17,13 +17,15 @@ const glass =
 // ── Types ─────────────────────────────────────────────────────────────────────
 
 type Exercise = {
-  name:   string;
-  sets:   number;
-  reps:   string;
-  rpe:    number;
-  muscle: string;
-  rest:   string;
-  cues:   string[];
+  name:         string;
+  sets:         number;
+  reps:         string;
+  rpe:          number;
+  muscle:       string;
+  targetMuscle: string;
+  rest:         string;
+  cues:         string[];
+  thumbnailUrl: string;
 };
 
 // ── Data ──────────────────────────────────────────────────────────────────────
@@ -31,9 +33,10 @@ type Exercise = {
 const EXERCISES: Exercise[] = [
   {
     name: "Romanian Deadlift",
-    sets: 4, reps: "8", rpe: 7,
-    muscle: "Posterior Chain",
+    sets: 4, reps: "8–10", rpe: 7,
+    muscle: "Posterior Chain", targetMuscle: "Hamstrings",
     rest: "2 min",
+    thumbnailUrl: "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=120&h=120&fit=crop&crop=center&q=80",
     cues: [
       "Hinge at the hips with a neutral spine — no rounding.",
       "Feel a deep hamstring stretch at the bottom before driving back up.",
@@ -43,9 +46,10 @@ const EXERCISES: Exercise[] = [
   },
   {
     name: "Bulgarian Split Squat",
-    sets: 3, reps: "10", rpe: 8,
-    muscle: "Quads / Glutes",
+    sets: 3, reps: "10–12", rpe: 8,
+    muscle: "Quads / Glutes", targetMuscle: "Quads",
     rest: "90 sec",
+    thumbnailUrl: "https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=120&h=120&fit=crop&crop=center&q=80",
     cues: [
       "Rear foot elevated on bench — toes or top of foot.",
       "Keep torso upright — resist leaning forward.",
@@ -55,9 +59,10 @@ const EXERCISES: Exercise[] = [
   },
   {
     name: "Cable Pull-Through",
-    sets: 3, reps: "12", rpe: 6,
-    muscle: "Glutes / Hips",
+    sets: 3, reps: "12–15", rpe: 6,
+    muscle: "Glutes / Hips", targetMuscle: "Glutes",
     rest: "60 sec",
+    thumbnailUrl: "https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?w=120&h=120&fit=crop&crop=center&q=80",
     cues: [
       "Hinge pattern — this is not a squat.",
       "Let the cable pull your hands back between your legs.",
@@ -67,9 +72,10 @@ const EXERCISES: Exercise[] = [
   },
   {
     name: "Nordic Hamstring Curl",
-    sets: 3, reps: "6", rpe: 9,
-    muscle: "Hamstrings",
+    sets: 3, reps: "5–6", rpe: 9,
+    muscle: "Hamstrings", targetMuscle: "CNS",
     rest: "3 min",
+    thumbnailUrl: "https://images.unsplash.com/photo-1549060279-7e168fcee0c2?w=120&h=120&fit=crop&crop=center&q=80",
     cues: [
       "Anchor feet under a stable surface or have a partner hold.",
       "Lower yourself as slowly as possible under control.",
@@ -79,9 +85,10 @@ const EXERCISES: Exercise[] = [
   },
   {
     name: "Hip Thrust",
-    sets: 4, reps: "10", rpe: 7,
-    muscle: "Glutes",
+    sets: 4, reps: "10–12", rpe: 7,
+    muscle: "Glutes", targetMuscle: "Glutes",
     rest: "90 sec",
+    thumbnailUrl: "https://images.unsplash.com/photo-1526506118085-60ce8714f8c5?w=120&h=120&fit=crop&crop=center&q=80",
     cues: [
       "Shoulders on bench edge, bar across hip crease with pad.",
       "Drive through heels — toes can be slightly elevated.",
@@ -264,52 +271,109 @@ function MicrocycleRibbon({
   );
 }
 
-// ── ExerciseRow — interactive with expand/collapse form cues ──────────────────
+// ── ExerciseRow — 3-column premium layout with thumbnail ─────────────────────
 
 function ExerciseRow({ ex, index }: { ex: Exercise; index: number }) {
   const [open, setOpen] = useState(false);
   const rpeStyle = getRpeStyle(ex.rpe);
 
+  // Colour the muscle micro-badge by group
+  const muscleColor =
+    ex.targetMuscle === "CNS"      ? { text: "rgba(248,113,113,0.9)",  glow: "rgba(248,113,113,0.5)"  } :
+    ex.targetMuscle === "Quads"    ? { text: "rgba(167,139,250,0.9)",  glow: "rgba(167,139,250,0.5)"  } :
+    ex.targetMuscle === "Glutes"   ? { text: "rgba(251,191,36,0.9)",   glow: "rgba(251,191,36,0.4)"   } :
+                                     { text: "rgba(52,211,153,0.9)",   glow: "rgba(52,211,153,0.5)"   };
+
   return (
     <motion.div
-      initial={{ opacity: 0, x: -10 }}
-      animate={{ opacity: 1, x: 0 }}
-      transition={{ duration: 0.3, delay: 0.04 * index }}
-      style={{ borderBottom: "1px solid rgba(255,255,255,0.05)" }}
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.32, delay: 0.05 * index, ease: [0.16, 1, 0.3, 1] }}
+      className="mb-2.5 last:mb-0"
     >
-      <button
+      {/* ── Row touch-target ── */}
+      <motion.button
         onClick={() => setOpen((v) => !v)}
-        className="w-full flex items-center gap-3 py-4 text-left transition-all duration-200 active:bg-white/[0.02]"
+        whileTap={{ scale: 0.985 }}
+        className="w-full flex items-center gap-3 p-3 rounded-[20px] text-left transition-colors duration-200 border"
+        animate={open ? {
+          background:  `linear-gradient(135deg, ${rpeStyle.bg}, rgba(255,255,255,0.015))`,
+          borderColor: rpeStyle.border,
+        } : {
+          background:  "rgba(255,255,255,0.02)",
+          borderColor: "rgba(255,255,255,0.05)",
+        }}
+        style={{
+          backdropFilter:       "blur(16px)",
+          WebkitBackdropFilter: "blur(16px)",
+          boxShadow: open
+            ? `0 4px 20px rgba(0,0,0,0.35), 0 0 20px ${rpeStyle.orb}`
+            : "0 2px 8px rgba(0,0,0,0.2)",
+        }}
+        onMouseEnter={(e) => {
+          if (!open) (e.currentTarget as HTMLElement).style.background = "rgba(255,255,255,0.05)";
+        }}
+        onMouseLeave={(e) => {
+          if (!open) (e.currentTarget as HTMLElement).style.background = "rgba(255,255,255,0.02)";
+        }}
       >
+        {/* ── Column 1: Thumbnail ── */}
         <div
-          className="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 text-[11px] font-bold"
-          style={{
-            background: open ? rpeStyle.bg : "rgba(255,255,255,0.05)",
-            border:     open ? `1px solid ${rpeStyle.border}` : "1px solid rgba(255,255,255,0.08)",
-            color:      open ? rpeStyle.text : "rgba(255,255,255,0.4)",
-            transition: "all 0.25s ease",
-          }}
+          className="w-14 h-14 flex-shrink-0 rounded-xl overflow-hidden relative"
+          style={{ border: "1px solid rgba(255,255,255,0.1)" }}
         >
-          {index + 1}
+          <img
+            src={ex.thumbnailUrl}
+            alt={ex.name}
+            className="w-full h-full object-cover"
+            loading="lazy"
+          />
+          {/* Dark gradient overlay to blend into glass UI */}
+          <div
+            className="absolute inset-0"
+            style={{
+              background: "linear-gradient(135deg, rgba(4,6,14,0.35) 0%, rgba(4,6,14,0.1) 50%, rgba(4,6,14,0.5) 100%)",
+            }}
+          />
+          {/* RPE tint wash — subtle colour cast from intensity */}
+          <div
+            className="absolute inset-0"
+            style={{ background: `${rpeStyle.orb}`, mixBlendMode: "overlay" }}
+          />
         </div>
-        <div className="flex-1 min-w-0">
-          <p className="text-sm font-semibold text-white leading-tight">{ex.name}</p>
-          <p className="text-[11px] text-white/70 mt-0.5">{ex.muscle}</p>
-        </div>
-        <div className="text-right shrink-0 mr-1.5">
-          <p className="text-xs font-semibold text-white/80">{ex.sets} × {ex.reps}</p>
-          <p className="text-[10px] text-white/70">{ex.rest} rest</p>
-        </div>
-        <RpeBadge rpe={ex.rpe} />
-        <motion.div
-          animate={{ rotate: open ? 180 : 0 }}
-          transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-          className="shrink-0 ml-1"
-        >
-          <ChevronDown className="h-4 w-4 text-white/30" />
-        </motion.div>
-      </button>
 
+        {/* ── Column 2: Data core ── */}
+        <div className="flex-1 min-w-0 flex flex-col justify-center pl-1">
+          {/* Muscle micro-badge */}
+          <span
+            className="text-[9px] font-bold uppercase tracking-[0.18em] mb-1 leading-none"
+            style={{ color: muscleColor.text, textShadow: `0 0 8px ${muscleColor.glow}` }}
+          >
+            {ex.targetMuscle}
+          </span>
+          {/* Exercise name */}
+          <p className="text-[15px] font-bold text-white/90 leading-tight truncate">
+            {ex.name}
+          </p>
+          {/* Prescription metrics */}
+          <p className="text-[12px] text-white/55 font-medium mt-1 leading-none">
+            {ex.sets} sets · {ex.reps} reps · {ex.rest} rest
+          </p>
+        </div>
+
+        {/* ── Column 3: Intensity + chevron ── */}
+        <div className="flex flex-col items-end justify-center gap-2 shrink-0 pl-1">
+          <RpeBadge rpe={ex.rpe} />
+          <motion.div
+            animate={{ rotate: open ? 180 : 0 }}
+            transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+          >
+            <ChevronDown className="h-4 w-4 text-white/25" />
+          </motion.div>
+        </div>
+      </motion.button>
+
+      {/* ── Expandable Form Cues ── */}
       <AnimatePresence initial={false}>
         {open && (
           <motion.div
@@ -321,19 +385,21 @@ function ExerciseRow({ ex, index }: { ex: Exercise; index: number }) {
             className="overflow-hidden"
           >
             <div
-              className="mb-3 mx-0.5 rounded-[20px] px-4 py-4 space-y-2.5"
+              className="mt-1.5 mx-0.5 rounded-[20px] px-4 py-4 space-y-2.5"
               style={{
-                background:    `linear-gradient(135deg, ${rpeStyle.bg}, rgba(255,255,255,0.015))`,
-                borderTop:     `1px solid ${rpeStyle.border}`,
-                borderLeft:    "1px solid rgba(255,255,255,0.05)",
-                borderRight:   "1px solid rgba(255,255,255,0.05)",
-                borderBottom:  "1px solid rgba(255,255,255,0.04)",
+                background:     `linear-gradient(135deg, ${rpeStyle.bg}, rgba(255,255,255,0.01))`,
+                borderTop:      `1px solid ${rpeStyle.border}`,
+                borderLeft:     "1px solid rgba(255,255,255,0.05)",
+                borderRight:    "1px solid rgba(255,255,255,0.05)",
+                borderBottom:   "1px solid rgba(255,255,255,0.04)",
                 backdropFilter: "blur(16px)",
-                boxShadow:     "inset 0 1px 0 rgba(255,255,255,0.04), 0 4px 16px rgba(0,0,0,0.3)",
+                boxShadow:      "inset 0 1px 0 rgba(255,255,255,0.04), 0 4px 16px rgba(0,0,0,0.3)",
               }}
             >
-              <p className="text-[9px] font-bold uppercase tracking-[0.18em] mb-3"
-                style={{ color: rpeStyle.text, textShadow: `0 0 8px ${rpeStyle.glow}` }}>
+              <p
+                className="text-[9px] font-bold uppercase tracking-[0.18em] mb-3"
+                style={{ color: rpeStyle.text, textShadow: `0 0 8px ${rpeStyle.glow}` }}
+              >
                 Form Cues
               </p>
               {ex.cues.map((cue, i) => (
