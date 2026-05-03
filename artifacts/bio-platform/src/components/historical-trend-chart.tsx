@@ -97,7 +97,7 @@ function CustomTooltip({
       backdropFilter: "blur(20px)", boxShadow: "0 16px 40px rgba(0,0,0,0.6)",
     }}>
       <div className="flex items-center gap-2 mb-2">
-        {isForecast && <span className="text-[9px] font-bold text-orange-400/80 uppercase tracking-wider">AI Forecast</span>}
+        {isForecast && <span className="text-[9px] font-bold text-orange-400/80 uppercase tracking-wider">Genie Forecast</span>}
         <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-white/40">{label}</p>
       </div>
       {payload.filter((p) => p.value != null).map((p) => (
@@ -191,7 +191,7 @@ export function HistoricalTrendChart() {
               ))}
               <div className="flex items-center gap-1.5 ml-auto">
                 <div className="w-6 h-0.5 rounded-full" style={{ background: "rgba(255,255,255,0.2)", backgroundImage: "repeating-linear-gradient(90deg, rgba(255,255,255,0.4) 0px, rgba(255,255,255,0.4) 4px, transparent 4px, transparent 8px)" }} />
-                <span className="text-[9px] font-semibold uppercase tracking-[0.1em] text-orange-300/60">AI Forecast</span>
+                <span className="text-[9px] font-semibold uppercase tracking-[0.1em] text-orange-300/60">Genie Forecast</span>
               </div>
             </div>
 
@@ -285,7 +285,7 @@ export function HistoricalTrendChart() {
             </ResponsiveContainer>
 
             <p className="text-[10px] text-white/20 text-center mt-1 mb-4">
-              Historical: solid · AI Forecast: dashed — stress rising, HRV declining into Thursday
+              Historical: solid · Genie Forecast: dashed — stress rising, HRV declining into Thursday
             </p>
           </>
         )}

@@ -81,8 +81,8 @@ export function DynamicProtocol({
               <Bot className="h-7 w-7 text-cyan-400 animate-pulse" />
             </div>
             <div className="text-center">
-              <p className="text-sm font-semibold text-white mb-1">Recalibrating Protocol</p>
-              <p className="text-xs text-white/40">AI Supervisor is analyzing your telemetry…</p>
+              <p className="text-sm font-semibold text-white mb-1">Genie is Recalibrating</p>
+              <p className="text-xs text-white/40">Genie is analyzing your telemetry…</p>
             </div>
           </motion.div>
         )}
@@ -96,7 +96,7 @@ export function DynamicProtocol({
         <div className="flex items-center gap-2">
           <Bot className="h-4 w-4 text-white/30" />
           <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-white/50">
-            {viewMode === "FLOW" ? "Today's Plan" : "AI Protocol Override"}
+            {viewMode === "FLOW" ? "Today's Plan" : "Genie Protocol Override"}
           </span>
           {/* LIVE badge — shown when a fresh protocol just arrived from the Gatekeeper */}
           <AnimatePresence>
@@ -129,7 +129,7 @@ export function DynamicProtocol({
           data-testid="button-run-ai"
         >
           <RefreshCw className={`h-3.5 w-3.5 ${isProcessing ? "animate-spin" : ""}`} />
-          {viewMode === "FLOW" ? "Refresh" : "Run Supervisor"}
+          {viewMode === "FLOW" ? "Refresh" : "Ask Genie"}
         </button>
       </div>
 
@@ -149,7 +149,7 @@ export function DynamicProtocol({
             <p className="text-sm text-white/40 max-w-xs leading-relaxed">
               {viewMode === "FLOW"
                 ? "Get your personalized plan based on how your body is feeling today."
-                : "Run the AI Health Supervisor to generate your optimized daily plan based on current biometric telemetry."}
+                : "Ask Genie to generate your optimized daily plan based on current biometric telemetry."}
             </p>
           </div>
           <button
@@ -159,7 +159,7 @@ export function DynamicProtocol({
             data-testid="button-generate-initial-plan"
           >
             <Bot className="h-4 w-4" />
-            {viewMode === "FLOW" ? "Get My Plan" : "Generate AI Plan"}
+            {viewMode === "FLOW" ? "Get My Plan" : "Ask Genie"}
           </button>
         </div>
       ) : (

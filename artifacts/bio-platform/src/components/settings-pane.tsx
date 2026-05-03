@@ -1011,7 +1011,7 @@ export function SettingsPane({ isOpen, onClose, profile }: SettingsPaneProps) {
                   </motion.button>
 
                   <p className="text-center text-[10px] text-white/18 mt-2.5">
-                    Your AI supervisor will immediately adopt the updated baseline
+                    Genie will immediately adopt the updated baseline
                   </p>
                 </motion.div>
               )}

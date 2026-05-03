@@ -661,7 +661,7 @@ function DebriefModal({
           ) : (
             <>
               <Brain className="h-4 w-4" />
-              Log Session &amp; Update AI
+              Log Session &amp; Update Genie
             </>
           )}
         </motion.button>
@@ -1218,7 +1218,7 @@ export function TrainingView({ viewMode }: { viewMode: ViewMode }) {
                 Completed. Actual RPE logged: 8.5/10.
               </p>
               <p className="text-xs text-white/50 mt-1 leading-relaxed">
-                AI updated baseline — training load recalibrated for the rest of this microcycle.
+                Genie updated baseline — training load recalibrated for the rest of this microcycle.
               </p>
             </div>
           </motion.div>
@@ -1245,7 +1245,7 @@ export function TrainingView({ viewMode }: { viewMode: ViewMode }) {
             <span className="text-2xl leading-none mt-0.5">🔮</span>
             <div>
               <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-purple-300/80 mb-1">
-                Agentic Forecast · {selectedDay.dayName} {selectedDay.date}
+                Genie Forecast · {selectedDay.dayName} {selectedDay.date}
               </p>
               <p className="text-sm font-semibold text-white/85 leading-snug">
                 Forecasted Protocol

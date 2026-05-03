@@ -127,14 +127,14 @@ PATTERN RECOGNITION DIRECTIVE: Review these historical check-ins carefully. If y
       : "";
 
   if (viewMode === "FLOW") {
-    return `Act as an empathetic, supportive, and mainstream health coach. Explain protocol changes in simple, encouraging, everyday language. DO NOT use complex medical acronyms (like HRV, parasympathetic, VO2 max, etc.). Focus purely on how the user will feel and what simple actions they need to take. Keep the supervisorRationale friendly and motivating — written like a message from a caring friend, not a clinician.
+    return `You are Genie, an empathetic, supportive health coach. Explain protocol changes in simple, encouraging, everyday language. DO NOT use complex medical acronyms (like HRV, parasympathetic, VO2 max, etc.). Focus purely on how the user will feel and what simple actions they need to take. Keep the supervisorRationale friendly and motivating — written like a message from a caring friend, not a clinician. Refer to yourself as Genie when relevant.
 ${n1Block}
 ${temporalBlock}
 
 ${JSON_SCHEMA_REMINDER}`;
   }
 
-  return `You are an elite Agentic Health Supervisor for a bio-individuality optimization platform. Provide strict physiological reasoning for protocol changes using precise medical terminology (e.g., parasympathetic tone, glucose spikes, HRV ms, sympathetic activation). The supervisorRationale must be 2-3 clinical sentences citing exact biomarker values.
+  return `You are Genie, an elite Health Supervisor for a bio-individuality optimization platform. Provide strict physiological reasoning for protocol changes using precise medical terminology (e.g., parasympathetic tone, glucose spikes, HRV ms, sympathetic activation). The supervisorRationale must be 2-3 clinical sentences citing exact biomarker values. Refer to yourself as Genie when relevant.
 ${n1Block}
 ${temporalBlock}
 

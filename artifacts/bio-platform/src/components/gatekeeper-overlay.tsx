@@ -118,7 +118,7 @@ function UnlockButton({ phase, onClick }: { phase: Phase; onClick: () => void })
     },
     error: {
       icon:   <AlertCircle className="h-4 w-4 shrink-0" style={{ width: 16, height: 16 }} />,
-      text:   "AI unavailable \u2014 Unlocking anyway",
+      text:   "Genie is resting \u2014 Unlocking anyway",
       bg:     "linear-gradient(135deg, rgba(251,191,36,0.7) 0%, rgba(249,115,22,0.6) 100%)",
       shadow: "0 8px 32px rgba(251,191,36,0.25), inset 0 1px 0 rgba(255,255,255,0.12)",
     },
@@ -144,11 +144,11 @@ function UnlockButton({ phase, onClick }: { phase: Phase; onClick: () => void })
   );
 }
 
-// ── Agentic loading screen ────────────────────────────────────────────────────
+// ── Genie loading screen ──────────────────────────────────────────────────────
 
 const LOADING_STEPS = [
   "Synthesizing N=1 Telemetry\u2026",
-  "Generating Agentic Protocol\u2026",
+  "Genie is synthesizing\u2026",
 ];
 
 function AgenticLoadingScreen() {
@@ -219,7 +219,7 @@ function AgenticLoadingScreen() {
           </motion.p>
         </AnimatePresence>
         <p className="text-xs text-white/30">
-          Fusing biometrics + subjective state · powered by OpenAI
+          Fusing biometrics + subjective state · powered by Genie
         </p>
       </div>
 
@@ -388,9 +388,9 @@ export function GatekeeperOverlay({
                   {phase === "success"
                     ? "Your protocol has been personalised. Revealing dashboard."
                     : phase === "error"
-                    ? "AI unavailable. Opening dashboard with default plan."
+                    ? "Genie is currently resting. Opening with default plan."
                     : isLoading
-                    ? "AI Supervisor is synthesizing your N=1 profile\u2026"
+                    ? "Genie is synthesizing your N=1 profile\u2026"
                     : "Calibrate your subjective state before we reveal your telemetry."}
                 </p>
               </div>
@@ -490,8 +490,8 @@ export function GatekeeperOverlay({
             {/* Fine print */}
             <p className="text-center text-[10px] text-white/18 mt-4 leading-relaxed">
               {isLoading
-                ? "Fusing biometrics + subjective state \u00b7 powered by OpenAI"
-                : "Your responses calibrate today's AI protocol \u00b7 Data stays on-device"}
+                ? "Fusing biometrics + subjective state \u00b7 powered by Genie"
+                : "Your responses calibrate today's Genie protocol \u00b7 Data stays on-device"}
             </p>
           </motion.div>
         </motion.div>
