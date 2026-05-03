@@ -1,0 +1,48 @@
+This is the perfect way to welcome a new user. You've built a venture-grade application with complex features like Actuarial Forecasting and Genie Overrides. If a user drops into the dashboard without context, they might feel overwhelmed.
+
+A high-end "Welcome Tour" (Feature Carousel) will hand-hold them through the value proposition, using your signature "Liquid Glass" design to make every feature feel like a superpower.
+
+Here is the exact Mega-Prompt to copy and paste into your Replit Agent chat to build this first-time onboarding experience:
+
+Act as an Elite Product Manager and Lead React Architect. We need to build a premium "First-Time Feature Tour" modal for BioSync OS. This will be a multi-step carousel that introduces the user to the core features of the platform immediately after they complete their N=1 Baseline setup, before they access the main dashboard.
+
+STRICT MANDATE: Maintain the premium "Liquid Glass" iOS aesthetic (bg-white/5 backdrop-blur-3xl border-white/10). Use framer-motion for buttery smooth transitions between slides.
+
+1. State Management
+Create a new React component: <FeatureTourModal />.
+
+Add state for the current slide: const [currentSlide, setCurrentSlide] = useState(0);
+
+Add global state or local storage logic to check if the user is new: const [hasSeenTour, setHasSeenTour] = useState(false); (If false, show the modal; if true, hide it).
+
+2. The Carousel Data (The Features)
+Create an array of objects representing the tour slides. Each should have a title, description, icon (use lucide-react icons), and a highlightColor.
+
+Slide 1: Title: "Meet Genie." Description: "Your proprietary health AI. Genie doesn't just read your data; it acts on it, synthesizing your biometric telemetry to actively manage your physiology." Icon: Sparkles (Cyan glow).
+
+Slide 2: Title: "The Gatekeeper." Description: "Wearables are blind to mental burnout. Every morning, you'll log your subjective state before we reveal your hard telemetry, closing the gap between how you feel and what the sensors say." Icon: ShieldCheck (Emerald glow).
+
+Slide 3: Title: "Dynamic Overrides." Description: "No more rigid workout plans. If your HRV crashes, Genie will automatically rewrite your training and diet protocols for the day to prioritize CNS recovery." Icon: Activity (Rose glow).
+
+Slide 4: Title: "Actuarial Forecasting." Description: "Stop reacting to burnout. Our predictive engine maps your metabolic trajectory 10 days into the future, catching overtraining before it happens." Icon: LineChart (Violet glow).
+
+Slide 5: Title: "Hardware Ecosystem." Description: "Connect Apple Health, Oura, and more. BioSync becomes the command center for your entire hardware ecosystem." Icon: Cpu (Amber glow).
+
+3. The Modal UI (Spatial Layout)
+Overlay: fixed inset-0 z-[300] bg-black/80 backdrop-blur-xl flex items-center justify-center p-4.
+
+The Glass Card: A sleek, centered container (max-w-md w-full bg-white/5 border border-white/10 rounded-[2rem] p-8 relative overflow-hidden shadow-2xl).
+
+Animations: Use <AnimatePresence> and <motion.div> from Framer Motion so when currentSlide changes, the old text slides out to the left and the new text slides in from the right.
+
+4. Slide Content & Controls
+Content Area: Large centered Icon with a glowing drop shadow matching its highlightColor. Followed by the title (text-2xl font-bold text-white mb-2) and description (text-sm text-white/70 leading-relaxed text-center).
+
+Progress Dots: A row of 5 tiny glass dots at the bottom. The active dot should be wider and fully opaque (bg-white), while inactive dots are small circles (bg-white/20).
+
+Action Buttons: * Bottom Left: A subtle text button to Skip Tour (text-white/40 hover:text-white).
+
+Bottom Right: A glowing primary button: Next ➔. On the final slide, this button changes to Enter BioSync OS and closes the modal by setting hasSeenTour to true.
+
+Execution Mandate:
+Provide the complete React code for <FeatureTourModal />. Ensure it is cleanly integrated into the main layout so it triggers automatically if hasSeenTour is false. The transitions must feel incredibly premium, like setting up a new Apple device.

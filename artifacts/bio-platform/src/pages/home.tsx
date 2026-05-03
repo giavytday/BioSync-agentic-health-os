@@ -11,9 +11,12 @@ import { NutritionView } from "@/components/nutrition-view";
 import { TodaySynthesis } from "@/components/today-synthesis";
 import { GatekeeperOverlay } from "@/components/gatekeeper-overlay";
 import type { LiveAiProtocol } from "@/components/gatekeeper-overlay";
+import { FeatureTourModal } from "@/components/feature-tour-modal";
 import { SettingsPane } from "@/components/settings-pane";
 import { AnimatePresence, motion } from "framer-motion";
 import { User } from "lucide-react";
+
+const TOUR_STORAGE_KEY = "biosync-has-seen-tour";
 
 export type ViewMode = "PRO" | "FLOW";
 type Tab = "Health" | "Fitness" | "Diet";
@@ -31,6 +34,14 @@ export default function Home() {
   const [hasCompletedCheckIn, setHasCompletedCheckIn] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen]   = useState(false);
   const [liveAiProtocol, setLiveAiProtocol]   = useState<LiveAiProtocol | null>(null);
+  const [hasSeenTour, setHasSeenTour]         = useState(
+    () => localStorage.getItem(TOUR_STORAGE_KEY) === "true"
+  );
+
+  function completeTour() {
+    localStorage.setItem(TOUR_STORAGE_KEY, "true");
+    setHasSeenTour(true);
+  }
 
   const { data: profile, isLoading: profileLoading } = useGetUserProfile();
 
@@ -261,6 +272,13 @@ export default function Home() {
           }}
         />
       )}
+
+      {/* Feature Tour — z-[300], sits above Gatekeeper; only shown to first-time users */}
+      <AnimatePresence>
+        {!hasSeenTour && (
+          <FeatureTourModal onComplete={completeTour} />
+        )}
+      </AnimatePresence>
     </div>
   );
 }
