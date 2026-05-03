@@ -1,0 +1,58 @@
+Act as an Elite Product Manager and Lead React Architect. We need to build the "N=1 Profile Settings" pane for BioSync OS. This allows the user to update the biometric and psychographic data they entered during onboarding if their goals or body composition change over time.
+
+STRICT MANDATE: Maintain the premium "Liquid Glass" iOS aesthetic (bg-white/5 backdrop-blur-3xl border-white/10).
+
+1. The Trigger UI (Global Header)
+In the main global navigation bar (top right corner), add a sleek, circular Profile Icon / Avatar (w-10 h-10 rounded-full bg-white/10 border border-white/20 flex items-center justify-center cursor-pointer hover:bg-white/20 transition-all).
+
+Inside the circle, display the user's initial or a minimal human silhouette icon.
+
+Add React state to manage the pane visibility: const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+
+2. The Slide-Over Pane UI (Spatial Design)
+When isSettingsOpen === true, render a right-aligned slide-over panel, NOT a center modal.
+
+The Overlay: Add a subtle full-screen background overlay (fixed inset-0 z-[150] bg-black/40 backdrop-blur-sm) that closes the pane when clicked.
+
+The Panel: Render the settings pane on the right edge of the screen (fixed inset-y-0 right-0 z-[200] w-full max-w-md h-full bg-white/5 backdrop-blur-3xl border-l border-white/10 shadow-2xl p-6 overflow-y-auto).
+
+Header: Add a title "N=1 Baseline Settings" and a [ ✕ ] close button in the top right.
+
+3. The Editable Data Sections
+Pre-populate all form fields with the user's existing data fetched from the database. Create sleek, stacked input sections for:
+
+Section 1: Biometrics:
+
+Age, Weight (lbs), and Height.
+
+Section 2: Target Vectors:
+
+Primary Goal (Dropdown/Select: Hypertrophy, Fat Loss, Longevity, CNS Recovery).
+
+Activity Baseline (Dropdown/Select).
+
+Section 3: Metabolic Inputs:
+
+Dietary Preference (Dropdown/Select).
+
+Dietary Restrictions (Multi-select or comma-separated text input).
+
+Culinary Exploration Slider (1-10 range slider).
+
+4. The "Recalibrate" Action
+Pin a massive, glowing button to the bottom of the slide-over pane: Save & Recalibrate OS.
+
+The Action: When clicked:
+
+Show a loading spinner (isSaving state).
+
+Make a PUT request to our /api/user/profile route with the updated N=1 data.
+
+Invalidate the React Query cache (or local state) so the dashboard immediately reflects the updated goals.
+
+Close the settings pane (setIsSettingsOpen(false)).
+
+Display a sleek toast notification: "Baseline recalibrated. AI protocols updated."
+
+Execution Mandate:
+Provide the complete updated code for the Header (with the profile icon) and the new <SettingsPane /> component. Ensure the slide-over animation is buttery smooth and the input fields perfectly match our dark-glass aesthetic. Output the complete necessary code.

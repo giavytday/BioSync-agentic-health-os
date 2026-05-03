@@ -10,7 +10,9 @@ import { TrainingView } from "@/components/training-view";
 import { NutritionView } from "@/components/nutrition-view";
 import { TodaySynthesis } from "@/components/today-synthesis";
 import { GatekeeperOverlay } from "@/components/gatekeeper-overlay";
+import { SettingsPane } from "@/components/settings-pane";
 import { AnimatePresence, motion } from "framer-motion";
+import { User } from "lucide-react";
 
 export type ViewMode = "PRO" | "FLOW";
 type Tab = "Health" | "Fitness" | "Diet";
@@ -26,6 +28,7 @@ export default function Home() {
   const [activeTab, setActiveTab] = useState<Tab>("Health");
   const [forceShowOnboarding, setForceShowOnboarding] = useState(false);
   const [hasCompletedCheckIn, setHasCompletedCheckIn] = useState(false);
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
 
   const { data: profile, isLoading: profileLoading } = useGetUserProfile();
 
@@ -73,34 +76,60 @@ export default function Home() {
               </h1>
             </div>
 
-            {/* PRO / FLOW segmented control */}
-            <div
-              className="flex items-center p-1 rounded-full shrink-0"
-              style={{
-                background: "rgba(255,255,255,0.08)",
-                backdropFilter: "blur(20px) saturate(1.4)",
-                WebkitBackdropFilter: "blur(20px) saturate(1.4)",
-                border: "1px solid rgba(255,255,255,0.12)",
-                boxShadow: "0 4px 24px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.1)",
-              }}
-            >
-              {(["PRO", "FLOW"] as ViewMode[]).map((mode) => {
-                const active = viewMode === mode;
-                return (
-                  <button
-                    key={mode}
-                    onClick={() => setViewMode(mode)}
-                    className="px-4 py-1.5 rounded-full text-[11px] font-bold tracking-widest transition-all duration-300 min-h-[36px] min-w-[52px]"
-                    style={{
-                      background: active ? "rgba(255,255,255,0.18)" : "transparent",
-                      color:      active ? "rgba(255,255,255,0.95)" : "rgba(255,255,255,0.35)",
-                      boxShadow:  active ? "0 2px 12px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.15)" : "none",
-                    }}
-                  >
-                    {mode}
-                  </button>
-                );
-              })}
+            {/* Right controls: PRO/FLOW + Profile icon */}
+            <div className="flex items-center gap-2.5 shrink-0">
+              {/* PRO / FLOW segmented control */}
+              <div
+                className="flex items-center p-1 rounded-full"
+                style={{
+                  background: "rgba(255,255,255,0.08)",
+                  backdropFilter: "blur(20px) saturate(1.4)",
+                  WebkitBackdropFilter: "blur(20px) saturate(1.4)",
+                  border: "1px solid rgba(255,255,255,0.12)",
+                  boxShadow: "0 4px 24px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.1)",
+                }}
+              >
+                {(["PRO", "FLOW"] as ViewMode[]).map((mode) => {
+                  const active = viewMode === mode;
+                  return (
+                    <button
+                      key={mode}
+                      onClick={() => setViewMode(mode)}
+                      className="px-4 py-1.5 rounded-full text-[11px] font-bold tracking-widest transition-all duration-300 min-h-[36px] min-w-[52px]"
+                      style={{
+                        background: active ? "rgba(255,255,255,0.18)" : "transparent",
+                        color:      active ? "rgba(255,255,255,0.95)" : "rgba(255,255,255,0.35)",
+                        boxShadow:  active ? "0 2px 12px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.15)" : "none",
+                      }}
+                    >
+                      {mode}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Profile avatar button */}
+              <button
+                onClick={() => setIsSettingsOpen(true)}
+                className="w-10 h-10 rounded-full flex items-center justify-center transition-all duration-200 shrink-0"
+                style={{
+                  background:    "rgba(255,255,255,0.08)",
+                  border:        "1px solid rgba(255,255,255,0.18)",
+                  backdropFilter: "blur(20px)",
+                  boxShadow:     "0 2px 12px rgba(0,0,0,0.25), inset 0 1px 0 rgba(255,255,255,0.1)",
+                }}
+                onMouseEnter={(e) => { e.currentTarget.style.background = "rgba(255,255,255,0.16)"; e.currentTarget.style.borderColor = "rgba(34,211,238,0.4)"; e.currentTarget.style.boxShadow = "0 0 16px rgba(34,211,238,0.18)"; }}
+                onMouseLeave={(e) => { e.currentTarget.style.background = "rgba(255,255,255,0.08)"; e.currentTarget.style.borderColor = "rgba(255,255,255,0.18)"; e.currentTarget.style.boxShadow = "0 2px 12px rgba(0,0,0,0.25), inset 0 1px 0 rgba(255,255,255,0.1)"; }}
+                title="N=1 Baseline Settings"
+              >
+                {profile?.name ? (
+                  <span className="text-sm font-bold text-white/80">
+                    {profile.name.charAt(0).toUpperCase()}
+                  </span>
+                ) : (
+                  <User className="h-4 w-4 text-white/60" />
+                )}
+              </button>
             </div>
           </div>
         </header>
@@ -209,6 +238,13 @@ export default function Home() {
           <EmotionalCheckin />
         </div>
       )}
+
+      {/* N=1 Settings slide-over */}
+      <SettingsPane
+        isOpen={isSettingsOpen}
+        onClose={() => setIsSettingsOpen(false)}
+        profile={profile}
+      />
 
       {/* Onboarding modal */}
       {showOnboarding && (
