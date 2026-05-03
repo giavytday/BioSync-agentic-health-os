@@ -194,7 +194,10 @@ export default function Home() {
 
       {/* Gatekeeper — renders on top of everything, blocks dashboard until check-in */}
       {!hasCompletedCheckIn && (
-        <GatekeeperOverlay onComplete={() => setHasCompletedCheckIn(true)} />
+        <GatekeeperOverlay
+          viewMode={viewMode}
+          onComplete={() => setHasCompletedCheckIn(true)}
+        />
       )}
     </div>
   );

@@ -430,6 +430,20 @@ components:
         onboardingCompleted:
           type: boolean
 
+    CurrentTelemetry:
+      type: object
+      properties:
+        hrv:
+          type: number
+        sleep:
+          type: number
+        glucose:
+          type: number
+      required:
+        - hrv
+        - sleep
+        - glucose
+
     GenerateAgentPlanBody:
       type: object
       properties:
@@ -437,6 +451,18 @@ components:
           type: string
           enum: [PRO, FLOW]
           default: PRO
+        perceivedRecovery:
+          type: integer
+          minimum: 1
+          maximum: 5
+        mentalBandwidth:
+          type: integer
+          minimum: 1
+          maximum: 5
+        frictionLog:
+          type: string
+        currentTelemetry:
+          $ref: "#/components/schemas/CurrentTelemetry"
 
     SimulateBiometricsBody:
       type: object

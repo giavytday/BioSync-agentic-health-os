@@ -5,8 +5,21 @@
  * Agentic Bio-Individuality Platform API
  * OpenAPI spec version: 0.1.0
  */
+import type { CurrentTelemetry } from "./currentTelemetry";
 import type { GenerateAgentPlanBodyViewMode } from "./generateAgentPlanBodyViewMode";
 
 export interface GenerateAgentPlanBody {
   viewMode?: GenerateAgentPlanBodyViewMode;
+  /**
+   * @minimum 1
+   * @maximum 5
+   */
+  perceivedRecovery?: number;
+  /**
+   * @minimum 1
+   * @maximum 5
+   */
+  mentalBandwidth?: number;
+  frictionLog?: string;
+  currentTelemetry?: CurrentTelemetry;
 }

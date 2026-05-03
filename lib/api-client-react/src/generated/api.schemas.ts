@@ -116,6 +116,12 @@ export interface UpdateUserProfileBody {
   onboardingCompleted?: boolean;
 }
 
+export interface CurrentTelemetry {
+  hrv: number;
+  sleep: number;
+  glucose: number;
+}
+
 export type GenerateAgentPlanBodyViewMode =
   (typeof GenerateAgentPlanBodyViewMode)[keyof typeof GenerateAgentPlanBodyViewMode];
 
@@ -126,6 +132,18 @@ export const GenerateAgentPlanBodyViewMode = {
 
 export interface GenerateAgentPlanBody {
   viewMode?: GenerateAgentPlanBodyViewMode;
+  /**
+   * @minimum 1
+   * @maximum 5
+   */
+  perceivedRecovery?: number;
+  /**
+   * @minimum 1
+   * @maximum 5
+   */
+  mentalBandwidth?: number;
+  frictionLog?: string;
+  currentTelemetry?: CurrentTelemetry;
 }
 
 export type SimulateBiometricsBodyScenario =

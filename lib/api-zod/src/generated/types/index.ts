@@ -8,6 +8,7 @@
 
 export * from "./biometricLog";
 export * from "./createEmotionalCheckinBody";
+export * from "./currentTelemetry";
 export * from "./dailyActionPlan";
 export * from "./dashboardSummary";
 export * from "./emotionalLog";

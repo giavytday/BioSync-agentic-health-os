@@ -43,7 +43,19 @@ ${JSON_SCHEMA_REMINDER}`;
 }
 
 router.post("/agent/generate-plan", async (req, res): Promise<void> => {
-  const { viewMode = "PRO" } = (req.body ?? {}) as { viewMode?: string };
+  const {
+    viewMode = "PRO",
+    perceivedRecovery,
+    mentalBandwidth,
+    frictionLog,
+    currentTelemetry,
+  } = (req.body ?? {}) as {
+    viewMode?: string;
+    perceivedRecovery?: number;
+    mentalBandwidth?: number;
+    frictionLog?: string;
+    currentTelemetry?: { hrv: number; sleep: number; glucose: number };
+  };
 
   const [biometric] = await db
     .select()
@@ -70,6 +82,19 @@ router.post("/agent/generate-plan", async (req, res): Promise<void> => {
 
   const systemPersona = buildSystemPersona(viewMode);
 
+  // Subjective check-in suffix — appended to both prompts when Gatekeeper data is present
+  const subjectiveBlock =
+    perceivedRecovery != null || mentalBandwidth != null || frictionLog
+      ? `
+MORNING SYNC CHECK-IN (user's self-reported state):
+- Perceived Recovery: ${perceivedRecovery ?? "not provided"}/5 ${perceivedRecovery != null ? `(${["", "Exhausted", "Tired", "Okay", "Good", "Fully Charged"][perceivedRecovery]})` : ""}
+- Mental Bandwidth: ${mentalBandwidth ?? "not provided"}/5 ${mentalBandwidth != null ? `(${["", "Overwhelmed", "Stressed", "Neutral", "Focused", "Clear & Focused"][mentalBandwidth]})` : ""}
+- Friction Log: ${frictionLog?.trim() || "none noted"}
+${currentTelemetry ? `- Gatekeeper Telemetry Snapshot: HRV ${currentTelemetry.hrv}ms, Sleep ${currentTelemetry.sleep}/100, Glucose ${currentTelemetry.glucose}mg/dL` : ""}
+
+SYNTHESIS RULE: The subjective check-in is a first-person signal that overrides objective data in cases of conflict. If the user reports exhaustion (1-2) but biometrics look acceptable, trust the human. If they report feeling charged (4-5) but HRV is low, flag the mismatch and recommend caution.`
+      : "";
+
   const userPrompt =
     viewMode === "FLOW"
       ? `USER'S DEFAULT PLAN:
@@ -83,7 +108,7 @@ HOW THE USER IS FEELING TODAY:
 - Stress level: ${biometric.stressIndex}/10
 - Body stress signals: ${nervousSystemState.split(" — ")[1] ?? nervousSystemState}
 ${emotional ? `- They said: "${emotional.content}" (stress: ${emotional.stressLevel}/10, feeling: ${emotional.dominantEmotion})` : "- No check-in logged today"}
-
+${subjectiveBlock}
 COACHING RULES — adapt the plan based on how the user feels:
 - If they seem tired or stressed → suggest lighter, restorative movement and comfort-focused nutrition
 - If they seem energized and rested → encourage them to stick with the plan or go a little harder
@@ -106,7 +131,7 @@ CURRENT BIOMETRICS (N=1 state):
 - Stress Index: ${biometric.stressIndex}/10
 - Nervous System State: ${nervousSystemState}
 ${emotional ? `- Emotional Check-in: "${emotional.content}" (Stress: ${emotional.stressLevel}/10, Dominant emotion: ${emotional.dominantEmotion})` : "- No emotional check-in logged today"}
-
+${subjectiveBlock}
 AGENTIC RULES — apply aggressively based on biomarker signals:
 - IF sleep < 60 AND stress > 6 → Replace heavy lifting with Zone 2 cardio or somatic movement
 - IF HRV < 35 → Mandatory full rest day or very light yoga only

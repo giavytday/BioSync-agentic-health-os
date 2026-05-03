@@ -120,11 +120,32 @@ export const SimulateBiometricsResponse = zod.object({
  * @summary Run the AI agent engine to generate today's dynamic plan
  */
 export const generateAgentPlanBodyViewModeDefault = `PRO`;
+export const generateAgentPlanBodyPerceivedRecoveryMax = 5;
+
+export const generateAgentPlanBodyMentalBandwidthMax = 5;
 
 export const GenerateAgentPlanBody = zod.object({
   viewMode: zod
     .enum(["PRO", "FLOW"])
     .default(generateAgentPlanBodyViewModeDefault),
+  perceivedRecovery: zod
+    .number()
+    .min(1)
+    .max(generateAgentPlanBodyPerceivedRecoveryMax)
+    .optional(),
+  mentalBandwidth: zod
+    .number()
+    .min(1)
+    .max(generateAgentPlanBodyMentalBandwidthMax)
+    .optional(),
+  frictionLog: zod.string().optional(),
+  currentTelemetry: zod
+    .object({
+      hrv: zod.number(),
+      sleep: zod.number(),
+      glucose: zod.number(),
+    })
+    .optional(),
 });
 
 export const GenerateAgentPlanResponse = zod.object({
