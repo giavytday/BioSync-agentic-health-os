@@ -1,13 +1,22 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Zap, Loader2, CheckCircle2, AlertCircle } from "lucide-react";
+import { Zap, Loader2, CheckCircle2, AlertCircle, Bot } from "lucide-react";
 import {
   useGenerateAgentPlan,
   useGetLatestBiometrics,
   getGetTodayPlanQueryKey,
 } from "@workspace/api-client-react";
+import type { DailyActionPlan } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import type { ViewMode } from "@/pages/home";
+
+// ── Exported AI protocol type (consumed by home + dashboard cards) ─────────────
+
+export type LiveAiProtocol = {
+  exerciseOverride:  string;
+  dietOverride:      string;
+  actuarialForecast: string;
+};
 
 // ── Pill toggle ───────────────────────────────────────────────────────────────
 
@@ -97,7 +106,7 @@ function UnlockButton({ phase, onClick }: { phase: Phase; onClick: () => void })
     },
     loading: {
       icon:   <Loader2 className="h-4 w-4 shrink-0 animate-spin" style={{ width: 16, height: 16 }} />,
-      text:   "Synthesizing N=1 Data\u2026",
+      text:   "Synthesizing\u2026",
       bg:     "linear-gradient(135deg, rgba(52,211,153,0.5) 0%, rgba(34,211,238,0.45) 100%)",
       shadow: "0 8px 32px rgba(52,211,153,0.2), inset 0 1px 0 rgba(255,255,255,0.1)",
     },
@@ -135,6 +144,106 @@ function UnlockButton({ phase, onClick }: { phase: Phase; onClick: () => void })
   );
 }
 
+// ── Agentic loading screen ────────────────────────────────────────────────────
+
+const LOADING_STEPS = [
+  "Synthesizing N=1 Telemetry\u2026",
+  "Generating Agentic Protocol\u2026",
+];
+
+function AgenticLoadingScreen() {
+  const [step, setStep] = useState(0);
+
+  useEffect(() => {
+    const t = setTimeout(() => setStep(1), 2200);
+    return () => clearTimeout(t);
+  }, []);
+
+  return (
+    <motion.div
+      key="loading-screen"
+      initial={{ opacity: 0, scale: 0.97 }}
+      animate={{ opacity: 1, scale: 1 }}
+      exit={{   opacity: 0, scale: 0.97 }}
+      transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+      className="flex flex-col items-center justify-center py-10 gap-8"
+    >
+      {/* Concentric pulse rings + centre icon */}
+      <div className="relative flex items-center justify-center" style={{ width: 120, height: 120 }}>
+        {/* Outer ring */}
+        <motion.div
+          className="absolute rounded-full"
+          style={{ width: 120, height: 120, border: "1px solid rgba(34,211,238,0.18)" }}
+          animate={{ scale: [1, 1.18, 1], opacity: [0.4, 0.0, 0.4] }}
+          transition={{ duration: 2.2, repeat: Infinity, ease: "easeInOut" }}
+        />
+        {/* Mid ring */}
+        <motion.div
+          className="absolute rounded-full"
+          style={{ width: 90, height: 90, border: "1px solid rgba(52,211,153,0.25)" }}
+          animate={{ scale: [1, 1.14, 1], opacity: [0.5, 0.1, 0.5] }}
+          transition={{ duration: 2.2, repeat: Infinity, ease: "easeInOut", delay: 0.35 }}
+        />
+        {/* Inner glow */}
+        <motion.div
+          className="absolute rounded-full"
+          style={{ width: 64, height: 64, background: "radial-gradient(circle, rgba(34,211,238,0.22) 0%, rgba(52,211,153,0.1) 60%, transparent 100%)" }}
+          animate={{ opacity: [0.7, 1, 0.7] }}
+          transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
+        />
+        {/* Centre icon */}
+        <div
+          className="relative w-14 h-14 rounded-2xl flex items-center justify-center"
+          style={{
+            background:  "linear-gradient(135deg, rgba(34,211,238,0.14), rgba(52,211,153,0.1))",
+            border:      "1px solid rgba(34,211,238,0.35)",
+            boxShadow:   "0 0 32px rgba(34,211,238,0.2), inset 0 1px 0 rgba(255,255,255,0.1)",
+          }}
+        >
+          <Bot className="h-6 w-6 text-cyan-400" />
+        </div>
+      </div>
+
+      {/* Cycling text */}
+      <div className="text-center space-y-2.5 min-h-[52px] flex flex-col items-center justify-center">
+        <AnimatePresence mode="wait">
+          <motion.p
+            key={step}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{   opacity: 0, y: -8 }}
+            transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+            className="text-base font-semibold text-white/90 tracking-tight"
+          >
+            {LOADING_STEPS[step]}
+          </motion.p>
+        </AnimatePresence>
+        <p className="text-xs text-white/30">
+          Fusing biometrics + subjective state · powered by OpenAI
+        </p>
+      </div>
+
+      {/* Animated data stream bars */}
+      <div className="flex items-end gap-1 h-8">
+        {Array.from({ length: 12 }).map((_, i) => (
+          <motion.div
+            key={i}
+            className="w-1.5 rounded-full"
+            style={{ background: i % 2 === 0 ? "rgba(34,211,238,0.5)" : "rgba(52,211,153,0.4)" }}
+            animate={{ height: ["8px", `${12 + (i % 5) * 6}px`, "8px"] }}
+            transition={{
+              duration: 0.9 + (i % 4) * 0.15,
+              repeat: Infinity,
+              ease: "easeInOut",
+              delay: i * 0.07,
+            }}
+          />
+        ))}
+      </div>
+    </motion.div>
+  );
+}
+
 // ── Main export ───────────────────────────────────────────────────────────────
 
 export function GatekeeperOverlay({
@@ -142,7 +251,7 @@ export function GatekeeperOverlay({
   onComplete,
 }: {
   viewMode: ViewMode;
-  onComplete: () => void;
+  onComplete: (protocol: LiveAiProtocol | null) => void;
 }) {
   const [recovery,  setRecovery]  = useState(3);
   const [bandwidth, setBandwidth] = useState(3);
@@ -159,9 +268,9 @@ export function GatekeeperOverlay({
     (bandwidth !== 3 ? 1 : 0) +
     (friction.trim().length > 0 ? 1 : 0);
 
-  function dismiss() {
+  function dismiss(protocol: LiveAiProtocol | null) {
     setExiting(true);
-    setTimeout(() => onComplete(), 420);
+    setTimeout(() => onComplete(protocol), 420);
   }
 
   function handleUnlock() {
@@ -183,18 +292,25 @@ export function GatekeeperOverlay({
         },
       },
       {
-        onSuccess: () => {
+        onSuccess: (data: DailyActionPlan) => {
           queryClient.invalidateQueries({ queryKey: getGetTodayPlanQueryKey() });
+          const protocol: LiveAiProtocol = {
+            exerciseOverride:  data.adjustedExercise,
+            dietOverride:      data.adjustedDiet,
+            actuarialForecast: data.supervisorRationale,
+          };
           setPhase("success");
-          setTimeout(() => dismiss(), 900);
+          setTimeout(() => dismiss(protocol), 900);
         },
         onError: () => {
           setPhase("error");
-          setTimeout(() => dismiss(), 1800);
+          setTimeout(() => dismiss(null), 1800);
         },
       }
     );
   }
+
+  const isLoading = phase === "loading";
 
   return (
     <AnimatePresence>
@@ -241,7 +357,7 @@ export function GatekeeperOverlay({
           >
             {/* Scanning line — visible only during loading */}
             <AnimatePresence>
-              {phase === "loading" && (
+              {isLoading && (
                 <motion.div
                   className="absolute inset-x-0 top-0 h-px rounded-t-[32px] overflow-hidden pointer-events-none"
                   initial={{ opacity: 0 }}
@@ -266,15 +382,15 @@ export function GatekeeperOverlay({
                   Daily Calibration
                 </p>
                 <h1 className="text-2xl font-semibold text-white tracking-tight">
-                  {phase === "success" ? "Sync Complete." : phase === "error" ? "Partial Sync." : "Morning Sync."}
+                  {phase === "success" ? "Sync Complete." : phase === "error" ? "Partial Sync." : isLoading ? "Processing\u2026" : "Morning Sync."}
                 </h1>
                 <p className="text-sm text-white/40 mt-1 leading-relaxed max-w-xs">
-                  {phase === "loading"
-                    ? "AI Supervisor is synthesizing your N=1 profile\u2026"
-                    : phase === "success"
+                  {phase === "success"
                     ? "Your protocol has been personalised. Revealing dashboard."
                     : phase === "error"
                     ? "AI unavailable. Opening dashboard with default plan."
+                    : isLoading
+                    ? "AI Supervisor is synthesizing your N=1 profile\u2026"
                     : "Calibrate your subjective state before we reveal your telemetry."}
                 </p>
               </div>
@@ -288,78 +404,92 @@ export function GatekeeperOverlay({
               >
                 {phase === "success"
                   ? <CheckCircle2 className="text-emerald-400" style={{ width: 18, height: 18 }} />
-                  : phase === "loading"
+                  : isLoading
                   ? <Loader2 className="text-emerald-400 animate-spin" style={{ width: 18, height: 18 }} />
                   : <Zap className="text-emerald-400" style={{ width: 18, height: 18 }} />}
               </div>
             </div>
 
-            {/* ── Input 1: Perceived Recovery ── */}
-            <div className="mb-6">
-              <label className="block text-[11px] font-semibold uppercase tracking-[0.14em] text-white/40 mb-3">
-                Perceived Recovery
-                <span className="ml-2 text-white/20 normal-case tracking-normal">How rested do you feel?</span>
-              </label>
-              <PillToggle options={RECOVERY_OPTIONS} value={recovery} onChange={setRecovery} />
-              <div className="flex justify-between mt-1.5 px-0.5">
-                <span className="text-[9px] text-white/20">Exhausted</span>
-                <span className="text-[9px] text-white/20">Fully Charged</span>
-              </div>
-            </div>
+            {/* ── Body: inputs OR loading screen ── */}
+            <AnimatePresence mode="wait">
+              {isLoading ? (
+                <AgenticLoadingScreen key="loading" />
+              ) : (
+                <motion.div
+                  key="inputs"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0, scale: 0.98 }}
+                  transition={{ duration: 0.22 }}
+                >
+                  {/* ── Input 1: Perceived Recovery ── */}
+                  <div className="mb-6">
+                    <label className="block text-[11px] font-semibold uppercase tracking-[0.14em] text-white/40 mb-3">
+                      Perceived Recovery
+                      <span className="ml-2 text-white/20 normal-case tracking-normal">How rested do you feel?</span>
+                    </label>
+                    <PillToggle options={RECOVERY_OPTIONS} value={recovery} onChange={setRecovery} />
+                    <div className="flex justify-between mt-1.5 px-0.5">
+                      <span className="text-[9px] text-white/20">Exhausted</span>
+                      <span className="text-[9px] text-white/20">Fully Charged</span>
+                    </div>
+                  </div>
 
-            {/* ── Input 2: Mental Bandwidth ── */}
-            <div className="mb-6">
-              <label className="block text-[11px] font-semibold uppercase tracking-[0.14em] text-white/40 mb-3">
-                Mental Bandwidth
-                <span className="ml-2 text-white/20 normal-case tracking-normal">Current cognitive load?</span>
-              </label>
-              <PillToggle options={BANDWIDTH_OPTIONS} value={bandwidth} onChange={setBandwidth} />
-              <div className="flex justify-between mt-1.5 px-0.5">
-                <span className="text-[9px] text-white/20">Overwhelmed</span>
-                <span className="text-[9px] text-white/20">Clear &amp; Focused</span>
-              </div>
-            </div>
+                  {/* ── Input 2: Mental Bandwidth ── */}
+                  <div className="mb-6">
+                    <label className="block text-[11px] font-semibold uppercase tracking-[0.14em] text-white/40 mb-3">
+                      Mental Bandwidth
+                      <span className="ml-2 text-white/20 normal-case tracking-normal">Current cognitive load?</span>
+                    </label>
+                    <PillToggle options={BANDWIDTH_OPTIONS} value={bandwidth} onChange={setBandwidth} />
+                    <div className="flex justify-between mt-1.5 px-0.5">
+                      <span className="text-[9px] text-white/20">Overwhelmed</span>
+                      <span className="text-[9px] text-white/20">Clear &amp; Focused</span>
+                    </div>
+                  </div>
 
-            {/* ── Input 3: Friction Log ── */}
-            <div className="mb-8">
-              <label className="block text-[11px] font-semibold uppercase tracking-[0.14em] text-white/40 mb-3">
-                Friction Log
-                <span className="ml-2 text-white/20 normal-case tracking-normal">Optional</span>
-              </label>
-              <textarea
-                rows={2}
-                value={friction}
-                onChange={(e) => setFriction(e.target.value)}
-                disabled={phase !== "idle"}
-                placeholder="Any specific friction today? (e.g., sore lower back, slept poorly)"
-                className="w-full resize-none text-sm text-white/70 placeholder-white/20 outline-none transition-all duration-200 disabled:opacity-40"
-                style={{
-                  background:   "rgba(0,0,0,0.28)",
-                  border:       "1px solid rgba(255,255,255,0.09)",
-                  borderRadius: "16px",
-                  padding:      "12px 14px",
-                  lineHeight:   "1.6",
-                }}
-                onFocus={(e) => {
-                  e.currentTarget.style.border    = "1px solid rgba(52,211,153,0.3)";
-                  e.currentTarget.style.boxShadow = "0 0 0 3px rgba(52,211,153,0.08)";
-                }}
-                onBlur={(e) => {
-                  e.currentTarget.style.border    = "1px solid rgba(255,255,255,0.09)";
-                  e.currentTarget.style.boxShadow = "none";
-                }}
-              />
-            </div>
+                  {/* ── Input 3: Friction Log ── */}
+                  <div className="mb-8">
+                    <label className="block text-[11px] font-semibold uppercase tracking-[0.14em] text-white/40 mb-3">
+                      Friction Log
+                      <span className="ml-2 text-white/20 normal-case tracking-normal">Optional</span>
+                    </label>
+                    <textarea
+                      rows={2}
+                      value={friction}
+                      onChange={(e) => setFriction(e.target.value)}
+                      placeholder="Any specific friction today? (e.g., sore lower back, slept poorly)"
+                      className="w-full resize-none text-sm text-white/70 placeholder-white/20 outline-none transition-all duration-200"
+                      style={{
+                        background:   "rgba(0,0,0,0.28)",
+                        border:       "1px solid rgba(255,255,255,0.09)",
+                        borderRadius: "16px",
+                        padding:      "12px 14px",
+                        lineHeight:   "1.6",
+                      }}
+                      onFocus={(e) => {
+                        e.currentTarget.style.border    = "1px solid rgba(52,211,153,0.3)";
+                        e.currentTarget.style.boxShadow = "0 0 0 3px rgba(52,211,153,0.08)";
+                      }}
+                      onBlur={(e) => {
+                        e.currentTarget.style.border    = "1px solid rgba(255,255,255,0.09)";
+                        e.currentTarget.style.boxShadow = "none";
+                      }}
+                    />
+                  </div>
 
-            {/* Progress row + CTA */}
-            <div className="flex items-center gap-4">
-              <StepDots total={3} current={filledSteps} />
-              <UnlockButton phase={phase} onClick={handleUnlock} />
-            </div>
+                  {/* Progress row + CTA */}
+                  <div className="flex items-center gap-4">
+                    <StepDots total={3} current={filledSteps} />
+                    <UnlockButton phase={phase} onClick={handleUnlock} />
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
 
             {/* Fine print */}
             <p className="text-center text-[10px] text-white/18 mt-4 leading-relaxed">
-              {phase === "loading"
+              {isLoading
                 ? "Fusing biometrics + subjective state \u00b7 powered by OpenAI"
                 : "Your responses calibrate today's AI protocol \u00b7 Data stays on-device"}
             </p>

@@ -1,5 +1,6 @@
-import { motion } from "framer-motion";
-import { Dumbbell, Salad, ChevronRight } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import { Dumbbell, Salad, ChevronRight, Zap } from "lucide-react";
+import type { LiveAiProtocol } from "@/components/gatekeeper-overlay";
 
 const MACRO_TARGETS = [
   { label: "Calories", consumed: 1580, target: 2250, unit: "kcal", color: "rgba(255,255,255,0.75)" },
@@ -9,11 +10,14 @@ const MACRO_TARGETS = [
 ];
 
 interface TodaySynthesisProps {
+  liveAiProtocol?: LiveAiProtocol | null;
   onJumpToFitness: () => void;
-  onJumpToDiet: () => void;
+  onJumpToDiet:    () => void;
 }
 
-export function TodaySynthesis({ onJumpToFitness, onJumpToDiet }: TodaySynthesisProps) {
+export function TodaySynthesis({ liveAiProtocol, onJumpToFitness, onJumpToDiet }: TodaySynthesisProps) {
+  const hasLive = !!liveAiProtocol?.exerciseOverride;
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 10 }}
@@ -30,34 +34,84 @@ export function TodaySynthesis({ onJumpToFitness, onJumpToDiet }: TodaySynthesis
       <div className="grid grid-cols-2 gap-3">
         {/* Fitness summary */}
         <div
-          className="rounded-[28px] p-4 flex flex-col gap-3 backdrop-blur-2xl"
+          className="rounded-[28px] p-4 flex flex-col gap-3 backdrop-blur-2xl transition-all duration-500"
           style={{
-            background: "rgba(167,139,250,0.05)",
-            borderTop: "1px solid rgba(167,139,250,0.35)",
-            borderLeft: "1px solid rgba(167,139,250,0.12)",
-            borderRight: "1px solid rgba(167,139,250,0.12)",
+            background:   "rgba(167,139,250,0.05)",
+            borderTop:    `1px solid ${hasLive ? "rgba(167,139,250,0.55)" : "rgba(167,139,250,0.35)"}`,
+            borderLeft:   "1px solid rgba(167,139,250,0.12)",
+            borderRight:  "1px solid rgba(167,139,250,0.12)",
             borderBottom: "1px solid rgba(167,139,250,0.08)",
-            boxShadow: "0 8px_32px rgba(0,0,0,0.4), 0 0 24px rgba(167,139,250,0.07), inset 0 1px 0 rgba(255,255,255,0.04)",
+            boxShadow:    hasLive
+              ? "0 8px 32px rgba(0,0,0,0.4), 0 0 32px rgba(167,139,250,0.14), inset 0 1px 0 rgba(255,255,255,0.04)"
+              : "0 8px_32px rgba(0,0,0,0.4), 0 0 24px rgba(167,139,250,0.07), inset 0 1px 0 rgba(255,255,255,0.04)",
           }}
         >
-          <div className="flex items-center gap-2">
-            <div
-              className="w-7 h-7 rounded-xl flex items-center justify-center shrink-0"
-              style={{ background: "rgba(167,139,250,0.18)", border: "1px solid rgba(167,139,250,0.3)" }}
-            >
-              <Dumbbell className="h-3.5 w-3.5 text-purple-300" />
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <div
+                className="w-7 h-7 rounded-xl flex items-center justify-center shrink-0"
+                style={{ background: "rgba(167,139,250,0.18)", border: "1px solid rgba(167,139,250,0.3)" }}
+              >
+                <Dumbbell className="h-3.5 w-3.5 text-purple-300" />
+              </div>
+              <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-purple-300/60">
+                Fitness
+              </span>
             </div>
-            <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-purple-300/60">
-              Fitness
-            </span>
+            {/* Live badge */}
+            <AnimatePresence>
+              {hasLive && (
+                <motion.span
+                  key="live"
+                  initial={{ opacity: 0, scale: 0.6 }}
+                  animate={{ opacity: 1, scale: 1   }}
+                  exit={{   opacity: 0, scale: 0.6  }}
+                  transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+                  className="flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[8px] font-bold uppercase tracking-widest"
+                  style={{
+                    background: "rgba(167,139,250,0.18)",
+                    border:     "1px solid rgba(167,139,250,0.45)",
+                    color:      "rgba(167,139,250,0.95)",
+                    boxShadow:  "0 0 8px rgba(167,139,250,0.2)",
+                  }}
+                >
+                  <Zap className="h-2 w-2" />
+                  AI
+                </motion.span>
+              )}
+            </AnimatePresence>
           </div>
 
           <div>
             <p className="text-xs font-semibold text-white/40 mb-0.5">On Deck</p>
-            <p className="text-sm font-semibold text-white leading-tight">
-              Functional Hypertrophy
-            </p>
-            <p className="text-[10px] text-white/35 mt-0.5">5 exercises · ~45 min</p>
+            <AnimatePresence mode="wait">
+              {hasLive && liveAiProtocol ? (
+                <motion.p
+                  key="live-exercise"
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{   opacity: 0, y: -6 }}
+                  transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+                  className="text-sm font-semibold leading-tight"
+                  style={{ color: "rgba(167,139,250,0.9)", textShadow: "0 0 16px rgba(167,139,250,0.35)" }}
+                >
+                  {liveAiProtocol.exerciseOverride}
+                </motion.p>
+              ) : (
+                <motion.div
+                  key="default-exercise"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{   opacity: 0 }}
+                  transition={{ duration: 0.25 }}
+                >
+                  <p className="text-sm font-semibold text-white leading-tight">
+                    Functional Hypertrophy
+                  </p>
+                  <p className="text-[10px] text-white/35 mt-0.5">5 exercises · ~45 min</p>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
 
           <button
@@ -78,12 +132,12 @@ export function TodaySynthesis({ onJumpToFitness, onJumpToDiet }: TodaySynthesis
         <div
           className="rounded-[28px] p-4 flex flex-col gap-3 backdrop-blur-2xl"
           style={{
-            background: "rgba(52,211,153,0.04)",
-            borderTop: "1px solid rgba(52,211,153,0.32)",
-            borderLeft: "1px solid rgba(52,211,153,0.1)",
-            borderRight: "1px solid rgba(52,211,153,0.1)",
+            background:   "rgba(52,211,153,0.04)",
+            borderTop:    "1px solid rgba(52,211,153,0.32)",
+            borderLeft:   "1px solid rgba(52,211,153,0.1)",
+            borderRight:  "1px solid rgba(52,211,153,0.1)",
             borderBottom: "1px solid rgba(52,211,153,0.06)",
-            boxShadow: "0 8px 32px rgba(0,0,0,0.4), 0 0 24px rgba(52,211,153,0.06), inset 0 1px 0 rgba(255,255,255,0.04)",
+            boxShadow:    "0 8px 32px rgba(0,0,0,0.4), 0 0 24px rgba(52,211,153,0.06), inset 0 1px 0 rgba(255,255,255,0.04)",
           }}
         >
           <div className="flex items-center gap-2">

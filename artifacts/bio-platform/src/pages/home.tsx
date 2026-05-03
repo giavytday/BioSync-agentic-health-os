@@ -10,6 +10,7 @@ import { TrainingView } from "@/components/training-view";
 import { NutritionView } from "@/components/nutrition-view";
 import { TodaySynthesis } from "@/components/today-synthesis";
 import { GatekeeperOverlay } from "@/components/gatekeeper-overlay";
+import type { LiveAiProtocol } from "@/components/gatekeeper-overlay";
 import { SettingsPane } from "@/components/settings-pane";
 import { AnimatePresence, motion } from "framer-motion";
 import { User } from "lucide-react";
@@ -24,11 +25,12 @@ const TABS: { id: Tab; emoji: string }[] = [
 ];
 
 export default function Home() {
-  const [viewMode, setViewMode] = useState<ViewMode>("PRO");
-  const [activeTab, setActiveTab] = useState<Tab>("Health");
+  const [viewMode, setViewMode]               = useState<ViewMode>("PRO");
+  const [activeTab, setActiveTab]             = useState<Tab>("Health");
   const [forceShowOnboarding, setForceShowOnboarding] = useState(false);
   const [hasCompletedCheckIn, setHasCompletedCheckIn] = useState(false);
-  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [isSettingsOpen, setIsSettingsOpen]   = useState(false);
+  const [liveAiProtocol, setLiveAiProtocol]   = useState<LiveAiProtocol | null>(null);
 
   const { data: profile, isLoading: profileLoading } = useGetUserProfile();
 
@@ -40,17 +42,14 @@ export default function Home() {
 
       {/* Ambient underlay — refractive orbs for glass cards to pick up */}
       <div className="fixed inset-0 pointer-events-none overflow-hidden" style={{ zIndex: 0 }}>
-        {/* Orb 1 — top-left, bio-green anchor (emerald-900 per spec) */}
         <div
           className="absolute -top-72 -left-56 w-[800px] h-[800px] rounded-full blur-[120px]"
           style={{ background: "radial-gradient(circle, rgba(6,78,59,0.6) 0%, rgba(4,120,87,0.38) 38%, transparent 68%)" }}
         />
-        {/* Orb 2 — bottom-right, deep neural purple (indigo-900 per spec) */}
         <div
           className="absolute -bottom-56 -right-56 w-[700px] h-[700px] rounded-full blur-[120px]"
           style={{ background: "radial-gradient(circle, rgba(49,46,129,0.55) 0%, rgba(67,56,202,0.32) 40%, transparent 68%)" }}
         />
-        {/* Orb 3 — centre, subtle cyan refraction accent */}
         <div
           className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[480px] h-[480px] rounded-full blur-[110px]"
           style={{ background: "radial-gradient(circle, rgba(8,145,178,0.13) 0%, transparent 70%)" }}
@@ -187,12 +186,13 @@ export default function Home() {
                 />
                 {viewMode === "PRO" && (
                   <TodaySynthesis
+                    liveAiProtocol={liveAiProtocol}
                     onJumpToFitness={() => setActiveTab("Fitness")}
                     onJumpToDiet={() => setActiveTab("Diet")}
                   />
                 )}
                 {viewMode === "PRO" && <HistoricalTrendChart />}
-                <DynamicProtocol viewMode={viewMode} />
+                <DynamicProtocol viewMode={viewMode} liveAiProtocol={liveAiProtocol} />
               </div>
             </motion.div>
           )}
@@ -255,7 +255,10 @@ export default function Home() {
       {!hasCompletedCheckIn && (
         <GatekeeperOverlay
           viewMode={viewMode}
-          onComplete={() => setHasCompletedCheckIn(true)}
+          onComplete={(protocol) => {
+            setLiveAiProtocol(protocol);
+            setHasCompletedCheckIn(true);
+          }}
         />
       )}
     </div>

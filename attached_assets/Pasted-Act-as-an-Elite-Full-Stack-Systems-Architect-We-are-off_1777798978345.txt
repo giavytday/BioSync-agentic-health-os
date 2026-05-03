@@ -1,0 +1,49 @@
+Act as an Elite Full-Stack Systems Architect. We are officially tying the frontend UI to our live OpenAI backend. We need to wire the "Gatekeeper Overlay" check-in to send a POST request to our /api/agent-engine route, and inject the live AI response directly into the dashboard.
+
+STRICT MANDATE: Maintain the premium "Liquid Glass" iOS aesthetic. Do not break the existing layout.
+
+1. Backend: The Express Route (/api/agent-engine)
+Ensure this route accepts a POST request containing the user's payload (telemetry + subjective state).
+
+Implement the exact OpenAI chat.completions.create logic we verified in our test-agent script.
+
+Ensure it returns the strict JSON object to the client: { exerciseOverride, dietOverride, actuarialForecast }.
+
+2. Frontend: Dynamic State Management
+In the main Dashboard/Home component, add a new React state to store the live AI payload: const [liveAiProtocol, setLiveAiProtocol] = useState(null);
+
+Add a loading state: const [isAgenticLoading, setIsAgenticLoading] = useState(false);
+
+3. Frontend: The Fetch Call (Connecting the Brain)
+Locate the submit button inside the "Gatekeeper Overlay" (Sync State & Unlock OS).
+
+Update the onClick handler to execute an async function:
+
+Set isAgenticLoading(true).
+
+Send a fetch request to /api/agent-engine with a mock payload combining the UI's subjective inputs and the dashboard's hard telemetry.
+
+Await the response and parse the JSON.
+
+Set liveAiProtocol to the returned JSON object.
+
+Close the Gatekeeper overlay and set isAgenticLoading(false).
+
+4. The "Agentic Loading" UI Experience
+While isAgenticLoading === true, the user must be entertained so they don't bounce due to LLM latency.
+
+Loading State: Inside the Gatekeeper modal, hide the sliders/inputs and render a massive, glowing, pulsing spinner or wave animation.
+
+Add dramatic text: "Synthesizing N=1 Telemetry..." and after 2 seconds change it to "Generating Agentic Protocol..." to show progress.
+
+5. Dynamic UI Injection (The Result)
+Locate the "AI Protocol Override" section and the "Actuarial Forecast" banner on the main dashboard.
+
+Update these components to conditionally render the data from liveAiProtocol.
+
+If liveAiProtocol exists, display its exerciseOverride.adjustedProtocol, dietOverride.adjustedProtocol, and actuarialForecast strings instead of the hardcoded mock text.
+
+Pro-touch: Wrap the appearance of this new data in a subtle Framer Motion fadeIn or a CSS opacity transition so it feels like it "arrives" on the screen.
+
+Execution Mandate:
+Provide the updated React code for the main view and the Express route code. Ensure the fetch logic includes try/catch error handling (if the AI fails, default back to the mock data).
