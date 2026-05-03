@@ -30,11 +30,14 @@ export function TodaySynthesis({ onJumpToFitness, onJumpToDiet }: TodaySynthesis
       <div className="grid grid-cols-2 gap-3">
         {/* Fitness summary */}
         <div
-          className="rounded-3xl p-4 flex flex-col gap-3"
+          className="rounded-[28px] p-4 flex flex-col gap-3 backdrop-blur-2xl"
           style={{
-            background: "rgba(167,139,250,0.07)",
-            border: "1px solid rgba(167,139,250,0.18)",
-            boxShadow: "0 0 30px rgba(167,139,250,0.06)",
+            background: "rgba(167,139,250,0.05)",
+            borderTop: "1px solid rgba(167,139,250,0.35)",
+            borderLeft: "1px solid rgba(167,139,250,0.12)",
+            borderRight: "1px solid rgba(167,139,250,0.12)",
+            borderBottom: "1px solid rgba(167,139,250,0.08)",
+            boxShadow: "0 8px_32px rgba(0,0,0,0.4), 0 0 24px rgba(167,139,250,0.07), inset 0 1px 0 rgba(255,255,255,0.04)",
           }}
         >
           <div className="flex items-center gap-2">
@@ -73,11 +76,14 @@ export function TodaySynthesis({ onJumpToFitness, onJumpToDiet }: TodaySynthesis
 
         {/* Diet summary */}
         <div
-          className="rounded-3xl p-4 flex flex-col gap-3"
+          className="rounded-[28px] p-4 flex flex-col gap-3 backdrop-blur-2xl"
           style={{
-            background: "rgba(52,211,153,0.06)",
-            border: "1px solid rgba(52,211,153,0.16)",
-            boxShadow: "0 0 30px rgba(52,211,153,0.05)",
+            background: "rgba(52,211,153,0.04)",
+            borderTop: "1px solid rgba(52,211,153,0.32)",
+            borderLeft: "1px solid rgba(52,211,153,0.1)",
+            borderRight: "1px solid rgba(52,211,153,0.1)",
+            borderBottom: "1px solid rgba(52,211,153,0.06)",
+            boxShadow: "0 8px 32px rgba(0,0,0,0.4), 0 0 24px rgba(52,211,153,0.06), inset 0 1px 0 rgba(255,255,255,0.04)",
           }}
         >
           <div className="flex items-center gap-2">

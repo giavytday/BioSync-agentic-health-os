@@ -17,7 +17,10 @@ import { LineChart, Line, ResponsiveContainer, YAxis } from "recharts";
 import type { ViewMode } from "@/pages/home";
 
 const glass =
-  "rounded-3xl bg-white/[0.05] backdrop-blur-2xl border border-white/[0.08] shadow-2xl overflow-hidden";
+  "rounded-[32px] overflow-hidden" +
+  " bg-white/[0.02] backdrop-blur-2xl" +
+  " border border-white/[0.05] [border-top-color:rgba(255,255,255,0.15)]" +
+  " shadow-[0_8px_32px_0_rgba(0,0,0,0.4)]";
 
 // ── Device registry ───────────────────────────────────────────────────────────
 
@@ -271,10 +274,11 @@ function VitalChip({
   return (
     <div className="flex flex-col gap-2">
       <div className="flex items-center gap-1.5">
-        <span className="text-white/25">{icon}</span>
-        <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-white/35">{label}</span>
+        <span className="text-white/40">{icon}</span>
+        <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-white/60">{label}</span>
       </div>
-      <div className="text-xl font-semibold text-white tracking-tight">
+      <div className="text-xl font-semibold text-white tracking-tight"
+        style={{ textShadow: barColor ? `0 0 12px ${barColor}55` : "0 0 10px rgba(255,255,255,0.15)" }}>
         {value}
         {unit && <span className="text-xs text-white/30 font-normal ml-1">{unit}</span>}
       </div>
@@ -464,7 +468,13 @@ export function NervousSystemState({
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.25 }}
               className="flex items-center gap-1.5 px-2.5 py-1 rounded-full"
-              style={{ background: activeDevice.glow, border: `1px solid ${activeDevice.border}` }}
+              style={{
+                background: `color-mix(in srgb, ${activeDevice.glow} 80%, rgba(255,255,255,0.08))`,
+                backdropFilter: "blur(16px) saturate(1.3)",
+                WebkitBackdropFilter: "blur(16px)",
+                border: `1px solid ${activeDevice.border}`,
+                boxShadow: `inset 0 1px 0 rgba(255,255,255,0.1), 0 0 16px ${activeDevice.glow}`,
+              }}
             >
               <div className="w-1.5 h-1.5 rounded-full animate-pulse"
                 style={{ background: activeDevice.color, boxShadow: `0 0 5px ${activeDevice.color}` }} />

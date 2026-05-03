@@ -134,12 +134,16 @@ export function HistoricalTrendChart() {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.45, delay: 0.15 }}
       style={{
-        background: "rgba(255,255,255,0.04)",
-        border: "1px solid rgba(255,255,255,0.08)",
+        background: "rgba(255,255,255,0.02)",
+        borderTop: "1px solid rgba(255,255,255,0.15)",
+        borderLeft: "1px solid rgba(255,255,255,0.05)",
+        borderRight: "1px solid rgba(255,255,255,0.05)",
+        borderBottom: "1px solid rgba(255,255,255,0.05)",
         borderRadius: "32px",
-        boxShadow: "0 24px 64px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.06)",
+        boxShadow: "0 8px 32px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.07)",
         overflow: "hidden",
-        backdropFilter: "blur(24px)",
+        backdropFilter: "blur(32px) saturate(1.3)",
+        WebkitBackdropFilter: "blur(32px) saturate(1.3)",
       }}
     >
       {/* Header */}

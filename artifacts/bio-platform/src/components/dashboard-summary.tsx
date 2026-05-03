@@ -3,8 +3,10 @@ import { Activity, Heart, Moon, Zap, TrendingUp } from "lucide-react";
 import { motion } from "framer-motion";
 
 const glassCard =
-  "shrink-0 flex flex-col gap-1.5 px-4 py-3.5 min-w-[130px] rounded-2xl" +
-  " bg-white/[0.05] backdrop-blur-xl border border-white/[0.08] shadow-xl";
+  "shrink-0 flex flex-col gap-1.5 px-4 py-3.5 min-w-[130px] rounded-[24px]" +
+  " bg-white/[0.02] backdrop-blur-2xl" +
+  " border border-white/[0.05] [border-top-color:rgba(255,255,255,0.15)]" +
+  " shadow-[0_8px_32px_0_rgba(0,0,0,0.4)]";
 
 function SkeletonPill() {
   return (
@@ -55,12 +57,15 @@ export function DashboardSummary() {
       {/* System Score */}
       <div className={glassCard}>
         <div className="flex items-center gap-1.5">
-          <Zap className="h-3 w-3 text-white/30" />
-          <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-white/40">
+          <Zap className="h-3 w-3 text-white/40" />
+          <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-white/60">
             System
           </span>
         </div>
-        <div className={`text-2xl font-semibold tracking-tight ${scoreColor}`}>
+        <div
+          className={`text-2xl font-semibold tracking-tight ${scoreColor}`}
+          style={{ textShadow: summary.nervousSystemScore >= 70 ? "0 0 14px rgba(52,211,153,0.5)" : summary.nervousSystemScore >= 50 ? "0 0 14px rgba(34,211,238,0.5)" : "0 0 14px rgba(251,191,36,0.5)" }}
+        >
           {summary.nervousSystemScore}
           <span className="text-xs text-white/30 font-normal ml-1">/100</span>
         </div>
@@ -73,12 +78,13 @@ export function DashboardSummary() {
       {/* NS State */}
       <div className={`${glassCard} min-w-[180px]`}>
         <div className="flex items-center gap-1.5">
-          <Activity className="h-3 w-3 text-white/30" />
-          <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-white/40">
+          <Activity className="h-3 w-3 text-white/40" />
+          <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-white/60">
             State
           </span>
         </div>
-        <div className="text-sm font-medium text-cyan-400 leading-snug line-clamp-2">
+        <div className="text-sm font-medium text-cyan-400 leading-snug line-clamp-2"
+          style={{ textShadow: "0 0 10px rgba(34,211,238,0.35)" }}>
           {summary.nervousSystemState}
         </div>
       </div>
@@ -86,12 +92,13 @@ export function DashboardSummary() {
       {/* HRV */}
       <div className={glassCard}>
         <div className="flex items-center gap-1.5">
-          <Heart className="h-3 w-3 text-white/30" />
-          <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-white/40">
+          <Heart className="h-3 w-3 text-white/40" />
+          <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-white/60">
             7D HRV
           </span>
         </div>
-        <div className="text-2xl font-semibold text-white tracking-tight">
+        <div className="text-2xl font-semibold text-white tracking-tight"
+          style={{ textShadow: "0 0 12px rgba(255,255,255,0.2)" }}>
           {summary.avgHrv7Days}
           <span className="text-xs text-white/30 font-normal ml-1">ms</span>
         </div>
@@ -100,12 +107,13 @@ export function DashboardSummary() {
       {/* Sleep */}
       <div className={glassCard}>
         <div className="flex items-center gap-1.5">
-          <Moon className="h-3 w-3 text-white/30" />
-          <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-white/40">
+          <Moon className="h-3 w-3 text-white/40" />
+          <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-white/60">
             7D Sleep
           </span>
         </div>
-        <div className="text-2xl font-semibold text-white tracking-tight">
+        <div className="text-2xl font-semibold text-white tracking-tight"
+          style={{ textShadow: "0 0 12px rgba(255,255,255,0.2)" }}>
           {summary.avgSleep7Days}
           <span className="text-xs text-white/30 font-normal ml-1">/100</span>
         </div>
@@ -114,12 +122,13 @@ export function DashboardSummary() {
       {/* Recovery */}
       <div className={glassCard}>
         <div className="flex items-center gap-1.5">
-          <Activity className="h-3 w-3 text-white/30" />
-          <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-white/40">
+          <Activity className="h-3 w-3 text-white/40" />
+          <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-white/60">
             7D Rec.
           </span>
         </div>
-        <div className="text-2xl font-semibold text-white tracking-tight">
+        <div className="text-2xl font-semibold text-white tracking-tight"
+          style={{ textShadow: "0 0 12px rgba(255,255,255,0.2)" }}>
           {summary.avgRecovery7Days}
           <span className="text-xs text-white/30 font-normal ml-1">/100</span>
         </div>

@@ -1,0 +1,39 @@
+Act as an Elite Apple Human Interface (HIG) Designer and React Architect. We are upgrading the "BioSync OS" UI from a standard dark mode into a true "Liquid Glass / Spatial UI" aesthetic inspired by visionOS and iOS 18.
+
+STRICT MANDATE: Do not alter any state logic, charts, or backend API routing. Only update the global layout, backgrounds, and Tailwind utility classes for the cards.
+
+1. The Ambient Underlay (Background Refraction)
+Remove any flat bg-gray-950 or #000 from the main app wrapper.
+
+Add a new fixed background layer behind all content (-z-10).
+
+In this background layer, create 2-3 massive, highly blurred "glowing orbs" using CSS radial gradients or absolute positioned divs with blur-[120px].
+
+Orb 1: Top left, deep bio-green/teal (bg-emerald-900/40).
+
+Orb 2: Bottom right, deep neural purple (bg-indigo-900/30).
+
+This will give our glass cards ambient colors to refract.
+
+2. Upgrading the "Material" (The Glass Cards)
+Locate every primary glass card component (the Telemetry grid, the Synthesis blocks, the Override cards).
+
+Replace their current background/border classes with this exact True Glass formula:
+
+Material: bg-white/[0.02] backdrop-blur-2xl
+
+Specular Highlight Border: border border-white/[0.05] border-t-white/[0.15] (This simulates a top-down light source).
+
+Shadow/Depth: shadow-[0_8px_32px_0_rgba(0,0,0,0.4)]
+
+Corners: Ensure they are rounded-[32px].
+
+3. Elevating "Vibrancy" (Typography & Badges)
+For secondary text (like "Parasympathetic Dominant" or "7D HRV"), ensure it uses text-white/60 instead of a flat gray, allowing it to blend with the glass.
+
+Update the PRO/FLOW segmented control and the Apple Health badge to use a slightly thicker material: bg-white/[0.08] backdrop-blur-xl border border-white/10.
+
+Give the neon accent metrics (like the 92.7 HRV and the 83 System Score) a subtle text shadow to make them glow against the glass: drop-shadow-[0_0_12px_rgba(var(--color),0.4)] (adapt to standard Tailwind glowing text techniques).
+
+Execution Mandate:
+Provide the updated React code for the main layout wrapper (including the ambient orbs) and the updated Tailwind classes for the primary UI cards. Ensure the transition to this Spatial UI aesthetic feels instantly more premium and volumetric.

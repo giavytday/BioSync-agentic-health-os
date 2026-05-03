@@ -11,7 +11,10 @@ import { motion, AnimatePresence } from "framer-motion";
 import type { ViewMode } from "@/pages/home";
 
 const glass =
-  "rounded-3xl bg-white/[0.05] backdrop-blur-2xl border border-white/[0.08] shadow-2xl overflow-hidden";
+  "rounded-[32px] overflow-hidden" +
+  " bg-white/[0.02] backdrop-blur-2xl" +
+  " border border-white/[0.05] [border-top-color:rgba(255,255,255,0.15)]" +
+  " shadow-[0_8px_32px_0_rgba(0,0,0,0.4)]";
 
 export function DynamicProtocol({ viewMode }: { viewMode: ViewMode }) {
   const { data: plan, isLoading } = useGetTodayPlan();

@@ -226,13 +226,17 @@ export function GatekeeperOverlay({
             exit={{    opacity: 0, y: -20, scale: 0.97 }}
             transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
             style={{
-              background:     "rgba(255,255,255,0.045)",
-              border:         `1px solid ${phase === "success" ? "rgba(52,211,153,0.25)" : phase === "error" ? "rgba(251,191,36,0.2)" : "rgba(255,255,255,0.1)"}`,
-              borderRadius:   "32px",
-              padding:        "32px",
-              boxShadow:      `0 40px 100px rgba(0,0,0,0.7), inset 0 1px 0 rgba(255,255,255,0.07)${phase === "success" ? ", 0 0 60px rgba(52,211,153,0.08)" : ""}`,
-              backdropFilter: "blur(32px)",
-              transition:     "border 0.4s ease, box-shadow 0.4s ease",
+              background:           "rgba(255,255,255,0.02)",
+              borderTop:            `1px solid ${phase === "success" ? "rgba(52,211,153,0.45)" : phase === "error" ? "rgba(251,191,36,0.35)" : "rgba(255,255,255,0.18)"}`,
+              borderLeft:           `1px solid ${phase === "success" ? "rgba(52,211,153,0.15)" : "rgba(255,255,255,0.06)"}`,
+              borderRight:          `1px solid ${phase === "success" ? "rgba(52,211,153,0.15)" : "rgba(255,255,255,0.06)"}`,
+              borderBottom:         `1px solid ${phase === "success" ? "rgba(52,211,153,0.08)" : "rgba(255,255,255,0.04)"}`,
+              borderRadius:         "32px",
+              padding:              "32px",
+              boxShadow:            `0 40px 100px rgba(0,0,0,0.7), inset 0 1px 0 rgba(255,255,255,0.06)${phase === "success" ? ", 0 0 80px rgba(52,211,153,0.1)" : ""}`,
+              backdropFilter:       "blur(48px) saturate(1.4)",
+              WebkitBackdropFilter: "blur(48px) saturate(1.4)",
+              transition:           "border 0.4s ease, box-shadow 0.4s ease",
             }}
           >
             {/* Scanning line — visible only during loading */}

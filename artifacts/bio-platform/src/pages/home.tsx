@@ -35,12 +35,23 @@ export default function Home() {
   return (
     <div className="relative min-h-[100dvh] bg-[#070912] text-white overflow-x-hidden">
 
-      {/* Ambient orb underlay */}
+      {/* Ambient underlay — refractive orbs for glass cards to pick up */}
       <div className="fixed inset-0 pointer-events-none overflow-hidden" style={{ zIndex: 0 }}>
-        <div className="absolute -top-48 -left-32 w-[500px] h-[500px] rounded-full bg-purple-600/20 blur-[120px]" />
-        <div className="absolute top-1/3 -right-24 w-[400px] h-[400px] rounded-full bg-cyan-500/12 blur-[100px]" />
-        <div className="absolute bottom-32 left-1/4 w-[360px] h-[360px] rounded-full bg-indigo-500/15 blur-[100px]" />
-        <div className="absolute top-2/3 left-1/2 w-[300px] h-[300px] rounded-full bg-emerald-600/8 blur-[90px]" />
+        {/* Orb 1 — top-left, bio-green anchor (emerald-900 per spec) */}
+        <div
+          className="absolute -top-72 -left-56 w-[800px] h-[800px] rounded-full blur-[120px]"
+          style={{ background: "radial-gradient(circle, rgba(6,78,59,0.6) 0%, rgba(4,120,87,0.38) 38%, transparent 68%)" }}
+        />
+        {/* Orb 2 — bottom-right, deep neural purple (indigo-900 per spec) */}
+        <div
+          className="absolute -bottom-56 -right-56 w-[700px] h-[700px] rounded-full blur-[120px]"
+          style={{ background: "radial-gradient(circle, rgba(49,46,129,0.55) 0%, rgba(67,56,202,0.32) 40%, transparent 68%)" }}
+        />
+        {/* Orb 3 — centre, subtle cyan refraction accent */}
+        <div
+          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[480px] h-[480px] rounded-full blur-[110px]"
+          style={{ background: "radial-gradient(circle, rgba(8,145,178,0.13) 0%, transparent 70%)" }}
+        />
       </div>
 
       {/* Scrollable content */}
@@ -65,7 +76,13 @@ export default function Home() {
             {/* PRO / FLOW segmented control */}
             <div
               className="flex items-center p-1 rounded-full shrink-0"
-              style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.1)" }}
+              style={{
+                background: "rgba(255,255,255,0.08)",
+                backdropFilter: "blur(20px) saturate(1.4)",
+                WebkitBackdropFilter: "blur(20px) saturate(1.4)",
+                border: "1px solid rgba(255,255,255,0.12)",
+                boxShadow: "0 4px 24px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.1)",
+              }}
             >
               {(["PRO", "FLOW"] as ViewMode[]).map((mode) => {
                 const active = viewMode === mode;
@@ -92,7 +109,13 @@ export default function Home() {
         <div className="px-4 md:px-8 mb-5">
           <div
             className="flex items-center p-1 rounded-2xl gap-1"
-            style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)" }}
+            style={{
+              background: "rgba(255,255,255,0.07)",
+              backdropFilter: "blur(20px) saturate(1.3)",
+              WebkitBackdropFilter: "blur(20px) saturate(1.3)",
+              border: "1px solid rgba(255,255,255,0.1)",
+              boxShadow: "0 4px_20px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.08)",
+            }}
           >
             {TABS.map((tab) => {
               const active = activeTab === tab.id;
