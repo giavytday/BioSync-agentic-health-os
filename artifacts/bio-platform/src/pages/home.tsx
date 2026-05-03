@@ -6,11 +6,22 @@ import { HistoricalTrendChart } from "@/components/historical-trend-chart";
 import { DynamicProtocol } from "@/components/dynamic-protocol";
 import { EmotionalCheckin } from "@/components/emotional-checkin";
 import { OnboardingModal } from "@/components/onboarding-modal";
+import { TrainingView } from "@/components/training-view";
+import { NutritionView } from "@/components/nutrition-view";
+import { AnimatePresence, motion } from "framer-motion";
 
 export type ViewMode = "PRO" | "FLOW";
+type Tab = "Dashboard" | "Training" | "Nutrition";
+
+const TABS: { id: Tab; emoji: string }[] = [
+  { id: "Dashboard", emoji: "📊" },
+  { id: "Training",  emoji: "🏋️" },
+  { id: "Nutrition", emoji: "🥗" },
+];
 
 export default function Home() {
   const [viewMode, setViewMode] = useState<ViewMode>("PRO");
+  const [activeTab, setActiveTab] = useState<Tab>("Dashboard");
   const [forceShowOnboarding, setForceShowOnboarding] = useState(false);
 
   const { data: profile, isLoading: profileLoading } = useGetUserProfile();
@@ -33,7 +44,7 @@ export default function Home() {
       <div className="relative pb-[236px]" style={{ zIndex: 10 }}>
 
         {/* Header */}
-        <header className="px-4 pt-8 pb-6 md:px-8 md:pt-10">
+        <header className="px-4 pt-8 pb-5 md:px-8 md:pt-10">
           <div className="flex items-center justify-between gap-3">
             <div className="min-w-0">
               <div className="flex items-center gap-2 mb-1">
@@ -48,65 +59,137 @@ export default function Home() {
               </h1>
             </div>
 
-            <div className="flex items-center gap-2 shrink-0">
-              {/* PRO / FLOW segmented control */}
-              <div
-                className="flex items-center p-1 rounded-full"
-                style={{
-                  background: "rgba(255,255,255,0.05)",
-                  border: "1px solid rgba(255,255,255,0.1)",
-                }}
-              >
-                {(["PRO", "FLOW"] as ViewMode[]).map((mode) => {
-                  const active = viewMode === mode;
-                  return (
-                    <button
-                      key={mode}
-                      onClick={() => setViewMode(mode)}
-                      className="px-4 py-1.5 rounded-full text-[11px] font-bold tracking-widest transition-all duration-300 min-h-[36px] min-w-[52px]"
-                      style={{
-                        background: active ? "rgba(255,255,255,0.18)" : "transparent",
-                        color: active ? "rgba(255,255,255,0.95)" : "rgba(255,255,255,0.35)",
-                        boxShadow: active
-                          ? "0 2px 12px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.15)"
-                          : "none",
-                      }}
-                    >
-                      {mode}
-                    </button>
-                  );
-                })}
-              </div>
+            {/* PRO / FLOW segmented control */}
+            <div
+              className="flex items-center p-1 rounded-full shrink-0"
+              style={{
+                background: "rgba(255,255,255,0.05)",
+                border: "1px solid rgba(255,255,255,0.1)",
+              }}
+            >
+              {(["PRO", "FLOW"] as ViewMode[]).map((mode) => {
+                const active = viewMode === mode;
+                return (
+                  <button
+                    key={mode}
+                    onClick={() => setViewMode(mode)}
+                    className="px-4 py-1.5 rounded-full text-[11px] font-bold tracking-widest transition-all duration-300 min-h-[36px] min-w-[52px]"
+                    style={{
+                      background: active ? "rgba(255,255,255,0.18)" : "transparent",
+                      color: active ? "rgba(255,255,255,0.95)" : "rgba(255,255,255,0.35)",
+                      boxShadow: active
+                        ? "0 2px 12px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.15)"
+                        : "none",
+                    }}
+                  >
+                    {mode}
+                  </button>
+                );
+              })}
             </div>
           </div>
         </header>
 
-        {/* Metric carousel */}
-        <div className="px-4 md:px-8 mb-6">
-          <DashboardSummary />
+        {/* Tab navigation */}
+        <div className="px-4 md:px-8 mb-5">
+          <div
+            className="flex items-center p-1 rounded-2xl gap-1"
+            style={{
+              background: "rgba(255,255,255,0.04)",
+              border: "1px solid rgba(255,255,255,0.08)",
+            }}
+          >
+            {TABS.map((tab) => {
+              const active = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  onClick={() => setActiveTab(tab.id)}
+                  className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-xs font-semibold transition-all duration-300 min-h-[44px]"
+                  style={{
+                    background: active ? "rgba(255,255,255,0.12)" : "transparent",
+                    color: active ? "rgba(255,255,255,0.92)" : "rgba(255,255,255,0.3)",
+                    boxShadow: active
+                      ? "0 2px 12px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.12)"
+                      : "none",
+                  }}
+                >
+                  <span className="text-sm">{tab.emoji}</span>
+                  {tab.id}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
-        {/* Main content stack */}
-        <div className="px-4 md:px-8 space-y-5">
-          <NervousSystemState viewMode={viewMode} connectedDevice={profile?.connectedDevice ?? "NONE"} />
-          <HistoricalTrendChart />
-          <DynamicProtocol viewMode={viewMode} />
-        </div>
+        {/* Tab content */}
+        <AnimatePresence mode="wait">
+          {activeTab === "Dashboard" && (
+            <motion.div
+              key="dashboard"
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.25 }}
+            >
+              {/* Metric carousel */}
+              <div className="px-4 md:px-8 mb-5">
+                <DashboardSummary />
+              </div>
+
+              {/* Main content stack */}
+              <div className="px-4 md:px-8 space-y-5">
+                <NervousSystemState
+                  viewMode={viewMode}
+                  connectedDevice={profile?.connectedDevice ?? "NONE"}
+                />
+                <HistoricalTrendChart />
+                <DynamicProtocol viewMode={viewMode} />
+              </div>
+            </motion.div>
+          )}
+
+          {activeTab === "Training" && (
+            <motion.div
+              key="training"
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.25 }}
+            >
+              <TrainingView viewMode={viewMode} />
+            </motion.div>
+          )}
+
+          {activeTab === "Nutrition" && (
+            <motion.div
+              key="nutrition"
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.25 }}
+            >
+              <NutritionView viewMode={viewMode} />
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
 
-      {/* Fixed bottom action zone */}
-      <div
-        className="fixed bottom-0 left-0 right-0"
-        style={{
-          zIndex: 20,
-          background: "rgba(7,9,18,0.75)",
-          backdropFilter: "blur(32px) saturate(1.4)",
-          WebkitBackdropFilter: "blur(32px) saturate(1.4)",
-          borderTop: "1px solid rgba(255,255,255,0.07)",
-        }}
-      >
-        <EmotionalCheckin />
-      </div>
+      {/* Fixed bottom action zone — only on Dashboard */}
+      {activeTab === "Dashboard" && (
+        <div
+          className="fixed bottom-0 left-0 right-0"
+          style={{
+            zIndex: 20,
+            background: "rgba(7,9,18,0.75)",
+            backdropFilter: "blur(32px) saturate(1.4)",
+            WebkitBackdropFilter: "blur(32px) saturate(1.4)",
+            borderTop: "1px solid rgba(255,255,255,0.07)",
+          }}
+        >
+          <EmotionalCheckin />
+        </div>
+      )}
 
       {/* Onboarding modal overlay */}
       {showOnboarding && (

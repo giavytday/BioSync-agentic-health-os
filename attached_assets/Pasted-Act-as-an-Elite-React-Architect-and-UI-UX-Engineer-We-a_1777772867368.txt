@@ -1,0 +1,43 @@
+Act as an Elite React Architect and UI/UX Engineer. We are expanding "BioSync OS" into a multi-tab application. Your objective is to build out comprehensive, dynamic "Training" and "Nutrition" views while strictly maintaining our existing "Liquid Glass" aesthetic and the PRO/FLOW progressive disclosure architecture.
+
+DO NOT break the existing Dashboard, Chart, or Backend API calls. Implement this strictly as frontend UI state with rich mock data for now.
+
+1. Global Navigation & State Routing
+At the top of the main application (above the current dashboard content), create a sleek, top-level glassmorphic navigation bar.
+
+Include three tabs: Dashboard, Training, Nutrition.
+
+Use React state (activeTab) to conditionally render the main content area based on the selected tab.
+
+Ensure the existing viewMode (PRO vs. FLOW) toggle remains at the top level and is accessible to all tabs.
+
+2. Build the <TrainingView /> Component
+Create a new component rendered when activeTab === 'Training'.
+
+If viewMode === 'FLOW': Display a clean, minimal card with a single movement goal (e.g., "Today's Focus: 30-Minute Outdoor Recovery Walk to lower your stress index.").
+
+If viewMode === 'PRO': Build a highly detailed workout UI.
+
+Display the macrocycle phase (e.g., "Phase: Functional Hypertrophy").
+
+Show a list of specific exercises with Sets, Reps, and target RPE (Rate of Perceived Exertion).
+
+Use our Liquid Glass aesthetic (bg-white/5 backdrop-blur-xl border-white/10 rounded-3xl).
+
+3. Build the <NutritionView /> Component (Highly Dynamic)
+Create a new component rendered when activeTab === 'Nutrition'.
+
+If viewMode === 'FLOW': Display a simple, encouraging summary (e.g., "Keep it simple today: Aim for 120g of protein and prioritize hydration.").
+
+If viewMode === 'PRO': Build a premium meal planner with dynamic macro recalculation.
+
+Layout: Create a vertical list of meals (Breakfast, Lunch, Dinner). Each meal should have a high-quality placeholder image using https://images.unsplash.com/... (find relevant food image URLs).
+
+Dynamic Recipe Feature: When a meal is clicked, expand it to show the recipe and ingredients.
+
+The Math Logic: Assign mock macro values to individual ingredients. Render the ingredients with checkbox toggles. As the user toggles an ingredient on/off, use React state to actively recalculate and display the Total Calories, Protein, Carbs, and Fats for that specific meal.
+
+Nutrition Label: Display the total meal macros in a sleek, horizontal widget that looks like a futuristic, glowing nutrition facts label.
+
+Execution Mandate:
+Write the React code to implement the navigation tabs, the <TrainingView />, and the <NutritionView />. Ensure the dynamic math in the Nutrition PRO mode works flawlessly. Keep all styling consistent with the premium, dark-mode Liquid Glass design system. Provide the complete implementation code.
