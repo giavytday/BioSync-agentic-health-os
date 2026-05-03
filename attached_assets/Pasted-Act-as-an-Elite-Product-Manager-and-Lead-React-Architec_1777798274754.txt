@@ -1,0 +1,52 @@
+Act as an Elite Product Manager and Lead React Architect. We need to expand the SettingsPane slide-over into a tabbed "Command Center" to handle both the N=1 Profile and a new "Ecosystem Integrations" hub where users link their hardware via API keys.
+
+STRICT MANDATE: Maintain the premium "Liquid Glass" iOS aesthetic (bg-white/5 backdrop-blur-3xl border-white/10). Do not break existing state or backend routes.
+
+1. Tabbed Navigation in the Settings Pane
+At the top of the existing <SettingsPane /> (below the header), add a sleek, glassmorphic segmented control with two tabs: [ N=1 Profile ] and [ Integrations ].
+
+Use React state (activeSettingsTab) to conditionally render the content. Keep the existing profile form under the "N=1 Profile" tab.
+
+2. The Integrations Hub UI (Ecosystem View)
+Create a new component or view for the Integrations tab.
+
+The Layout: Render a vertical stack of "Ecosystem Cards" representing connected hardware (Oura Ring, Apple Health, Eight Sleep, Dexcom CGM).
+
+Card Default State: * Premium glass row (bg-white/[0.03] border border-white/[0.05] rounded-2xl p-4).
+
+Left side: Device Name & a small sub-text describing its function (e.g., "Oura Ring • HRV & Sleep Architecture").
+
+Right side: A status badge. If connected: 🟢 Synced. If disconnected: ⚪️ Not Connected.
+
+3. The API Connection Flow (Interactive State)
+Make the disconnected cards clickable. When clicked, expand the card smoothly to reveal an "API Authentication" drop-down.
+
+The Auth UI: * Add a sleek text input: placeholder="Paste Personal Access Token (API Key)" (bg-black/20 border-white/10 rounded-xl p-2 w-full text-sm).
+
+Add a glowing Authenticate ➔ button.
+
+The Action: When the user clicks Authenticate:
+
+Show a 1.5-second loading state on the button ("Validating Token...").
+
+Change the card's state to "Connected".
+
+Hide the API input field and reveal the "Active Ecosystem Actions" view for that device.
+
+4. Active Ecosystem Actions (The Agentic Moat)
+Once a device is "Connected", the expanded card should display Read/Write permissions to prove BioSync is controlling the environment.
+
+Render a subtle inner-glass panel (bg-black/10 rounded-xl p-3 mt-3 text-sm text-white/70).
+
+Mock Examples based on Device:
+
+Oura Ring: ⬇️ Read: Pulled latest N=1 telemetry (4 mins ago).
+
+Eight Sleep: ⬆️ Write: Temperature down-regulated -2° for CNS recovery (Last Night).
+
+Dexcom CGM: ⬇️ Read: Continuous glucose baseline monitored.
+
+Add a small text button at the bottom of the connected card to Revoke Access.
+
+Execution Mandate:
+Provide the updated React code for the <SettingsPane /> component. Ensure the transition between the N=1 Profile tab and the Integrations tab is seamless. The mock API connection flow must feel secure, fast, and native to iOS. Output the complete necessary code.
