@@ -298,40 +298,63 @@ function BodyBattery({ hrv, sleep, recovery, stress }: {
 
   const { color, glow, label, message } =
     capped >= 75 ? {
-      color: "rgba(52,211,153,1)", glow: "rgba(52,211,153,0.35)",
-      label: "Fully Charged", message: "You're performing at your peak. Push hard and don't hold back.",
+      color: "rgba(52,211,153,1)", glow: "rgba(52,211,153,0.4)",
+      label: "Fully Charged",
+      message: "You're at peak readiness today. Now is the time to push hard.",
     } : capped >= 55 ? {
-      color: "rgba(34,211,238,1)", glow: "rgba(34,211,238,0.3)",
-      label: "Good to Go", message: "Solid energy levels. Stay consistent with your routine today.",
+      color: "rgba(34,211,238,1)", glow: "rgba(34,211,238,0.35)",
+      label: "Good to Go",
+      message: "Solid energy levels. Stay on track with your routine today.",
     } : capped >= 35 ? {
-      color: "rgba(251,191,36,1)", glow: "rgba(251,191,36,0.3)",
-      label: "Take it Easy", message: "Your system is under stress today. Lighter activity is a smart choice.",
+      color: "rgba(251,191,36,1)", glow: "rgba(251,191,36,0.35)",
+      label: "Take it Easy",
+      message: "Your body is asking for a break today. We've lightened your schedule.",
     } : {
-      color: "rgba(248,113,113,1)", glow: "rgba(248,113,113,0.3)",
-      label: "Prioritize Recovery", message: "Low battery detected. Rest, nutrition, and sleep are your highest priority.",
+      color: "rgba(248,113,113,1)", glow: "rgba(248,113,113,0.35)",
+      label: "Prioritize Recovery",
+      message: "Rest is your highest priority. We've cleared your day for recovery.",
     };
 
-  const circumference = 2 * Math.PI * 54;
+  // Larger ring for FLOW's hero display
+  const R = 68;
+  const SIZE = 200;
+  const CX = SIZE / 2;
+  const circumference = 2 * Math.PI * R;
   const offset = circumference - (capped / 100) * circumference;
 
   return (
-    <div className="flex flex-col items-center gap-5 py-4">
-      <div className="relative w-40 h-40 flex items-center justify-center">
-        <svg className="absolute inset-0 -rotate-90" width="160" height="160" viewBox="0 0 160 160">
-          <circle cx="80" cy="80" r="54" fill="none" stroke="rgba(255,255,255,0.07)" strokeWidth="10" />
-          <circle cx="80" cy="80" r="54" fill="none" stroke={color} strokeWidth="10" strokeLinecap="round"
+    <div className="flex flex-col items-center gap-6 py-6">
+      {/* Ring */}
+      <div className="relative flex items-center justify-center" style={{ width: SIZE, height: SIZE }}>
+        {/* Ambient glow behind ring */}
+        <div className="absolute inset-0 rounded-full"
+          style={{ background: `radial-gradient(circle, ${glow} 0%, transparent 70%)`, opacity: 0.5 }} />
+        <svg className="absolute inset-0 -rotate-90" width={SIZE} height={SIZE} viewBox={`0 0 ${SIZE} ${SIZE}`}>
+          {/* Track */}
+          <circle cx={CX} cy={CX} r={R} fill="none" stroke="rgba(255,255,255,0.06)" strokeWidth="11" />
+          {/* Fill */}
+          <circle cx={CX} cy={CX} r={R} fill="none"
+            stroke={color} strokeWidth="11" strokeLinecap="round"
             strokeDasharray={circumference} strokeDashoffset={offset}
-            style={{ filter: `drop-shadow(0 0 10px ${glow})`, transition: "stroke-dashoffset 0.8s ease" }} />
+            style={{ filter: `drop-shadow(0 0 14px ${glow})`, transition: "stroke-dashoffset 1s cubic-bezier(0.16,1,0.3,1)" }}
+          />
         </svg>
-        <div className="flex flex-col items-center gap-0.5">
-          <span className="text-4xl font-semibold tracking-tight"
-            style={{ color, textShadow: `0 0 20px ${glow}` }}>{capped}</span>
-          <span className="text-[10px] font-semibold uppercase tracking-widest text-white/35">readiness</span>
+        {/* Inner text */}
+        <div className="flex flex-col items-center gap-1 z-10">
+          <span className="text-5xl font-semibold tracking-tight leading-none"
+            style={{ color, textShadow: `0 0 28px ${glow}` }}>
+            {capped}<span className="text-2xl font-light" style={{ color: `${color}aa` }}>%</span>
+          </span>
+          <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-white/30">
+            readiness
+          </span>
         </div>
       </div>
-      <div className="text-center px-4 space-y-2">
-        <p className="text-lg font-semibold" style={{ color }}>{label}</p>
-        <p className="text-sm text-white/50 leading-relaxed max-w-xs">{message}</p>
+
+      {/* Message */}
+      <div className="text-center px-6 space-y-3 max-w-xs">
+        <p className="text-xl font-semibold leading-tight" style={{ color }}>{label}</p>
+        <p className="text-base font-light text-white/55 leading-relaxed">{message}</p>
       </div>
     </div>
   );

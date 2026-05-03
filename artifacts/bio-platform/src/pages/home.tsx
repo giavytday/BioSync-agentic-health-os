@@ -131,11 +131,13 @@ export default function Home() {
                   viewMode={viewMode}
                   connectedDevice={profile?.connectedDevice ?? "NONE"}
                 />
-                <TodaySynthesis
-                  onJumpToFitness={() => setActiveTab("Fitness")}
-                  onJumpToDiet={() => setActiveTab("Diet")}
-                />
-                <HistoricalTrendChart />
+                {viewMode === "PRO" && (
+                  <TodaySynthesis
+                    onJumpToFitness={() => setActiveTab("Fitness")}
+                    onJumpToDiet={() => setActiveTab("Diet")}
+                  />
+                )}
+                {viewMode === "PRO" && <HistoricalTrendChart />}
                 <DynamicProtocol viewMode={viewMode} />
               </div>
             </motion.div>

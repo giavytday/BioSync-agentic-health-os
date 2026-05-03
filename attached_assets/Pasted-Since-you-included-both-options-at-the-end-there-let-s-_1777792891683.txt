@@ -1,0 +1,36 @@
+Since you included both options at the end there, let's execute a massive double-feature sprint. We are going to build the "Lite" FLOW Mode (to capture the mainstream market) and the Predictive Trajectory Chart (to prove the Actuarial Engine concept for enterprise).
+
+To make sure the Replit Agent can handle this without breaking the beautiful architecture you've already established, we need to give it highly specific React state instructions.
+
+Copy and paste this exact Mega-Prompt into your Replit Agent chat:
+
+Act as an Elite Product Manager and Lead React Architect. We are executing a massive UI/UX sprint on the BioSync OS Dashboard to optimize our two core product experiences: the Mainstream Consumer (FLOW) and the Actuarial Forecasting Engine (PRO).
+
+STRICT DESIGN MANDATE: Maintain the premium "Liquid Glass" iOS aesthetic (bg-white/5 backdrop-blur-xl border-white/10). Do not break our existing tabs or API routes.
+
+1. The "FLOW Mode" Abstraction (Lite-Pro)
+When viewMode === 'FLOW', the dashboard must transform from a complex data grid into an accessible, friendly consumer app.
+
+Hide the Complexity: In FLOW mode, completely hide the Live Telemetry grid (the specific HRV, Sleep, and Glucose numbers) and hide the 7-Day Historical Chart.
+
+The Daily Readiness Ring: Replace the hidden telemetry with a massive, beautiful "Daily Readiness" circular progress ring centered on the screen.
+
+Design: Use a glowing SVG circle (e.g., stroke colored neon green or vibrant blue based on score). Inside the circle, display a single abstract percentage (e.g., "72%").
+
+Text: Below the ring, add a large, friendly h2 message: "Your body is asking for a break today. We've updated your schedule."
+
+Preserve PRO: Ensure that when toggled back to PRO, the raw telemetry grid and charts instantly reappear.
+
+2. The Predictive Trajectory (Actuarial Engine MVP)
+We need to upgrade the <HistoricalTrendChart /> (which is only visible in PRO mode) to forecast the future and prove our preventative value.
+
+Extend the Data: Update the mock chart data array from 7 days to 10 days (7 historical days + 3 future forecast days: e.g., Tomorrow, Wed, Thu).
+
+The Dotted Line: In the recharts LineChart, ensure the line segment for the future 3 days renders as a dotted or dashed line (strokeDasharray="5 5") to visually separate historical fact from AI prediction. Add a subtle vertical reference line labeled "TODAY".
+
+The Actuarial Alert Box: Immediately below the chart, add a sleek, glassmorphic warning banner with a subtle red/orange glowing border (border-orange-500/30 bg-orange-500/10).
+
+Message: "⚠️ Actuarial Forecast: Based on current HRV trends, you have an 82% risk of a metabolic crash by Thursday. Today's Zone 2 override reduces this risk to 14%."
+
+Execution Mandate:
+Write the React code to implement the Readiness Ring SVG for FLOW mode and the extended Recharts logic for the Predictive Trajectory. Ensure state toggling remains perfectly smooth. Output the complete code for these components.
