@@ -9,6 +9,7 @@ import { OnboardingModal } from "@/components/onboarding-modal";
 import { TrainingView } from "@/components/training-view";
 import { NutritionView } from "@/components/nutrition-view";
 import { TodaySynthesis } from "@/components/today-synthesis";
+import { GatekeeperOverlay } from "@/components/gatekeeper-overlay";
 import { AnimatePresence, motion } from "framer-motion";
 
 export type ViewMode = "PRO" | "FLOW";
@@ -24,6 +25,7 @@ export default function Home() {
   const [viewMode, setViewMode] = useState<ViewMode>("PRO");
   const [activeTab, setActiveTab] = useState<Tab>("Health");
   const [forceShowOnboarding, setForceShowOnboarding] = useState(false);
+  const [hasCompletedCheckIn, setHasCompletedCheckIn] = useState(false);
 
   const { data: profile, isLoading: profileLoading } = useGetUserProfile();
 
@@ -188,6 +190,11 @@ export default function Home() {
       {/* Onboarding modal */}
       {showOnboarding && (
         <OnboardingModal onComplete={() => setForceShowOnboarding(false)} />
+      )}
+
+      {/* Gatekeeper — renders on top of everything, blocks dashboard until check-in */}
+      {!hasCompletedCheckIn && (
+        <GatekeeperOverlay onComplete={() => setHasCompletedCheckIn(true)} />
       )}
     </div>
   );

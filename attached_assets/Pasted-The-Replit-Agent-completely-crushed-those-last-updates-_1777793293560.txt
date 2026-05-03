@@ -1,0 +1,40 @@
+The Replit Agent completely crushed those last updates. Looking at your screenshot, the interface is incredibly polished—the dashed actuarial line, the subtle glow on the cards, and the overall "Liquid Glass" dark mode look exactly like a premium $50/month app.
+
+Now, it's time to build the "Gatekeeper Overlay." This is a crucial behavioral design feature. If a user sees their HRV is tanking before they tell the app how they feel, the data will bias their answer (the nocebo effect). We need a beautiful, un-dismissible glass wall that forces them to check in subjectively first.
+
+Here is the exact Mega-Prompt to copy and paste into the Replit Agent chat:
+
+Act as an Elite Product Manager and Lead React Architect. We need to build the "Gatekeeper Overlay" for BioSync OS. This is a mandatory daily psychological check-in that blocks the user from seeing their dashboard until they log their subjective state.
+
+STRICT DESIGN MANDATE: Maintain the premium "Liquid Glass" iOS aesthetic (bg-white/5 backdrop-blur-xl border-white/10). Do not break the existing PRO/FLOW states, tabs, or charts.
+
+1. State Management
+In your main layout or dashboard component, add a new React state: const [hasCompletedCheckIn, setHasCompletedCheckIn] = useState(false);
+
+Note: In a production app, this would check the database to see if today's log exists, but for this frontend MVP, defaulting to false is perfect.
+
+2. The Gatekeeper UI (Full-Screen Blur)
+If !hasCompletedCheckIn, render a full-screen, fixed overlay over the entire application (fixed inset-0 z-[100] flex items-center justify-center).
+
+Crucial: Use an extreme backdrop blur (backdrop-blur-3xl bg-black/80) so the user absolutely cannot read the dashboard numbers behind the modal.
+
+3. The Check-In Card
+Inside the overlay, center a large, premium glassmorphic card (bg-white/5 border border-white/10 rounded-[32px] p-8 max-w-lg w-full shadow-2xl).
+
+Header: "Morning Sync."
+
+Subtitle: "Calibrate your subjective state before we reveal your telemetry."
+
+Input 1: Perceived Recovery: Create a sleek 1-10 slider or a 5-segment pill toggle labeled "How rested do you feel?" (e.g., Exhausted ➔ Fully Charged).
+
+Input 2: Mental Bandwidth: Create a similar slider/toggle labeled "Current cognitive load & stress?" (e.g., Overwhelmed ➔ Clear & Focused).
+
+Input 3: Friction Log: Add a small text area (bg-black/20 border-white/10 rounded-xl) with the placeholder: "Any specific friction today? (e.g., sore lower back, slept poorly)."
+
+4. The Unlock Action
+At the bottom of the card, add a massive, glowing button: Sync State & Unlock OS.
+
+When clicked, set hasCompletedCheckIn to true. This should instantly unmount the overlay, revealing the dashboard and simulating the AI generating their daily plan based on these inputs.
+
+Execution Mandate:
+Write the React code to implement this Gatekeeper Overlay and its state. Ensure the UI feels like a seamless, native Apple Health experience. The blur must be heavy enough to obscure the UI beneath it. Output the complete, updated code.
