@@ -1,0 +1,46 @@
+Act as an Elite Product Manager and Lead React Architect. We are upgrading the "BioSync OS" Training and Nutrition tabs into fully interactive, state-driven product experiences.
+
+STRICT DESIGN MANDATE: Maintain the premium "Liquid Glass" iOS aesthetic (bg-white/5 backdrop-blur-xl border-white/10 rounded-[32px]). All new components must feel like a native Apple application with buttery smooth state transitions.
+
+1. The Active Training Engine (Workout Session Mode)
+Upgrade the PRO Training view from a static list into an "Active Coaching" experience.
+
+Agentic Persona Header: Add a glassmorphic summary card at the top explaining why this workout was generated based on the user's mock profile (e.g., "Generated based on: 32yo Male, 185lbs, Goal: Hypertrophy. Adjusted for today's 87.5 HRV recovery score.").
+
+The "Start Workout" Button: Pin a massive, glowing Start Session button to the bottom of the screen.
+
+Active Workout State (isActiveWorkout): When the user clicks Start, transition the UI into a focused "Live Session" mode.
+
+Hide the full list and display only the Current Exercise front-and-center in a massive glass card.
+
+Include a live Session Timer (00:00).
+
+Include interactive checkboxes for each Set/Rep to log completion.
+
+Provide a glowing Next Exercise ➔ button at the bottom.
+
+Add a small progress indicator at the top (e.g., "Exercise 2 of 5").
+
+2. The Deep-Nutrition Engine (Weekly Plan & Smart Recipes)
+Upgrade the PRO Nutrition view into a fully dynamic, 7-day meal planner using standard US nutritional formatting (grams for macros, ounces/cups for food volume).
+
+Weekly Day-Selector: At the top of the Nutrition tab, add a sleek horizontal scrolling day selector (Mon, Tue, Wed, Thu, Fri, Sat, Sun) to navigate the week's meal plan.
+
+HD Aesthetic Imagery: Ensure all Unsplash image placeholders use premium, high-definition food photography parameters (e.g., dark, moody, cinematic lighting, ultra-high resolution).
+
+The "Swap Dish" Feature: Next to the meal title, add a sleek ↺ Swap icon button. When clicked, it should simulate regenerating a new dish with a quick loading spinner and swapping the image/title.
+
+Dynamic Ingredient Scaling: * Inside the expanded meal card, replace the simple ingredient checkboxes with interactive [ - ] 4 oz [ + ] stepper controls.
+
+Users can increase or decrease the quantity of an ingredient (e.g., changing Chicken from 4oz to 6oz).
+
+Crucial: Use React state to instantly recalculate the meal's total Calories, Protein, Carbs, and Fat on the bottom Nutrition Label when these steppers are adjusted.
+
+Deep Recipe Scrolling: Below the ingredient list, add a divider and a "Preparation" section.
+
+Display Prep Time and Cook Time pills.
+
+Provide a beautifully formatted, numbered list of step-by-step cooking instructions that the user can scroll down to read.
+
+Execution Mandate:
+Rewrite training-view.tsx and nutrition-view.tsx to handle these complex new UI states. Use robust mock data arrays to populate the 7-day meal plan and the workout steps. Ensure all buttons, steppers, and state transitions (like entering "Live Workout" mode) work flawlessly in the UI. Output the complete code for these updated components.
