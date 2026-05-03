@@ -1,0 +1,51 @@
+Act as an Elite Product Manager and Lead React Architect. We are upgrading the "Fitness" tab in BioSync OS to include a "Training Microcycle Ribbon." This will allow users to navigate their weekly workout plan while visually tracking AI adjustments and completion statuses.
+
+STRICT MANDATE: Maintain the premium "Liquid Glass" iOS aesthetic (bg-white/5 backdrop-blur-3xl border-white/10).
+
+1. State Management (The Microcycle Engine)
+Create a mock array representing a 7-day training microcycle. Each object should contain: id, dayName (e.g., "MON"), date (e.g., "12"), focus (e.g., "Hypertrophy", "Zone 2", "Rest"), status (enum: 'completed', 'today', 'pending', 'ai-adjusted'), and a boolean isPast.
+
+Add React state for the selected day: const [selectedDayId, setSelectedDayId] = useState('today-id');
+
+2. The Microcycle Ribbon UI
+Place this horizontal component immediately below the top "Health / Fitness / Diet" navigation, but above the main workout content.
+
+Container: A sleek, horizontally scrolling container (flex space-x-3 overflow-x-auto pb-4 scrollbar-hide).
+
+The Day Cards: Each day is a clickable glass card (min-w-[100px] p-3 rounded-2xl border transition-all).
+
+If selected: Elevate the glass (bg-white/15 border-white/30 shadow-[0_0_15px_rgba(255,255,255,0.1)]).
+
+If not selected: Standard glass (bg-white/5 border-white/10 opacity-70 hover:opacity-100).
+
+Card Content:
+
+Top row: Day Name (text-xs text-white/50) and Date (text-lg font-bold).
+
+Middle row: Focus (text-xs font-medium text-white/80 - truncate if needed).
+
+Bottom row (Status Indicators):
+
+If completed: A tiny glowing green checkmark ✓.
+
+If ai-adjusted: A tiny glowing cyan spark/magic icon ✨.
+
+If today: A pulsing cyan dot.
+
+3. Temporal UI Shifts (Past vs. Future)
+Update the main workout list render based on the selectedDay's temporal state.
+
+If the selected day is in the PAST (isPast === true):
+
+Hide the big ▶ Start Session button.
+
+Render a glassmorphic "Session Debrief" block at the top indicating completion: "Completed. Actual RPE logged: 8.5/10. AI updated baseline."
+
+If the selected day is in the FUTURE (isPast === false and not today):
+
+Disable the ▶ Start Session button or hide it.
+
+Add an "Agentic Forecast" warning banner above the workout list: "🔮 Forecasted Protocol: This session may dynamically down-regulate based on your morning HRV."
+
+Execution Mandate:
+Provide the updated React code for the FitnessView component. Ensure the horizontal scrolling is smooth, the mock data accurately reflects a realistic workout week, and the temporal UI logic (hiding the start button for past/future days) works flawlessly.

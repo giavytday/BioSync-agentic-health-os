@@ -91,6 +91,31 @@ const EXERCISES: Exercise[] = [
   },
 ];
 
+// ── Microcycle data ───────────────────────────────────────────────────────────
+
+type DayStatus = "completed" | "today" | "pending" | "ai-adjusted";
+
+type MicrocycleDay = {
+  id:      string;
+  dayName: string;
+  date:    string;
+  focus:   string;
+  status:  DayStatus;
+  isPast:  boolean;
+};
+
+const MICROCYCLE: MicrocycleDay[] = [
+  { id: "day-1", dayName: "MON", date: "27", focus: "Lower Hypertrophy", status: "completed",   isPast: true  },
+  { id: "day-2", dayName: "TUE", date: "28", focus: "Zone 2 Cardio",     status: "completed",   isPast: true  },
+  { id: "day-3", dayName: "WED", date: "29", focus: "Upper Push",         status: "ai-adjusted", isPast: true  },
+  { id: "day-4", dayName: "THU", date: "30", focus: "CNS Recovery",       status: "completed",   isPast: true  },
+  { id: "day-5", dayName: "FRI", date: "01", focus: "Full Body Power",    status: "today",       isPast: false },
+  { id: "day-6", dayName: "SAT", date: "02", focus: "Zone 2 / Tempo",     status: "pending",     isPast: false },
+  { id: "day-7", dayName: "SUN", date: "03", focus: "Rest",               status: "pending",     isPast: false },
+];
+
+const TODAY_ID = "day-5";
+
 // ── Semantic RPE colour system ────────────────────────────────────────────────
 
 function getRpeStyle(rpe: number): {
@@ -146,6 +171,96 @@ function RpeBadge({ rpe, large = false }: { rpe: number; large?: boolean }) {
     >
       RPE {rpe}
     </span>
+  );
+}
+
+// ── MicrocycleRibbon ─────────────────────────────────────────────────────────
+
+function MicrocycleRibbon({
+  selectedId,
+  onSelect,
+}: {
+  selectedId: string;
+  onSelect: (id: string) => void;
+}) {
+  return (
+    <div className="flex gap-3 overflow-x-auto pb-1 scrollbar-hide px-4 md:px-8">
+      {MICROCYCLE.map((day) => {
+        const selected = day.id === selectedId;
+
+        return (
+          <motion.button
+            key={day.id}
+            onClick={() => onSelect(day.id)}
+            whileTap={{ scale: 0.96 }}
+            className="flex-none min-w-[88px] p-3 rounded-[20px] flex flex-col gap-1.5 text-left transition-all duration-250 border"
+            animate={selected ? {
+              background:   "rgba(255,255,255,0.13)",
+              borderColor:  "rgba(255,255,255,0.28)",
+              opacity: 1,
+            } : {
+              background:   "rgba(255,255,255,0.04)",
+              borderColor:  "rgba(255,255,255,0.08)",
+              opacity: day.isPast ? 0.65 : 0.7,
+            }}
+            style={{
+              backdropFilter:       "blur(20px) saturate(1.3)",
+              WebkitBackdropFilter: "blur(20px) saturate(1.3)",
+              boxShadow: selected
+                ? "0 0 18px rgba(255,255,255,0.08), 0 4px 24px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.12)"
+                : "0 2px 8px rgba(0,0,0,0.25)",
+            }}
+            whileHover={{ opacity: 1 }}
+          >
+            {/* Top row: day + date */}
+            <div className="flex items-baseline justify-between gap-1">
+              <span className="text-[10px] font-semibold tracking-[0.12em] text-white/45">{day.dayName}</span>
+              <span
+                className="text-base font-bold leading-none"
+                style={{
+                  color:      selected ? "rgba(255,255,255,0.95)" : "rgba(255,255,255,0.75)",
+                  textShadow: selected ? "0 0 12px rgba(255,255,255,0.25)" : "none",
+                }}
+              >
+                {day.date}
+              </span>
+            </div>
+
+            {/* Focus label */}
+            <p className="text-[11px] font-medium text-white/75 leading-tight truncate w-full">
+              {day.focus}
+            </p>
+
+            {/* Status indicator */}
+            <div className="flex items-center gap-1.5 mt-0.5 h-4">
+              {day.status === "completed" && (
+                <span
+                  className="text-[13px] font-bold"
+                  style={{ color: "rgb(52,211,153)", textShadow: "0 0 10px rgba(52,211,153,0.7)" }}
+                >✓</span>
+              )}
+              {day.status === "ai-adjusted" && (
+                <span
+                  className="text-[13px]"
+                  style={{ filter: "drop-shadow(0 0 5px rgba(34,211,238,0.8))" }}
+                >✨</span>
+              )}
+              {day.status === "today" && (
+                <motion.div
+                  className="w-2 h-2 rounded-full"
+                  style={{ background: "rgb(34,211,238)", boxShadow: "0 0 8px rgba(34,211,238,0.8)" }}
+                  animate={{ scale: [1, 1.35, 1], opacity: [1, 0.6, 1] }}
+                  transition={{ duration: 1.4, repeat: Infinity, ease: "easeInOut" }}
+                />
+              )}
+              {day.status === "pending" && (
+                <div className="w-2 h-2 rounded-full" style={{ background: "rgba(255,255,255,0.18)" }} />
+              )}
+            </div>
+          </motion.button>
+        );
+      })}
+    </div>
   );
 }
 
@@ -842,6 +957,12 @@ function ActiveSession({ onEnd }: { onEnd: () => void }) {
 export function TrainingView({ viewMode }: { viewMode: ViewMode }) {
   const [isActive, setIsActive]         = useState(false);
   const [flowChecked, setFlowChecked]   = useState<Set<string>>(new Set());
+  const [selectedDayId, setSelectedDayId] = useState(TODAY_ID);
+
+  const selectedDay = MICROCYCLE.find((d) => d.id === selectedDayId)!;
+  const isTodaySelected   = selectedDay.status === "today";
+  const isFutureSelected  = !selectedDay.isPast && selectedDay.status !== "today";
+  const isPastSelected    = selectedDay.isPast;
 
   const toggleFlow = (name: string) =>
     setFlowChecked((s) => { const n = new Set(s); n.has(name) ? n.delete(name) : n.add(name); return n; });
@@ -854,8 +975,12 @@ export function TrainingView({ viewMode }: { viewMode: ViewMode }) {
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.35 }}
-        className="px-4 md:px-8 pb-36 space-y-4"
+        className="pb-36 space-y-4"
       >
+        {/* Microcycle Ribbon */}
+        <MicrocycleRibbon selectedId={selectedDayId} onSelect={setSelectedDayId} />
+
+        <div className="px-4 md:px-8 space-y-4">
         <div
           className="rounded-[28px] px-5 py-5 backdrop-blur-2xl"
           style={{
@@ -937,20 +1062,28 @@ export function TrainingView({ viewMode }: { viewMode: ViewMode }) {
           )}
         </AnimatePresence>
 
-        <div className="fixed bottom-0 left-0 right-0 px-4 pb-6 pt-4"
-          style={{ zIndex: 25, background: "rgba(7,9,18,0.85)", backdropFilter: "blur(24px)", borderTop: "1px solid rgba(255,255,255,0.07)" }}>
-          <button
-            onClick={() => setIsActive(true)}
-            className="w-full flex items-center justify-center gap-3 py-4 rounded-2xl text-base font-bold min-h-[60px] transition-all duration-300"
-            style={{
-              background: "linear-gradient(135deg, rgba(34,211,238,0.15), rgba(167,139,250,0.12))",
-              border:     "1px solid rgba(34,211,238,0.3)",
-              color:      "rgba(34,211,238,0.9)",
-              boxShadow:  "0 0 36px rgba(34,211,238,0.15)",
-            }}
-          >
-            <Play className="h-5 w-5 fill-current" /> Begin Session
-          </button>
+        {!isPastSelected && (
+          <div className="fixed bottom-0 left-0 right-0 px-4 pb-6 pt-4"
+            style={{ zIndex: 25, background: "rgba(7,9,18,0.85)", backdropFilter: "blur(24px)", borderTop: "1px solid rgba(255,255,255,0.07)" }}>
+            <button
+              onClick={() => setIsActive(true)}
+              disabled={isFutureSelected}
+              className="w-full flex items-center justify-center gap-3 py-4 rounded-2xl text-base font-bold min-h-[60px] transition-all duration-300"
+              style={{
+                background: isFutureSelected
+                  ? "rgba(255,255,255,0.04)"
+                  : "linear-gradient(135deg, rgba(34,211,238,0.15), rgba(167,139,250,0.12))",
+                border:     isFutureSelected ? "1px solid rgba(255,255,255,0.1)" : "1px solid rgba(34,211,238,0.3)",
+                color:      isFutureSelected ? "rgba(255,255,255,0.25)" : "rgba(34,211,238,0.9)",
+                boxShadow:  isFutureSelected ? "none" : "0 0 36px rgba(34,211,238,0.15)",
+                cursor:     isFutureSelected ? "not-allowed" : "pointer",
+              }}
+            >
+              <Play className="h-5 w-5 fill-current" />
+              {isFutureSelected ? "Scheduled — Not Yet Available" : "Begin Session"}
+            </button>
+          </div>
+        )}
         </div>
       </motion.div>
     );
@@ -981,8 +1114,84 @@ export function TrainingView({ viewMode }: { viewMode: ViewMode }) {
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.35 }}
-      className="px-4 md:px-8 pb-36 space-y-4"
+      className="pb-36 space-y-4"
     >
+      {/* ── Microcycle Ribbon ── */}
+      <MicrocycleRibbon selectedId={selectedDayId} onSelect={setSelectedDayId} />
+
+      <div className="px-4 md:px-8 space-y-4">
+
+      {/* ── Past day: Session Debrief block ── */}
+      <AnimatePresence mode="wait">
+        {isPastSelected && (
+          <motion.div
+            key="debrief"
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+            className="rounded-[24px] px-5 py-4 flex items-start gap-4 backdrop-blur-2xl"
+            style={{
+              background:   "linear-gradient(135deg, rgba(52,211,153,0.07), rgba(34,211,238,0.04))",
+              borderTop:    "1px solid rgba(52,211,153,0.35)",
+              borderLeft:   "1px solid rgba(52,211,153,0.12)",
+              borderRight:  "1px solid rgba(52,211,153,0.12)",
+              borderBottom: "1px solid rgba(52,211,153,0.07)",
+              boxShadow:    "0 4px 24px rgba(0,0,0,0.3), 0 0 24px rgba(52,211,153,0.06)",
+            }}
+          >
+            <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 mt-0.5"
+              style={{ background: "rgba(52,211,153,0.14)", border: "1px solid rgba(52,211,153,0.35)", boxShadow: "0 0 16px rgba(52,211,153,0.2)" }}>
+              <CheckCircle2 className="h-4.5 w-4.5 text-emerald-400" style={{ width: 18, height: 18 }} />
+            </div>
+            <div>
+              <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-emerald-400/80 mb-1">
+                Session Debrief · {selectedDay.dayName} {selectedDay.date}
+              </p>
+              <p className="text-sm font-semibold text-white/85 leading-snug">
+                Completed. Actual RPE logged: 8.5/10.
+              </p>
+              <p className="text-xs text-white/50 mt-1 leading-relaxed">
+                AI updated baseline — training load recalibrated for the rest of this microcycle.
+              </p>
+            </div>
+          </motion.div>
+        )}
+
+        {/* ── Future day: Agentic Forecast banner ── */}
+        {isFutureSelected && (
+          <motion.div
+            key="forecast"
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+            className="rounded-[24px] px-5 py-4 flex items-start gap-4 backdrop-blur-2xl"
+            style={{
+              background:   "linear-gradient(135deg, rgba(167,139,250,0.07), rgba(34,211,238,0.04))",
+              borderTop:    "1px solid rgba(167,139,250,0.35)",
+              borderLeft:   "1px solid rgba(167,139,250,0.12)",
+              borderRight:  "1px solid rgba(167,139,250,0.12)",
+              borderBottom: "1px solid rgba(167,139,250,0.07)",
+              boxShadow:    "0 4px 24px rgba(0,0,0,0.3), 0 0 24px rgba(167,139,250,0.06)",
+            }}
+          >
+            <span className="text-2xl leading-none mt-0.5">🔮</span>
+            <div>
+              <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-purple-300/80 mb-1">
+                Agentic Forecast · {selectedDay.dayName} {selectedDay.date}
+              </p>
+              <p className="text-sm font-semibold text-white/85 leading-snug">
+                Forecasted Protocol
+              </p>
+              <p className="text-xs text-white/55 mt-1 leading-relaxed">
+                This session may dynamically down-regulate based on your morning HRV. Protocol is locked 30 min before your scheduled start time.
+              </p>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       {/* AI Coach header */}
       <div
         className="rounded-[28px] p-5 backdrop-blur-2xl"
@@ -1102,22 +1311,31 @@ export function TrainingView({ viewMode }: { viewMode: ViewMode }) {
         </div>
       </div>
 
-      {/* Fixed Start button */}
-      <div className="fixed bottom-0 left-0 right-0 px-4 pb-6 pt-4"
-        style={{ zIndex: 25, background: "rgba(7,9,18,0.85)", backdropFilter: "blur(24px)", borderTop: "1px solid rgba(255,255,255,0.07)" }}>
-        <button
-          onClick={() => setIsActive(true)}
-          className="w-full flex items-center justify-center gap-3 py-4 rounded-2xl text-base font-bold min-h-[60px] transition-all duration-300"
-          style={{
-            background: "linear-gradient(135deg, rgba(34,211,238,0.18), rgba(167,139,250,0.14))",
-            border:     "1px solid rgba(34,211,238,0.35)",
-            color:      "rgb(34,211,238)",
-            boxShadow:  "0 0 40px rgba(34,211,238,0.2), inset 0 1px 0 rgba(255,255,255,0.08)",
-          }}
-        >
-          <Play className="h-5 w-5 fill-current" /> Start Session
-        </button>
-      </div>
+      </div>{/* close px-4 md:px-8 wrapper */}
+
+      {/* Fixed Start button — hidden for past days */}
+      {!isPastSelected && (
+        <div className="fixed bottom-0 left-0 right-0 px-4 pb-6 pt-4"
+          style={{ zIndex: 25, background: "rgba(7,9,18,0.85)", backdropFilter: "blur(24px)", borderTop: "1px solid rgba(255,255,255,0.07)" }}>
+          <button
+            onClick={() => { if (!isFutureSelected) setIsActive(true); }}
+            disabled={isFutureSelected}
+            className="w-full flex items-center justify-center gap-3 py-4 rounded-2xl text-base font-bold min-h-[60px] transition-all duration-300"
+            style={{
+              background: isFutureSelected
+                ? "rgba(255,255,255,0.04)"
+                : "linear-gradient(135deg, rgba(34,211,238,0.18), rgba(167,139,250,0.14))",
+              border:    isFutureSelected ? "1px solid rgba(255,255,255,0.1)"  : "1px solid rgba(34,211,238,0.35)",
+              color:     isFutureSelected ? "rgba(255,255,255,0.25)"           : "rgb(34,211,238)",
+              boxShadow: isFutureSelected ? "none"                             : "0 0 40px rgba(34,211,238,0.2), inset 0 1px 0 rgba(255,255,255,0.08)",
+              cursor:    isFutureSelected ? "not-allowed"                      : "pointer",
+            }}
+          >
+            <Play className="h-5 w-5 fill-current" />
+            {isFutureSelected ? "Scheduled — Not Yet Available" : "Start Session"}
+          </button>
+        </div>
+      )}
     </motion.div>
   );
 }
