@@ -14,6 +14,22 @@ export interface UserProfile {
   primaryGoal: UserProfilePrimaryGoal;
   connectedDevice: UserProfileConnectedDevice;
   onboardingCompleted: boolean;
+  /** @nullable */
+  age?: number | null;
+  /** @nullable */
+  sex?: string | null;
+  /** @nullable */
+  weightLbs?: number | null;
+  /** @nullable */
+  heightInches?: number | null;
+  /** @nullable */
+  activityBaseline?: string | null;
+  /** @nullable */
+  dietaryPreference?: string | null;
+  /** @nullable */
+  dietaryRestrictions?: string[] | null;
+  /** @nullable */
+  culinaryFlexibility?: number | null;
   createdAt: Date;
   updatedAt: Date;
 }

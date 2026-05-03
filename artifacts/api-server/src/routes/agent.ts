@@ -5,10 +5,11 @@ import {
   emotionalLogsTable,
   dailyActionPlansTable,
   subjectiveLogsTable,
+  userProfilesTable,
 } from "@workspace/db";
-import { desc, avg } from "drizzle-orm";
+import { desc, avg, eq } from "drizzle-orm";
 import { openai } from "@workspace/integrations-openai-ai-server";
-import type { SubjectiveLog } from "@workspace/db";
+import type { SubjectiveLog, UserProfile } from "@workspace/db";
 
 const router: IRouter = Router();
 
@@ -66,16 +67,55 @@ function formatSubjectiveHistory(logs: SubjectiveLog[]): string {
 function detectDecliningTrend(logs: SubjectiveLog[], field: "perceivedRecovery" | "mentalBandwidth"): boolean {
   if (logs.length < 2) return false;
   const vals = logs.map((l) => l[field]);
-  // All values are monotonically decreasing OR average of last 2 < 3 (below neutral)
   const allDecreasing = vals.every((v, i) => i === 0 || v <= vals[i - 1]);
   const avgLow = vals.reduce((a, b) => a + b, 0) / vals.length < 3;
   return allDecreasing || avgLow;
 }
 
-/** Build system persona, injecting temporal awareness if past logs exist. */
+/** Build the N=1 individual baseline block for the AI prompt. */
+function buildN1Block(profile: UserProfile | null): string {
+  if (!profile || !profile.onboardingCompleted) return "";
+
+  const lines: string[] = [];
+
+  if (profile.age && profile.sex)
+    lines.push(`- Individual: ${profile.age}yo ${profile.sex}`);
+
+  if (profile.weightLbs && profile.heightInches) {
+    const ft  = Math.floor(profile.heightInches / 12);
+    const ins = Math.round(profile.heightInches % 12);
+    lines.push(`- Body composition baseline: ${profile.weightLbs}lbs, ${ft}'${ins}"`);
+  }
+
+  if (profile.primaryGoal)
+    lines.push(`- Primary training goal: ${profile.primaryGoal.replace(/_/g, " ")}`);
+
+  if (profile.activityBaseline)
+    lines.push(`- Activity baseline: ${profile.activityBaseline}`);
+
+  if (profile.dietaryPreference)
+    lines.push(`- Dietary preference: ${profile.dietaryPreference}`);
+
+  if (profile.dietaryRestrictions?.length)
+    lines.push(`- Dietary restrictions / allergies: ${profile.dietaryRestrictions.join(", ")}`);
+
+  if (profile.culinaryFlexibility != null)
+    lines.push(`- Culinary flexibility: ${profile.culinaryFlexibility}/10 (higher = more adventurous recipe recommendations)`);
+
+  if (!lines.length) return "";
+
+  return `
+N=1 INDIVIDUAL BASELINE (permanent user profile — all protocol adjustments MUST be calibrated to this person):
+${lines.join("\n")}
+
+CALIBRATION DIRECTIVE: You are analyzing a ${profile.age ?? "?"}yo ${profile.sex ?? "individual"} weighing ${profile.weightLbs ?? "?"}lbs. Their primary goal is ${profile.primaryGoal?.replace(/_/g, " ") ?? "not yet specified"}. They prefer a ${profile.dietaryPreference ?? "standard"} diet with constraints: ${profile.dietaryRestrictions?.join(", ") || "none"}. Their culinary flexibility score is ${profile.culinaryFlexibility ?? 5}/10. Tailor ALL exercise, diet, and rest recommendations strictly to this N=1 baseline — never give generic advice.`;
+}
+
+/** Build system persona, injecting temporal awareness and N=1 baseline. */
 function buildSystemPersona(
   viewMode: string,
   pastLogs: SubjectiveLog[],
+  n1Block: string,
 ): string {
   const temporalBlock =
     pastLogs.length > 0
@@ -88,12 +128,14 @@ PATTERN RECOGNITION DIRECTIVE: Review these historical check-ins carefully. If y
 
   if (viewMode === "FLOW") {
     return `Act as an empathetic, supportive, and mainstream health coach. Explain protocol changes in simple, encouraging, everyday language. DO NOT use complex medical acronyms (like HRV, parasympathetic, VO2 max, etc.). Focus purely on how the user will feel and what simple actions they need to take. Keep the supervisorRationale friendly and motivating — written like a message from a caring friend, not a clinician.
+${n1Block}
 ${temporalBlock}
 
 ${JSON_SCHEMA_REMINDER}`;
   }
 
   return `You are an elite Agentic Health Supervisor for a bio-individuality optimization platform. Provide strict physiological reasoning for protocol changes using precise medical terminology (e.g., parasympathetic tone, glucose spikes, HRV ms, sympathetic activation). The supervisorRationale must be 2-3 clinical sentences citing exact biomarker values.
+${n1Block}
 ${temporalBlock}
 
 ${JSON_SCHEMA_REMINDER}`;
@@ -116,7 +158,14 @@ router.post("/agent/generate-plan", async (req, res): Promise<void> => {
     currentTelemetry?: { hrv: number; sleep: number; glucose: number };
   };
 
-  // ── 1. Fetch objective biometrics + emotional check-in ──────────────────────
+  // ── 1. Fetch N=1 user profile ────────────────────────────────────────────────
+  const [userProfile] = await db
+    .select()
+    .from(userProfilesTable)
+    .where(eq(userProfilesTable.id, "demo-user-1"))
+    .limit(1);
+
+  // ── 2. Fetch objective biometrics + emotional check-in ──────────────────────
   const [biometric] = await db
     .select()
     .from(biometricLogsTable)
@@ -134,17 +183,15 @@ router.post("/agent/generate-plan", async (req, res): Promise<void> => {
     return;
   }
 
-  // ── 2. Fetch historical subjective logs (before today's insertion) ──────────
-  // Ordered newest-first so index 0 = yesterday, index 1 = 2 days ago, etc.
+  // ── 3. Fetch historical subjective logs ────────────────────────────────────
   const pastLogs = await db
     .select()
     .from(subjectiveLogsTable)
     .orderBy(desc(subjectiveLogsTable.createdAt))
     .limit(5);
 
-  // ── 3. Persist today's Gatekeeper check-in ────────────────────────────────
+  // ── 4. Persist today's Gatekeeper check-in ────────────────────────────────
   if (perceivedRecovery != null && mentalBandwidth != null) {
-    // Fire-and-forget — we do not block the response on this write
     db.insert(subjectiveLogsTable)
       .values({
         perceivedRecovery,
@@ -154,7 +201,7 @@ router.post("/agent/generate-plan", async (req, res): Promise<void> => {
       .catch((err) => req.log.error({ err }, "Failed to persist subjective log"));
   }
 
-  // ── 4. Detect decline patterns for early-warning annotation ────────────────
+  // ── 5. Detect decline patterns ──────────────────────────────────────────────
   const hasRecoveryDecline  = detectDecliningTrend(pastLogs, "perceivedRecovery");
   const hasBandwidthDecline = detectDecliningTrend(pastLogs, "mentalBandwidth");
   const declineWarning =
@@ -165,16 +212,16 @@ router.post("/agent/generate-plan", async (req, res): Promise<void> => {
         ].filter(Boolean).join(" and ")}. Apply the preventive protocol downgrade directive.`
       : "";
 
-  // ── 5. Build prompts ────────────────────────────────────────────────────────
+  // ── 6. Build prompts ────────────────────────────────────────────────────────
   const nervousSystemState = deriveNervousSystemState(
     biometric.hrvScore,
     biometric.sleepScore,
     biometric.stressIndex
   );
 
-  const systemPersona = buildSystemPersona(viewMode, pastLogs);
+  const n1Block       = buildN1Block(userProfile ?? null);
+  const systemPersona = buildSystemPersona(viewMode, pastLogs, n1Block);
 
-  // Today's Gatekeeper block
   const subjectiveBlock =
     perceivedRecovery != null || mentalBandwidth != null || frictionLog
       ? `
@@ -214,7 +261,7 @@ Write the supervisorRationale as if you're sending a supportive text message. 1-
 - Diet: ${DEFAULT_PROTOCOL.diet}
 - Rest: ${DEFAULT_PROTOCOL.rest}
 
-CURRENT BIOMETRICS (N=1 state):
+CURRENT BIOMETRICS (N=1 real-time state):
 - HRV Score: ${biometric.hrvScore}ms (optimal ~60ms)
 - Sleep Score: ${biometric.sleepScore}/100
 - Glucose: ${biometric.glucoseLevel} mg/dL
@@ -234,7 +281,7 @@ AGENTIC RULES — apply aggressively based on biomarker signals:
 
 Analyze this N=1 state and output a highly personalized adjusted plan. The supervisorRationale must be 2-3 clinical sentences explaining exactly why each change was made based on the specific biomarker values.`;
 
-  // ── 6. Call OpenAI ──────────────────────────────────────────────────────────
+  // ── 7. Call OpenAI ──────────────────────────────────────────────────────────
   const completion = await openai.chat.completions.create({
     model: "gpt-5.4",
     max_completion_tokens: 1024,
@@ -269,7 +316,7 @@ Analyze this N=1 state and output a highly personalized adjusted plan. The super
     return;
   }
 
-  // ── 7. Persist the daily action plan ───────────────────────────────────────
+  // ── 8. Persist the daily action plan ────────────────────────────────────────
   const [plan] = await db
     .insert(dailyActionPlansTable)
     .values({
@@ -291,7 +338,7 @@ Analyze this N=1 state and output a highly personalized adjusted plan. The super
   res.json(plan);
 });
 
-// ── Dashboard summary (unchanged) ─────────────────────────────────────────────
+// ── Dashboard summary ──────────────────────────────────────────────────────────
 
 router.get("/dashboard/summary", async (req, res): Promise<void> => {
   const [latestBiometric] = await db

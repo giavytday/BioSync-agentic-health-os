@@ -395,12 +395,30 @@ components:
           type: string
         primaryGoal:
           type: string
-          enum: [PERFORMANCE, RECOVERY, LONGEVITY]
+          enum: [PERFORMANCE, RECOVERY, LONGEVITY, HYPERTROPHY, FAT_LOSS, CNS_RECOVERY]
         connectedDevice:
           type: string
           enum: [OURA, APPLE_HEALTH, NONE]
         onboardingCompleted:
           type: boolean
+        age:
+          type: ["integer", "null"]
+        sex:
+          type: ["string", "null"]
+        weightLbs:
+          type: ["number", "null"]
+        heightInches:
+          type: ["number", "null"]
+        activityBaseline:
+          type: ["string", "null"]
+        dietaryPreference:
+          type: ["string", "null"]
+        dietaryRestrictions:
+          type: ["array", "null"]
+          items:
+            type: string
+        culinaryFlexibility:
+          type: ["integer", "null"]
         createdAt:
           type: string
           format: date-time
@@ -423,12 +441,30 @@ components:
           type: string
         primaryGoal:
           type: string
-          enum: [PERFORMANCE, RECOVERY, LONGEVITY]
+          enum: [PERFORMANCE, RECOVERY, LONGEVITY, HYPERTROPHY, FAT_LOSS, CNS_RECOVERY]
         connectedDevice:
           type: string
           enum: [OURA, APPLE_HEALTH, NONE]
         onboardingCompleted:
           type: boolean
+        age:
+          type: integer
+        sex:
+          type: string
+        weightLbs:
+          type: number
+        heightInches:
+          type: number
+        activityBaseline:
+          type: string
+        dietaryPreference:
+          type: string
+        dietaryRestrictions:
+          type: array
+          items:
+            type: string
+        culinaryFlexibility:
+          type: integer
 
     CurrentTelemetry:
       type: object

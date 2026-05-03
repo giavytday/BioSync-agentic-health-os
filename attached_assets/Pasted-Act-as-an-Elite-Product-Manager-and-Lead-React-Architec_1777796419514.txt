@@ -1,0 +1,65 @@
+Act as an Elite Product Manager and Lead React Architect. We are building the "N=1 Baseline Assessment" (Onboarding Questionnaire) for BioSync OS. This is a mandatory first-time setup flow that captures the user's deep biometric and psychographic profile to fuel the AI engine.
+
+STRICT MANDATE: Maintain the premium "Liquid Glass" iOS aesthetic (bg-white/5 backdrop-blur-3xl border-white/10).
+
+1. Database Schema & State Management
+Update the User model in the database schema (e.g., schema.prisma or Drizzle schema) to include these N=1 fields:
+
+age (Int), sex (String), weightLbs (Float), heightInches (Float)
+
+primaryGoal (String)
+
+activityBaseline (String)
+
+dietaryPreference (String)
+
+dietaryRestrictions (String Array)
+
+culinaryFlexibility (Integer, 1-10 scale representing openness to trying new foods)
+
+Create a frontend React state to manage the multi-step form progress: const [onboardingStep, setOnboardingStep] = useState(1);
+
+2. The Baseline Assessment UI (Full-Screen Modal)
+If user.needsOnboarding is true, block the main dashboard with a full-screen, highly blurred glassmorphic overlay (fixed inset-0 z-[200] backdrop-blur-3xl bg-black/90).
+
+The Wizard Layout: Center a large premium glass card (max-w-2xl w-full p-8). Add a sleek, glowing progress bar at the top indicating Step 1 of 3.
+
+3. Step 1: The Bio-Metric Foundation
+Header: "Establish Your Baseline"
+
+Inputs: Create sleek, dark-glass inputs for:
+
+Age & Biological Sex (Toggle: Male, Female, Other).
+
+Weight (lbs) & Height (ft/in).
+
+Action: Next: Define Objectives ➔
+
+4. Step 2: Objectives & Lifestyle
+Header: "Target Vectors"
+
+Primary Goal: A sleek grid of selectable glass cards: [ Hypertrophy ], [ Fat Loss ], [ Longevity ], [ CNS Recovery ].
+
+Activity Baseline: A slider or segmented control (Sedentary ➔ Light ➔ Active ➔ Elite Athlete).
+
+Action: Next: Nutritional Blueprint ➔
+
+5. Step 3: Nutritional Blueprint & Flexibility
+Header: "Metabolic Inputs"
+
+Preferred Diet: Dropdown or pill toggles (Omnivore, Paleo, Keto, Vegan, Mediterranean).
+
+Restrictions: A multi-select area for allergies/restrictions (Gluten-Free, Dairy-Free, Nut Allergy).
+
+The "Flexibility" Engine: This is crucial. Add a 1-10 slider labeled: "Culinary Exploration." * Helper text: "Should the AI stick strictly to familiar staples, or expand your palate with optimized, novel recipes?" (1 = Stick to the basics, 10 = Surprise me with optimal global cuisine).
+
+Action: Finalize N=1 Profile & Boot OS (Shows a glowing loading state simulating data synthesis before closing the modal).
+
+6. Backend Integration (The AI Prompt)
+Update the /api/agent-engine route to pull this new user profile data.
+
+Inject this profile directly into the OpenAI system prompt:
+"You are analyzing a ${user.age}yo ${user.sex} weighing ${user.weightLbs}lbs. Their primary goal is ${user.primaryGoal}. They prefer a ${user.dietaryPreference} diet with constraints: ${user.dietaryRestrictions}. Their culinary flexibility is ${user.culinaryFlexibility}/10 (higher means more adventurous recipe recommendations). Tailor all protocols strictly to this baseline."
+
+Execution Mandate:
+Provide the complete updated code for the Schema, the frontend Onboarding Component (handling the 3-step state), and the updated AI prompt integration. Ensure the UI feels like a native Apple Health setup process.

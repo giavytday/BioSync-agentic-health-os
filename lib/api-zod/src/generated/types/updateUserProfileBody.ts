@@ -13,4 +13,12 @@ export interface UpdateUserProfileBody {
   primaryGoal?: UpdateUserProfileBodyPrimaryGoal;
   connectedDevice?: UpdateUserProfileBodyConnectedDevice;
   onboardingCompleted?: boolean;
+  age?: number;
+  sex?: string;
+  weightLbs?: number;
+  heightInches?: number;
+  activityBaseline?: string;
+  dietaryPreference?: string;
+  dietaryRestrictions?: string[];
+  culinaryFlexibility?: number;
 }

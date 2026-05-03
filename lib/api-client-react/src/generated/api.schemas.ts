@@ -70,6 +70,9 @@ export const UserProfilePrimaryGoal = {
   PERFORMANCE: "PERFORMANCE",
   RECOVERY: "RECOVERY",
   LONGEVITY: "LONGEVITY",
+  HYPERTROPHY: "HYPERTROPHY",
+  FAT_LOSS: "FAT_LOSS",
+  CNS_RECOVERY: "CNS_RECOVERY",
 } as const;
 
 export type UserProfileConnectedDevice =
@@ -87,6 +90,22 @@ export interface UserProfile {
   primaryGoal: UserProfilePrimaryGoal;
   connectedDevice: UserProfileConnectedDevice;
   onboardingCompleted: boolean;
+  /** @nullable */
+  age?: number | null;
+  /** @nullable */
+  sex?: string | null;
+  /** @nullable */
+  weightLbs?: number | null;
+  /** @nullable */
+  heightInches?: number | null;
+  /** @nullable */
+  activityBaseline?: string | null;
+  /** @nullable */
+  dietaryPreference?: string | null;
+  /** @nullable */
+  dietaryRestrictions?: string[] | null;
+  /** @nullable */
+  culinaryFlexibility?: number | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -98,6 +117,9 @@ export const UpdateUserProfileBodyPrimaryGoal = {
   PERFORMANCE: "PERFORMANCE",
   RECOVERY: "RECOVERY",
   LONGEVITY: "LONGEVITY",
+  HYPERTROPHY: "HYPERTROPHY",
+  FAT_LOSS: "FAT_LOSS",
+  CNS_RECOVERY: "CNS_RECOVERY",
 } as const;
 
 export type UpdateUserProfileBodyConnectedDevice =
@@ -114,6 +136,14 @@ export interface UpdateUserProfileBody {
   primaryGoal?: UpdateUserProfileBodyPrimaryGoal;
   connectedDevice?: UpdateUserProfileBodyConnectedDevice;
   onboardingCompleted?: boolean;
+  age?: number;
+  sex?: string;
+  weightLbs?: number;
+  heightInches?: number;
+  activityBaseline?: string;
+  dietaryPreference?: string;
+  dietaryRestrictions?: string[];
+  culinaryFlexibility?: number;
 }
 
 export interface CurrentTelemetry {

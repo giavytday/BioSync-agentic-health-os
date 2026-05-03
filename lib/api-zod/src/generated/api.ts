@@ -182,9 +182,24 @@ export const GetHistoryResponse = zod.array(GetHistoryResponseItem);
 export const GetUserProfileResponse = zod.object({
   id: zod.string(),
   name: zod.string(),
-  primaryGoal: zod.enum(["PERFORMANCE", "RECOVERY", "LONGEVITY"]),
+  primaryGoal: zod.enum([
+    "PERFORMANCE",
+    "RECOVERY",
+    "LONGEVITY",
+    "HYPERTROPHY",
+    "FAT_LOSS",
+    "CNS_RECOVERY",
+  ]),
   connectedDevice: zod.enum(["OURA", "APPLE_HEALTH", "NONE"]),
   onboardingCompleted: zod.boolean(),
+  age: zod.number().nullish(),
+  sex: zod.string().nullish(),
+  weightLbs: zod.number().nullish(),
+  heightInches: zod.number().nullish(),
+  activityBaseline: zod.string().nullish(),
+  dietaryPreference: zod.string().nullish(),
+  dietaryRestrictions: zod.array(zod.string()).nullish(),
+  culinaryFlexibility: zod.number().nullish(),
   createdAt: zod.coerce.date(),
   updatedAt: zod.coerce.date(),
 });
@@ -194,17 +209,49 @@ export const GetUserProfileResponse = zod.object({
  */
 export const UpdateUserProfileBody = zod.object({
   name: zod.string().optional(),
-  primaryGoal: zod.enum(["PERFORMANCE", "RECOVERY", "LONGEVITY"]).optional(),
+  primaryGoal: zod
+    .enum([
+      "PERFORMANCE",
+      "RECOVERY",
+      "LONGEVITY",
+      "HYPERTROPHY",
+      "FAT_LOSS",
+      "CNS_RECOVERY",
+    ])
+    .optional(),
   connectedDevice: zod.enum(["OURA", "APPLE_HEALTH", "NONE"]).optional(),
   onboardingCompleted: zod.boolean().optional(),
+  age: zod.number().optional(),
+  sex: zod.string().optional(),
+  weightLbs: zod.number().optional(),
+  heightInches: zod.number().optional(),
+  activityBaseline: zod.string().optional(),
+  dietaryPreference: zod.string().optional(),
+  dietaryRestrictions: zod.array(zod.string()).optional(),
+  culinaryFlexibility: zod.number().optional(),
 });
 
 export const UpdateUserProfileResponse = zod.object({
   id: zod.string(),
   name: zod.string(),
-  primaryGoal: zod.enum(["PERFORMANCE", "RECOVERY", "LONGEVITY"]),
+  primaryGoal: zod.enum([
+    "PERFORMANCE",
+    "RECOVERY",
+    "LONGEVITY",
+    "HYPERTROPHY",
+    "FAT_LOSS",
+    "CNS_RECOVERY",
+  ]),
   connectedDevice: zod.enum(["OURA", "APPLE_HEALTH", "NONE"]),
   onboardingCompleted: zod.boolean(),
+  age: zod.number().nullish(),
+  sex: zod.string().nullish(),
+  weightLbs: zod.number().nullish(),
+  heightInches: zod.number().nullish(),
+  activityBaseline: zod.string().nullish(),
+  dietaryPreference: zod.string().nullish(),
+  dietaryRestrictions: zod.array(zod.string()).nullish(),
+  culinaryFlexibility: zod.number().nullish(),
   createdAt: zod.coerce.date(),
   updatedAt: zod.coerce.date(),
 });
