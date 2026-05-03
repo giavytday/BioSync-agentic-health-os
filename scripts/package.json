@@ -5,7 +5,11 @@
   "type": "module",
   "scripts": {
     "hello": "tsx ./src/hello.ts",
+    "test-agent": "tsx ./src/test-agent.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "openai": "^6.27.0"
   },
   "devDependencies": {
     "@types/node": "catalog:",

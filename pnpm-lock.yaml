@@ -655,6 +655,10 @@ importers:
         version: 7.1.1
 
   scripts:
+    dependencies:
+      openai:
+        specifier: ^6.27.0
+        version: 6.35.0(zod@4.3.6)
     devDependencies:
       '@types/node':
         specifier: 'catalog:'

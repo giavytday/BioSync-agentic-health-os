@@ -1,0 +1,37 @@
+Act as an Elite Backend Systems Architect. We need to run a live end-to-end test of our Agentic OpenAI Engine without relying on the frontend UI. We are going to build a standalone test script to verify the LLM can successfully synthesize N=1 telemetry and output strict JSON.
+
+1. Dependency Check
+Ensure the openai and dotenv packages are installed in our project.
+
+2. The Test Script (scripts/test-agent.ts or .js depending on setup)
+Create a new folder called scripts in the root directory.
+
+Inside, create a file named test-agent.ts (or .js).
+
+The Setup: Initialize the OpenAI client using process.env.OPENAI_API_KEY.
+
+The Mock Payload: Create a variable simulating a user on the verge of burnout:
+
+Telemetry: HRV: 32ms, Sleep: 41/100, Glucose: 115 mg/dL.
+
+Subjective (Gatekeeper): Perceived Recovery: 1/5, Mental Bandwidth: 2/5, Friction: "Slept 4 hours, massive presentation today, CNS feels fried."
+
+Original Plan: "Heavy Deadlifts 5x5, 3000 Calorie Surplus."
+
+3. The LLM Call (The Brain)
+Write the exact OpenAI API call (chat.completions.create) that our main /api/agent-engine route uses.
+
+System Prompt: Inject the mock payload. Instruct the AI: "You are an Elite Agentic Health Supervisor. The user's baseline plan was Heavy Deadlifts and a caloric surplus. Based on their current failing telemetry and subjective burnout, you MUST intervene and completely rewrite their protocol to prioritize CNS recovery and parasympathetic dominance. Return strict JSON."
+
+Response Format: Enforce response_format: { type: "json_object" }.
+
+Expected JSON Schema: Instruct it to return:
+{ exerciseOverride: { reasoning, adjustedProtocol }, dietOverride: { reasoning, adjustedProtocol }, actuarialForecast: string }
+
+4. Console Output
+Use console.log to beautifully format and print the AI's raw JSON response to the terminal so we can verify the cognitive logic.
+
+Add error handling (try/catch) to log if the OpenAI call fails or times out.
+
+Execution Mandate:
+Write the complete script. Do not modify the frontend. Tell me the exact terminal command (e.g., npx tsx scripts/test-agent.ts or node scripts/test-agent.js) I need to run in the Replit Shell to execute this test.
