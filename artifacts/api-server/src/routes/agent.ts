@@ -1,14 +1,21 @@
 import { Router, type IRouter } from "express";
-import { db, biometricLogsTable, emotionalLogsTable, dailyActionPlansTable } from "@workspace/db";
+import {
+  db,
+  biometricLogsTable,
+  emotionalLogsTable,
+  dailyActionPlansTable,
+  subjectiveLogsTable,
+} from "@workspace/db";
 import { desc, avg } from "drizzle-orm";
 import { openai } from "@workspace/integrations-openai-ai-server";
+import type { SubjectiveLog } from "@workspace/db";
 
 const router: IRouter = Router();
 
 const DEFAULT_PROTOCOL = {
   exercise: "45-minute strength training — Heavy Back Squats (5x5)",
-  diet: "High-protein balanced macros — lean protein, complex carbs, caloric surplus",
-  rest: "7-8 hours sleep, 10-minute evening wind-down",
+  diet:     "High-protein balanced macros — lean protein, complex carbs, caloric surplus",
+  rest:     "7-8 hours sleep, 10-minute evening wind-down",
 };
 
 const JSON_SCHEMA_REMINDER = `You MUST respond with valid JSON only, using exactly these keys:
@@ -22,6 +29,14 @@ const JSON_SCHEMA_REMINDER = `You MUST respond with valid JSON only, using exact
   "supervisorRationale": string
 }`;
 
+// ── Label maps ────────────────────────────────────────────────────────────────
+
+const RECOVERY_LABELS  = ["", "Exhausted", "Tired", "Okay", "Good", "Fully Charged"];
+const BANDWIDTH_LABELS = ["", "Overwhelmed", "Stressed", "Neutral", "Focused", "Clear & Focused"];
+const DAY_LABELS       = ["Yesterday", "2 days ago", "3 days ago", "4 days ago", "5 days ago"];
+
+// ── Helpers ───────────────────────────────────────────────────────────────────
+
 function deriveNervousSystemState(hrv: number, sleep: number, stress: number): string {
   const score = (hrv / 100) * 40 + (sleep / 100) * 30 + ((10 - stress) / 10) * 30;
   if (score >= 70) return "Parasympathetic Dominant — High Recovery";
@@ -30,17 +45,61 @@ function deriveNervousSystemState(hrv: number, sleep: number, stress: number): s
   return "Sympathetic Overdrive — Critical Recovery Needed";
 }
 
-function buildSystemPersona(viewMode: string): string {
+/** Format past subjective logs into a readable string for the LLM. */
+function formatSubjectiveHistory(logs: SubjectiveLog[]): string {
+  if (!logs.length) return "No historical check-in data available yet.";
+
+  return logs
+    .map((log, i) => {
+      const day       = DAY_LABELS[i] ?? `${i + 1} days ago`;
+      const rec       = `Recovery ${log.perceivedRecovery}/5 (${RECOVERY_LABELS[log.perceivedRecovery] ?? "?"})`;
+      const bw        = `Bandwidth ${log.mentalBandwidth}/5 (${BANDWIDTH_LABELS[log.mentalBandwidth] ?? "?"})`;
+      const friction  = log.frictionLog?.trim()
+        ? `, friction: "${log.frictionLog.trim()}"`
+        : "";
+      return `  [${day}: ${rec}, ${bw}${friction}]`;
+    })
+    .join("\n");
+}
+
+/** Detect a declining multi-day trend in a numeric field (lower = worse). */
+function detectDecliningTrend(logs: SubjectiveLog[], field: "perceivedRecovery" | "mentalBandwidth"): boolean {
+  if (logs.length < 2) return false;
+  const vals = logs.map((l) => l[field]);
+  // All values are monotonically decreasing OR average of last 2 < 3 (below neutral)
+  const allDecreasing = vals.every((v, i) => i === 0 || v <= vals[i - 1]);
+  const avgLow = vals.reduce((a, b) => a + b, 0) / vals.length < 3;
+  return allDecreasing || avgLow;
+}
+
+/** Build system persona, injecting temporal awareness if past logs exist. */
+function buildSystemPersona(
+  viewMode: string,
+  pastLogs: SubjectiveLog[],
+): string {
+  const temporalBlock =
+    pastLogs.length > 0
+      ? `
+TEMPORAL AWARENESS — SUBJECTIVE HISTORY (${pastLogs.length} past day${pastLogs.length > 1 ? "s" : ""}):
+${formatSubjectiveHistory(pastLogs)}
+
+PATTERN RECOGNITION DIRECTIVE: Review these historical check-ins carefully. If you detect a multi-day trend of declining mental bandwidth, recurring high friction, or persistently low perceived recovery, you MUST act preventatively and aggressively downgrade physical load today — even if today's hard telemetry appears acceptable. Explain this pattern recognition explicitly in your supervisorRationale.`
+      : "";
+
   if (viewMode === "FLOW") {
     return `Act as an empathetic, supportive, and mainstream health coach. Explain protocol changes in simple, encouraging, everyday language. DO NOT use complex medical acronyms (like HRV, parasympathetic, VO2 max, etc.). Focus purely on how the user will feel and what simple actions they need to take. Keep the supervisorRationale friendly and motivating — written like a message from a caring friend, not a clinician.
+${temporalBlock}
 
 ${JSON_SCHEMA_REMINDER}`;
   }
 
   return `You are an elite Agentic Health Supervisor for a bio-individuality optimization platform. Provide strict physiological reasoning for protocol changes using precise medical terminology (e.g., parasympathetic tone, glucose spikes, HRV ms, sympathetic activation). The supervisorRationale must be 2-3 clinical sentences citing exact biomarker values.
+${temporalBlock}
 
 ${JSON_SCHEMA_REMINDER}`;
 }
+
+// ── Route ─────────────────────────────────────────────────────────────────────
 
 router.post("/agent/generate-plan", async (req, res): Promise<void> => {
   const {
@@ -57,6 +116,7 @@ router.post("/agent/generate-plan", async (req, res): Promise<void> => {
     currentTelemetry?: { hrv: number; sleep: number; glucose: number };
   };
 
+  // ── 1. Fetch objective biometrics + emotional check-in ──────────────────────
   const [biometric] = await db
     .select()
     .from(biometricLogsTable)
@@ -74,25 +134,57 @@ router.post("/agent/generate-plan", async (req, res): Promise<void> => {
     return;
   }
 
+  // ── 2. Fetch historical subjective logs (before today's insertion) ──────────
+  // Ordered newest-first so index 0 = yesterday, index 1 = 2 days ago, etc.
+  const pastLogs = await db
+    .select()
+    .from(subjectiveLogsTable)
+    .orderBy(desc(subjectiveLogsTable.createdAt))
+    .limit(5);
+
+  // ── 3. Persist today's Gatekeeper check-in ────────────────────────────────
+  if (perceivedRecovery != null && mentalBandwidth != null) {
+    // Fire-and-forget — we do not block the response on this write
+    db.insert(subjectiveLogsTable)
+      .values({
+        perceivedRecovery,
+        mentalBandwidth,
+        frictionLog: frictionLog?.trim() || null,
+      })
+      .catch((err) => req.log.error({ err }, "Failed to persist subjective log"));
+  }
+
+  // ── 4. Detect decline patterns for early-warning annotation ────────────────
+  const hasRecoveryDecline  = detectDecliningTrend(pastLogs, "perceivedRecovery");
+  const hasBandwidthDecline = detectDecliningTrend(pastLogs, "mentalBandwidth");
+  const declineWarning =
+    (hasRecoveryDecline || hasBandwidthDecline)
+      ? `\n⚠️ TREND ALERT: ${[
+          hasRecoveryDecline  ? "perceived recovery has been declining for multiple days" : "",
+          hasBandwidthDecline ? "mental bandwidth has been declining for multiple days"  : "",
+        ].filter(Boolean).join(" and ")}. Apply the preventive protocol downgrade directive.`
+      : "";
+
+  // ── 5. Build prompts ────────────────────────────────────────────────────────
   const nervousSystemState = deriveNervousSystemState(
     biometric.hrvScore,
     biometric.sleepScore,
     biometric.stressIndex
   );
 
-  const systemPersona = buildSystemPersona(viewMode);
+  const systemPersona = buildSystemPersona(viewMode, pastLogs);
 
-  // Subjective check-in suffix — appended to both prompts when Gatekeeper data is present
+  // Today's Gatekeeper block
   const subjectiveBlock =
     perceivedRecovery != null || mentalBandwidth != null || frictionLog
       ? `
-MORNING SYNC CHECK-IN (user's self-reported state):
-- Perceived Recovery: ${perceivedRecovery ?? "not provided"}/5 ${perceivedRecovery != null ? `(${["", "Exhausted", "Tired", "Okay", "Good", "Fully Charged"][perceivedRecovery]})` : ""}
-- Mental Bandwidth: ${mentalBandwidth ?? "not provided"}/5 ${mentalBandwidth != null ? `(${["", "Overwhelmed", "Stressed", "Neutral", "Focused", "Clear & Focused"][mentalBandwidth]})` : ""}
+TODAY'S MORNING SYNC CHECK-IN (user's self-reported state):
+- Perceived Recovery: ${perceivedRecovery ?? "not provided"}/5 ${perceivedRecovery != null ? `(${RECOVERY_LABELS[perceivedRecovery]})` : ""}
+- Mental Bandwidth: ${mentalBandwidth ?? "not provided"}/5 ${mentalBandwidth != null ? `(${BANDWIDTH_LABELS[mentalBandwidth]})` : ""}
 - Friction Log: ${frictionLog?.trim() || "none noted"}
 ${currentTelemetry ? `- Gatekeeper Telemetry Snapshot: HRV ${currentTelemetry.hrv}ms, Sleep ${currentTelemetry.sleep}/100, Glucose ${currentTelemetry.glucose}mg/dL` : ""}
-
-SYNTHESIS RULE: The subjective check-in is a first-person signal that overrides objective data in cases of conflict. If the user reports exhaustion (1-2) but biometrics look acceptable, trust the human. If they report feeling charged (4-5) but HRV is low, flag the mismatch and recommend caution.`
+${declineWarning}
+SYNTHESIS RULE: The subjective check-in is a first-person override signal. If the user reports exhaustion (1-2) but biometrics look acceptable, trust the human. If they feel charged (4-5) but HRV is low, flag the mismatch.`
       : "";
 
   const userPrompt =
@@ -142,13 +234,14 @@ AGENTIC RULES — apply aggressively based on biomarker signals:
 
 Analyze this N=1 state and output a highly personalized adjusted plan. The supervisorRationale must be 2-3 clinical sentences explaining exactly why each change was made based on the specific biomarker values.`;
 
+  // ── 6. Call OpenAI ──────────────────────────────────────────────────────────
   const completion = await openai.chat.completions.create({
     model: "gpt-5.4",
     max_completion_tokens: 1024,
     response_format: { type: "json_object" },
     messages: [
       { role: "system", content: systemPersona },
-      { role: "user", content: userPrompt },
+      { role: "user",   content: userPrompt   },
     ],
   });
 
@@ -159,12 +252,12 @@ Analyze this N=1 state and output a highly personalized adjusted plan. The super
   }
 
   let agentOutput: {
-    adjustedExercise: string;
-    exerciseChanged: boolean;
-    adjustedDiet: string;
-    dietChanged: boolean;
-    adjustedRest: string;
-    restChanged: boolean;
+    adjustedExercise:  string;
+    exerciseChanged:   boolean;
+    adjustedDiet:      string;
+    dietChanged:       boolean;
+    adjustedRest:      string;
+    restChanged:       boolean;
     supervisorRationale: string;
   };
 
@@ -176,26 +269,29 @@ Analyze this N=1 state and output a highly personalized adjusted plan. The super
     return;
   }
 
+  // ── 7. Persist the daily action plan ───────────────────────────────────────
   const [plan] = await db
     .insert(dailyActionPlansTable)
     .values({
       nervousSystemState,
-      originalExercise: DEFAULT_PROTOCOL.exercise,
-      adjustedExercise: agentOutput.adjustedExercise,
-      exerciseChanged: agentOutput.exerciseChanged,
-      originalDiet: DEFAULT_PROTOCOL.diet,
-      adjustedDiet: agentOutput.adjustedDiet,
-      dietChanged: agentOutput.dietChanged,
-      originalRest: DEFAULT_PROTOCOL.rest,
-      adjustedRest: agentOutput.adjustedRest,
-      restChanged: agentOutput.restChanged,
+      originalExercise:    DEFAULT_PROTOCOL.exercise,
+      adjustedExercise:    agentOutput.adjustedExercise,
+      exerciseChanged:     agentOutput.exerciseChanged,
+      originalDiet:        DEFAULT_PROTOCOL.diet,
+      adjustedDiet:        agentOutput.adjustedDiet,
+      dietChanged:         agentOutput.dietChanged,
+      originalRest:        DEFAULT_PROTOCOL.rest,
+      adjustedRest:        agentOutput.adjustedRest,
+      restChanged:         agentOutput.restChanged,
       supervisorRationale: agentOutput.supervisorRationale,
-      planDate: new Date(),
+      planDate:            new Date(),
     })
     .returning();
 
   res.json(plan);
 });
+
+// ── Dashboard summary (unchanged) ─────────────────────────────────────────────
 
 router.get("/dashboard/summary", async (req, res): Promise<void> => {
   const [latestBiometric] = await db
@@ -206,16 +302,16 @@ router.get("/dashboard/summary", async (req, res): Promise<void> => {
 
   const sevenDayAgg = await db
     .select({
-      avgHrv: avg(biometricLogsTable.hrvScore),
-      avgSleep: avg(biometricLogsTable.sleepScore),
+      avgHrv:      avg(biometricLogsTable.hrvScore),
+      avgSleep:    avg(biometricLogsTable.sleepScore),
       avgRecovery: avg(biometricLogsTable.recoveryScore),
     })
     .from(biometricLogsTable)
     .limit(7);
 
-  const avgHrv = parseFloat(sevenDayAgg[0]?.avgHrv ?? "0");
-  const avgSleep = parseFloat(sevenDayAgg[0]?.avgSleep ?? "0");
-  const avgRecovery = parseFloat(sevenDayAgg[0]?.avgRecovery ?? "0");
+  const avgHrv      = parseFloat(sevenDayAgg[0]?.avgHrv      ?? "0");
+  const avgSleep    = parseFloat(sevenDayAgg[0]?.avgSleep     ?? "0");
+  const avgRecovery = parseFloat(sevenDayAgg[0]?.avgRecovery  ?? "0");
 
   let nervousSystemState = "No Data";
   let nervousSystemScore = 0;
@@ -234,7 +330,7 @@ router.get("/dashboard/summary", async (req, res): Promise<void> => {
         ((10 - latestBiometric.stressIndex) / 10) * 30
     );
     currentStressIndex = latestBiometric.stressIndex;
-    lastUpdated = latestBiometric.recordedAt.toISOString();
+    lastUpdated        = latestBiometric.recordedAt.toISOString();
   }
 
   const trend =
@@ -243,9 +339,9 @@ router.get("/dashboard/summary", async (req, res): Promise<void> => {
   res.json({
     nervousSystemState,
     nervousSystemScore,
-    avgHrv7Days: Math.round(avgHrv * 10) / 10,
-    avgSleep7Days: Math.round(avgSleep * 10) / 10,
-    avgRecovery7Days: Math.round(avgRecovery * 10) / 10,
+    avgHrv7Days:      Math.round(avgHrv      * 10) / 10,
+    avgSleep7Days:    Math.round(avgSleep     * 10) / 10,
+    avgRecovery7Days: Math.round(avgRecovery  * 10) / 10,
     currentStressIndex: Math.round(currentStressIndex * 10) / 10,
     trend,
     lastUpdated,

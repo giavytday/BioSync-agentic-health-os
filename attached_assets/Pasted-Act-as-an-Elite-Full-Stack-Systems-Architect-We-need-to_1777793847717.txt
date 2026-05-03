@@ -1,0 +1,36 @@
+Act as an Elite Full-Stack Systems Architect. We need to persist the "Gatekeeper" daily check-ins to the database and feed the user's historical subjective data into the OpenAI prompt so the AI develops temporal awareness of their mental state.
+
+STRICT MANDATE: Adapt these database instructions to our exact stack (Drizzle ORM + Express, or Prisma if currently used). Do not break any existing UI or the current OpenAI structured JSON output.
+
+1. Database Schema Update
+Create a new table/model called SubjectiveLog (or update EmotionalLog if it already exists).
+
+Fields needed: * id (UUID/Primary Key)
+
+userId (String, relating to the user)
+
+perceivedRecovery (Integer)
+
+mentalBandwidth (Integer)
+
+frictionLog (Text)
+
+createdAt (Timestamp, defaulting to now)
+
+2. Backend: Saving the Check-In (/api/agent-engine or equivalent)
+When the POST request hits the AI orchestration route with the new subjective data (perceivedRecovery, mentalBandwidth, frictionLog), immediately insert/save this new entry into the SubjectiveLog table for the active user.
+
+3. Backend: Fetching Historical Context
+Before calling the OpenAI API, query the database to fetch the user's last 3 to 5 days of SubjectiveLog entries, ordered by date descending.
+
+Format these past logs into a clean, readable string array (e.g., Past Check-ins: [Yesterday: Recovery 3/5, Bandwidth 2/5, "Slept terrible"], [2 Days Ago: ...]).
+
+4. Dynamic System Prompting Update (The AI's Memory)
+Update the OpenAI System Prompt to inject this new historicalSubjectiveData.
+
+Add this specific directive to the prompt: > "You now have temporal awareness of the user's subjective state. Review their 'Historical Subjective Logs' provided below. If you notice a multi-day trend of declining mental bandwidth, high friction, or poor perceived recovery, you must act preventatively and aggressively downgrade their physical load today, even if today's hard telemetry looks acceptable. Explain this pattern recognition in your 'reasoning' output."
+
+Pass the fetched historical logs string into the LLM context.
+
+Execution Mandate:
+Provide the complete updated code for the Schema file, the backend API route (handling the DB insert, DB fetch, and OpenAI call), and ensure the AI's system prompt perfectly synthesizes this new temporal data. Tell me what database migration command to run after you finish writing the code.
