@@ -369,7 +369,29 @@ function buildGroceryList(): GroceryCategory[] {
 
 const GROCERY_LIST = buildGroceryList();
 
-// ── Reusable dish image (blurred bg + object-contain) ─────────────────────────
+// ── Edge-to-edge banner image (object-cover + gradient blend) ─────────────────
+
+function BannerImage({ src, animated = false }: { src: string; animated?: boolean }) {
+  const cls = "absolute inset-0 w-full h-full object-cover";
+  return (
+    <>
+      {animated ? (
+        <AnimatePresence mode="wait">
+          <motion.img key={src} src={src}
+            initial={{ opacity: 0, scale: 1.04 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }}
+            transition={{ duration: 0.4 }}
+            className={cls}
+          />
+        </AnimatePresence>
+      ) : (
+        <img src={src} className={cls} />
+      )}
+      <div className="absolute inset-0 bg-gradient-to-t from-[#0a0a0a] via-black/50 to-transparent pointer-events-none" />
+    </>
+  );
+}
+
+// ── Reusable dish image — blurred bg + object-contain (used in swap modal grid) ─
 
 function DishImage({ src, animated = false }: { src: string; animated?: boolean }) {
   const imgClass = "absolute inset-0 w-full h-full object-contain";
@@ -514,6 +536,7 @@ function MealCard({ mealBase, pool }: { mealBase: MealDef; pool: MealDef[] }) {
   const [meal, setMeal]         = useState(mealBase);
   const [expanded, setExpanded] = useState(false);
   const [showSwap, setShowSwap] = useState(false);
+  const [isLogged, setIsLogged] = useState(false);
   const [qtys, setQtys]         = useState<Record<string, number>>(
     () => Object.fromEntries(meal.ingredients.map((i) => [i.name, i.defaultQty]))
   );
@@ -527,26 +550,49 @@ function MealCard({ mealBase, pool }: { mealBase: MealDef; pool: MealDef[] }) {
 
   return (
     <>
-      <div className="rounded-3xl overflow-hidden"
-        style={{ background: "rgba(255,255,255,0.045)", border: "1px solid rgba(255,255,255,0.08)", boxShadow: "0 24px 64px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.06)" }}>
+      <div className="rounded-3xl overflow-hidden transition-opacity duration-300"
+        style={{ background: "rgba(255,255,255,0.045)", border: "1px solid rgba(255,255,255,0.08)", boxShadow: "0 24px 64px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.06)", opacity: isLogged ? 0.52 : 1 }}>
 
-        {/* Edge-to-edge HD image */}
+        {/* Edge-to-edge banner image */}
         <div role="button" tabIndex={0} onClick={() => setExpanded((v) => !v)}
           onKeyDown={(e) => e.key === "Enter" && setExpanded((v) => !v)}
           className="w-full text-left block cursor-pointer">
-          <div className="relative overflow-hidden" style={{ aspectRatio: "4/3", maxHeight: "280px" }}>
-            <DishImage src={meal.image} animated />
+          <div className="relative h-48 overflow-hidden">
+            <BannerImage src={meal.image} animated />
 
-            {/* Swap button */}
+            {/* Swap button — glass pill top-right */}
             <button onClick={(e) => { e.stopPropagation(); setShowSwap(true); }}
               className="absolute top-4 right-4 flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[10px] font-semibold z-10"
-              style={{ background: "rgba(7,9,18,0.72)", border: "1px solid rgba(255,255,255,0.2)", backdropFilter: "blur(16px)", color: "rgba(255,255,255,0.75)" }}>
+              style={{ background: "rgba(0,0,0,0.40)", border: "1px solid rgba(255,255,255,0.10)", backdropFilter: "blur(12px)", WebkitBackdropFilter: "blur(12px)", color: "rgba(255,255,255,0.75)" }}>
               <RefreshCw className="h-3 w-3" /> Swap
             </button>
 
+            {/* Bottom overlay: log checkbox + time + title + calorie pill */}
             <div className="absolute bottom-0 left-0 right-0 px-5 pb-5 flex items-end justify-between">
               <div>
-                <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-white/45">{meal.time}</p>
+                <div className="flex items-center gap-2.5 mb-1.5">
+                  {/* Meal log circular checkbox */}
+                  <motion.button
+                    onClick={(e) => { e.stopPropagation(); setIsLogged((v) => !v); }}
+                    whileTap={{ scale: 0.85 }}
+                    className="w-6 h-6 rounded-full flex items-center justify-center shrink-0"
+                    style={{
+                      background:   isLogged ? "rgba(52,211,153,0.22)" : "rgba(0,0,0,0.38)",
+                      border:       isLogged ? "2px solid rgba(52,211,153,0.85)" : "2px solid rgba(255,255,255,0.35)",
+                      boxShadow:    isLogged ? "0 0 14px rgba(52,211,153,0.55)" : "none",
+                      backdropFilter: "blur(8px)",
+                    }}>
+                    <AnimatePresence>
+                      {isLogged && (
+                        <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }}
+                          transition={{ type: "spring", stiffness: 420, damping: 18 }}>
+                          <Check className="h-3 w-3 text-emerald-400" />
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </motion.button>
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-white/50">{meal.time}</p>
+                </div>
                 <p className="text-2xl font-semibold text-white leading-tight">{mealTitle(meal.id)}</p>
               </div>
               <div className="flex items-center gap-1.5 px-3 py-2 rounded-2xl"
@@ -670,28 +716,50 @@ const MEAL_DESCRIPTIONS: Record<string, string> = {
 };
 
 function MenuCard({ mealBase, pool }: { mealBase: MealDef; pool: MealDef[] }) {
-  const [meal, setMeal]     = useState(mealBase);
+  const [meal, setMeal]         = useState(mealBase);
   const [showSwap, setShowSwap] = useState(false);
+  const [isLogged, setIsLogged] = useState(false);
 
   return (
     <>
-      <div className="rounded-3xl overflow-hidden"
-        style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)", boxShadow: "0 20px 56px rgba(0,0,0,0.3)" }}>
-        {/* Full HD image — blurred bg + object-contain */}
-        <div className="relative overflow-hidden" style={{ aspectRatio: "4/3", maxHeight: "300px" }}>
-          <DishImage src={meal.image} animated />
+      <div className="rounded-3xl overflow-hidden transition-opacity duration-300"
+        style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)", boxShadow: "0 20px 56px rgba(0,0,0,0.3)", opacity: isLogged ? 0.52 : 1 }}>
+        {/* Edge-to-edge banner image */}
+        <div className="relative h-48 overflow-hidden">
+          <BannerImage src={meal.image} animated />
 
-          {/* Swap button */}
+          {/* Swap button — glass pill top-right */}
           <button onClick={() => setShowSwap(true)}
             className="absolute top-4 right-4 flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[10px] font-semibold z-10"
-            style={{ background: "rgba(7,9,18,0.72)", border: "1px solid rgba(255,255,255,0.2)", backdropFilter: "blur(16px)", color: "rgba(255,255,255,0.75)" }}>
+            style={{ background: "rgba(0,0,0,0.40)", border: "1px solid rgba(255,255,255,0.10)", backdropFilter: "blur(12px)", WebkitBackdropFilter: "blur(12px)", color: "rgba(255,255,255,0.75)" }}>
             <RefreshCw className="h-3 w-3" /> Swap
           </button>
 
-          {/* Meal slot badge */}
-          <div className="absolute top-4 left-4 px-2.5 py-1 rounded-full z-10"
-            style={{ background: "rgba(7,9,18,0.65)", border: "1px solid rgba(255,255,255,0.15)", backdropFilter: "blur(12px)" }}>
-            <span className="text-[9px] font-bold uppercase tracking-[0.14em] text-white/55">{meal.time}</span>
+          {/* Meal slot badge + log circular checkbox */}
+          <div className="absolute top-4 left-4 flex items-center gap-2 z-10">
+            <motion.button
+              onClick={() => setIsLogged((v) => !v)}
+              whileTap={{ scale: 0.85 }}
+              className="w-6 h-6 rounded-full flex items-center justify-center shrink-0"
+              style={{
+                background:     isLogged ? "rgba(52,211,153,0.22)" : "rgba(0,0,0,0.38)",
+                border:         isLogged ? "2px solid rgba(52,211,153,0.85)" : "2px solid rgba(255,255,255,0.35)",
+                boxShadow:      isLogged ? "0 0 14px rgba(52,211,153,0.55)" : "none",
+                backdropFilter: "blur(8px)",
+              }}>
+              <AnimatePresence>
+                {isLogged && (
+                  <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }}
+                    transition={{ type: "spring", stiffness: 420, damping: 18 }}>
+                    <Check className="h-3 w-3 text-emerald-400" />
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </motion.button>
+            <div className="px-2.5 py-1 rounded-full"
+              style={{ background: "rgba(7,9,18,0.65)", border: "1px solid rgba(255,255,255,0.15)", backdropFilter: "blur(12px)" }}>
+              <span className="text-[9px] font-bold uppercase tracking-[0.14em] text-white/55">{meal.time}</span>
+            </div>
           </div>
 
           {/* Text overlay */}
@@ -890,9 +958,6 @@ export function NutritionView({ viewMode }: { viewMode: ViewMode }) {
           exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.3 }}
           className="pb-8 space-y-4">
           <TopBar selectedDay={selectedDay} todayIdx={todayIdx} onSelectDay={setSelectedDay} onGrocery={() => setGroceryMode(true)} />
-          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-white/20 px-5 md:px-9">
-            Tap to expand · steppers recalculate macros · ↺ swap dish
-          </p>
           <div className="px-4 md:px-8 space-y-4">
             <MealCard key={`${selectedDay}-b`} mealBase={dayPlan.breakfast} pool={BREAKFAST} />
             <MealCard key={`${selectedDay}-l`} mealBase={dayPlan.lunch}     pool={LUNCH}     />

@@ -1,0 +1,29 @@
+Act as an Elite Product Manager and Lead React Architect. We are refining the UX of the "Diet" tab in BioSync OS to eliminate visual friction, improve interaction affordances, and turn the meal plan into an active tracker.
+
+STRICT MANDATE: Maintain the premium "Liquid Glass" iOS aesthetic (bg-white/5 backdrop-blur-xl). Do not break existing state management.
+
+1. Remove UX Anti-Patterns
+Locate and delete the helper text at the top of the tab: "TAP TO EXPAND · STEPPERS RECALCULATE MACROS · ↺ SWAP DISH". We will use visual affordances instead.
+
+2. Fix the Image Containers (Edge-to-Edge Banners)
+The current meal images are rendering as awkward floating circles or are missing. We need premium card banners.
+
+Layout: For each meal card, the top section should be an image container (relative w-full h-48 rounded-t-[32px] overflow-hidden).
+
+The Image: Make the image fill the container (object-cover w-full h-full).
+
+The Gradient Blend: Inside the image container, add an absolute positioned div at the bottom with a gradient fading up (absolute inset-0 bg-gradient-to-t from-[#0a0a0a] via-black/50 to-transparent). This ensures the image seamlessly blends into the dark glass content area below it.
+
+Swap Button Placement: Move the ↺ Swap button to float in the top-right corner of this image container, using a highly blurred glass pill (bg-black/40 backdrop-blur-md border border-white/10).
+
+3. Add Interaction Affordances & Active Logging
+The Expand Affordance: In the collapsed card view (where the title and total calories are), add a subtle chevron icon on the far right (<ChevronDown className="text-white/40" />). Animate it to rotate (rotate-180) when the card is expanded.
+
+The "Log Meal" Action: * Add a React state to track if a meal is completed (e.g., const [loggedMeals, setLoggedMeals] = useState<string[]>([])).
+
+Next to the Meal Time (e.g., "7:30 AM"), add a sleek, circular checkbox.
+
+When the user clicks the checkbox to log the meal, fill the circle with a glowing neon accent (like emerald green), and slightly dim the opacity of the entire meal card to visually indicate it has been consumed.
+
+Execution Mandate:
+Provide the updated React code for the DietView component. Ensure the image containers are fixed, the helper text is removed, and the new logging state works flawlessly. Output the complete necessary code.
