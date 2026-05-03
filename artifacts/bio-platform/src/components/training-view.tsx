@@ -1,23 +1,32 @@
 import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  Dumbbell, Flame, Target, Timer, BarChart3, ChevronRight,
-  Play, CheckCircle2, Circle, Trophy, RotateCcw
+  Dumbbell, Flame, Target, Timer, BarChart3, ChevronRight, ChevronDown,
+  Play, CheckCircle2, Circle, Trophy, RotateCcw, Clock,
 } from "lucide-react";
 import type { ViewMode } from "@/pages/home";
 
+// ── Liquid Glass material (matches site-wide token) ───────────────────────────
+
 const glass =
-  "rounded-3xl bg-white/[0.05] backdrop-blur-2xl border border-white/[0.08] shadow-2xl overflow-hidden";
+  "rounded-[32px] overflow-hidden" +
+  " bg-white/[0.02] backdrop-blur-2xl" +
+  " border border-white/[0.05] [border-top-color:rgba(255,255,255,0.15)]" +
+  " shadow-[0_8px_32px_0_rgba(0,0,0,0.4)]";
+
+// ── Types ─────────────────────────────────────────────────────────────────────
 
 type Exercise = {
-  name: string;
-  sets: number;
-  reps: string;
-  rpe: number;
+  name:   string;
+  sets:   number;
+  reps:   string;
+  rpe:    number;
   muscle: string;
-  rest: string;
-  cues: string[];
+  rest:   string;
+  cues:   string[];
 };
+
+// ── Data ──────────────────────────────────────────────────────────────────────
 
 const EXERCISES: Exercise[] = [
   {
@@ -82,70 +91,173 @@ const EXERCISES: Exercise[] = [
   },
 ];
 
-const RPE_COLORS: Record<number, { text: string; bg: string; border: string }> = {
-  6: { text: "rgb(52,211,153)",  bg: "rgba(52,211,153,0.1)",   border: "rgba(52,211,153,0.3)"  },
-  7: { text: "rgb(34,211,238)",  bg: "rgba(34,211,238,0.1)",   border: "rgba(34,211,238,0.3)"  },
-  8: { text: "rgb(251,191,36)",  bg: "rgba(251,191,36,0.1)",   border: "rgba(251,191,36,0.25)" },
-  9: { text: "rgb(248,113,113)", bg: "rgba(248,113,113,0.12)", border: "rgba(248,113,113,0.3)" },
-};
+// ── Semantic RPE colour map ────────────────────────────────────────────────────
+// ≤6 → cyan/emerald (easy-moderate)   7-8 → amber (hard)   ≥9 → rose (max effort)
+
+function getRpeStyle(rpe: number): {
+  text: string; bg: string; border: string; glow: string;
+} {
+  if (rpe <= 6) return {
+    text:   "rgb(52,211,153)",
+    bg:     "rgba(52,211,153,0.1)",
+    border: "rgba(52,211,153,0.3)",
+    glow:   "rgba(52,211,153,0.35)",
+  };
+  if (rpe <= 8) return {
+    text:   "rgb(251,191,36)",
+    bg:     "rgba(251,191,36,0.1)",
+    border: "rgba(251,191,36,0.28)",
+    glow:   "rgba(251,191,36,0.35)",
+  };
+  return {
+    text:   "rgb(248,113,113)",
+    bg:     "rgba(248,113,113,0.12)",
+    border: "rgba(248,113,113,0.32)",
+    glow:   "rgba(248,113,113,0.4)",
+  };
+}
+
+// ── Helpers ───────────────────────────────────────────────────────────────────
 
 function formatTime(s: number) {
-  const h = Math.floor(s / 3600);
-  const m = Math.floor((s % 3600) / 60);
+  const h   = Math.floor(s / 3600);
+  const m   = Math.floor((s % 3600) / 60);
   const sec = s % 60;
   if (h > 0) return `${h}:${String(m).padStart(2, "0")}:${String(sec).padStart(2, "0")}`;
   return `${String(m).padStart(2, "0")}:${String(sec).padStart(2, "0")}`;
 }
 
+// ── RpeBadge ──────────────────────────────────────────────────────────────────
+
 function RpeBadge({ rpe }: { rpe: number }) {
-  const c = RPE_COLORS[rpe] ?? RPE_COLORS[7];
+  const c = getRpeStyle(rpe);
   return (
     <span
-      className="text-[10px] font-bold px-2.5 py-1.5 rounded-full"
-      style={{ background: c.bg, border: `1px solid ${c.border}`, color: c.text }}
+      className="text-[10px] font-bold px-2.5 py-1.5 rounded-full shrink-0"
+      style={{
+        background:  c.bg,
+        border:      `1px solid ${c.border}`,
+        color:       c.text,
+        textShadow:  `0 0 8px ${c.glow}`,
+        boxShadow:   `0 0 10px ${c.bg}, inset 0 1px 0 rgba(255,255,255,0.06)`,
+      }}
     >
       RPE {rpe}
     </span>
   );
 }
 
+// ── ExerciseRow — interactive with expand/collapse form cues ──────────────────
+
 function ExerciseRow({ ex, index }: { ex: Exercise; index: number }) {
+  const [open, setOpen] = useState(false);
+  const rpeStyle = getRpeStyle(ex.rpe);
+
   return (
     <motion.div
       initial={{ opacity: 0, x: -10 }}
       animate={{ opacity: 1, x: 0 }}
       transition={{ duration: 0.3, delay: 0.04 * index }}
-      className="flex items-center gap-3 py-3.5"
       style={{ borderBottom: "1px solid rgba(255,255,255,0.05)" }}
     >
-      <div
-        className="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 text-[11px] font-bold text-white/40"
-        style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.08)" }}
+      {/* ── Tappable row ── */}
+      <button
+        onClick={() => setOpen((v) => !v)}
+        className="w-full flex items-center gap-3 py-4 text-left transition-all duration-200 active:bg-white/[0.02]"
       >
-        {index + 1}
-      </div>
-      <div className="flex-1 min-w-0">
-        <p className="text-sm font-semibold text-white">{ex.name}</p>
-        <p className="text-[10px] text-white/35 mt-0.5">{ex.muscle}</p>
-      </div>
-      <div className="flex items-center gap-2 shrink-0">
-        <div className="text-right">
-          <p className="text-xs font-semibold text-white/80">{ex.sets} × {ex.reps}</p>
-          <p className="text-[10px] text-white/30">{ex.rest} rest</p>
+        {/* Index pill */}
+        <div
+          className="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 text-[11px] font-bold"
+          style={{
+            background: open ? `${rpeStyle.bg}` : "rgba(255,255,255,0.05)",
+            border:     open ? `1px solid ${rpeStyle.border}` : "1px solid rgba(255,255,255,0.08)",
+            color:      open ? rpeStyle.text : "rgba(255,255,255,0.4)",
+            transition: "all 0.25s ease",
+          }}
+        >
+          {index + 1}
         </div>
+
+        {/* Name + muscle */}
+        <div className="flex-1 min-w-0">
+          <p className="text-sm font-semibold text-white leading-tight">{ex.name}</p>
+          <p className="text-[11px] text-white/70 mt-0.5">{ex.muscle}</p>
+        </div>
+
+        {/* Sets × reps + rest */}
+        <div className="text-right shrink-0 mr-1.5">
+          <p className="text-xs font-semibold text-white/80">{ex.sets} × {ex.reps}</p>
+          <p className="text-[10px] text-white/70">{ex.rest} rest</p>
+        </div>
+
+        {/* RPE badge */}
         <RpeBadge rpe={ex.rpe} />
-      </div>
+
+        {/* Chevron */}
+        <motion.div
+          animate={{ rotate: open ? 180 : 0 }}
+          transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+          className="shrink-0 ml-1"
+        >
+          <ChevronDown className="h-4 w-4 text-white/30" />
+        </motion.div>
+      </button>
+
+      {/* ── Form Cues panel — slides open ── */}
+      <AnimatePresence initial={false}>
+        {open && (
+          <motion.div
+            key="cues"
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: "auto" }}
+            exit={{   opacity: 0, height: 0      }}
+            transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+            className="overflow-hidden"
+          >
+            <div
+              className="mb-3 mx-0.5 rounded-[20px] px-4 py-4 space-y-2.5"
+              style={{
+                background:    `linear-gradient(135deg, ${rpeStyle.bg}, rgba(255,255,255,0.015))`,
+                borderTop:     `1px solid ${rpeStyle.border}`,
+                borderLeft:    `1px solid rgba(255,255,255,0.05)`,
+                borderRight:   `1px solid rgba(255,255,255,0.05)`,
+                borderBottom:  `1px solid rgba(255,255,255,0.04)`,
+                backdropFilter: "blur(16px)",
+                boxShadow:     `inset 0 1px 0 rgba(255,255,255,0.04), 0 4px 16px rgba(0,0,0,0.3)`,
+              }}
+            >
+              <p
+                className="text-[9px] font-bold uppercase tracking-[0.18em] mb-3"
+                style={{ color: rpeStyle.text, textShadow: `0 0 8px ${rpeStyle.glow}` }}
+              >
+                Form Cues
+              </p>
+              {ex.cues.map((cue, i) => (
+                <div key={i} className="flex items-start gap-3">
+                  <span
+                    className="text-[9px] font-bold w-5 h-5 rounded-full flex items-center justify-center shrink-0 mt-0.5"
+                    style={{
+                      background: `${rpeStyle.bg}`,
+                      border:     `1px solid ${rpeStyle.border}`,
+                      color:      rpeStyle.text,
+                    }}
+                  >
+                    {i + 1}
+                  </span>
+                  <p className="text-xs text-white/75 leading-relaxed">{cue}</p>
+                </div>
+              ))}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </motion.div>
   );
 }
 
-// ── ACTIVE SESSION VIEW ──────────────────────────────────────────────────────
+// ── ACTIVE SESSION VIEW ───────────────────────────────────────────────────────
 
-function ActiveSession({
-  onEnd,
-}: {
-  onEnd: () => void;
-}) {
+function ActiveSession({ onEnd }: { onEnd: () => void }) {
   const [exIdx, setExIdx] = useState(0);
   const [completedSets, setCompletedSets] = useState<boolean[][]>(
     EXERCISES.map((ex) => Array(ex.sets).fill(false))
@@ -159,10 +271,11 @@ function ActiveSession({
     return () => { if (intervalRef.current) clearInterval(intervalRef.current); };
   }, []);
 
-  const ex = EXERCISES[exIdx];
+  const ex             = EXERCISES[exIdx];
   const setsForCurrent = completedSets[exIdx];
-  const setsCompleted = setsForCurrent.filter(Boolean).length;
+  const setsCompleted  = setsForCurrent.filter(Boolean).length;
   const allSetsComplete = setsCompleted === ex.sets;
+  const rpeStyle        = getRpeStyle(ex.rpe);
 
   const toggleSet = (setIndex: number) => {
     setCompletedSets((prev) =>
@@ -192,18 +305,18 @@ function ActiveSession({
           className="w-24 h-24 rounded-3xl flex items-center justify-center"
           style={{
             background: "linear-gradient(135deg, rgba(52,211,153,0.2), rgba(34,211,238,0.15))",
-            border: "1px solid rgba(52,211,153,0.35)",
-            boxShadow: "0 0 48px rgba(52,211,153,0.25)",
+            border:     "1px solid rgba(52,211,153,0.35)",
+            boxShadow:  "0 0 48px rgba(52,211,153,0.25)",
           }}
         >
           <Trophy className="h-12 w-12 text-emerald-400" />
         </div>
         <div className="text-center">
           <h2 className="text-3xl font-semibold text-white mb-2">Session Complete</h2>
-          <p className="text-white/50 text-sm">
+          <p className="text-white/60 text-sm">
             Total time: <span className="text-cyan-400 font-semibold">{formatTime(timer)}</span>
           </p>
-          <p className="text-white/40 text-xs mt-1">
+          <p className="text-white/50 text-xs mt-1">
             {EXERCISES.reduce((a, e) => a + e.sets, 0)} sets · {EXERCISES.length} exercises
           </p>
         </div>
@@ -212,8 +325,8 @@ function ActiveSession({
           className="flex items-center gap-2 px-6 py-3.5 rounded-2xl text-sm font-semibold min-h-[52px]"
           style={{
             background: "rgba(255,255,255,0.08)",
-            border: "1px solid rgba(255,255,255,0.15)",
-            color: "rgba(255,255,255,0.8)",
+            border:     "1px solid rgba(255,255,255,0.15)",
+            color:      "rgba(255,255,255,0.8)",
           }}
         >
           <RotateCcw className="h-4 w-4" /> Back to Overview
@@ -226,7 +339,7 @@ function ActiveSession({
     <div className="px-4 md:px-8 pb-36">
       {/* Progress bar */}
       <div className="flex items-center gap-3 mb-5">
-        <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-white/40">
+        <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-white/50">
           Exercise {exIdx + 1} of {EXERCISES.length}
         </span>
         <div className="flex-1 flex gap-1.5">
@@ -236,19 +349,14 @@ function ActiveSession({
               className="flex-1 h-1 rounded-full transition-all duration-500"
               style={{
                 background:
-                  i < exIdx
-                    ? "rgba(52,211,153,0.8)"
-                    : i === exIdx
-                    ? "rgba(34,211,238,0.7)"
-                    : "rgba(255,255,255,0.1)",
+                  i < exIdx   ? "rgba(52,211,153,0.8)"  :
+                  i === exIdx ? "rgba(34,211,238,0.7)"  :
+                  "rgba(255,255,255,0.1)",
               }}
             />
           ))}
         </div>
-        <span
-          className="text-[11px] font-bold tabular-nums"
-          style={{ color: "rgba(34,211,238,0.8)" }}
-        >
+        <span className="text-[11px] font-bold tabular-nums" style={{ color: "rgba(34,211,238,0.8)" }}>
           {formatTime(timer)}
         </span>
       </div>
@@ -266,7 +374,7 @@ function ActiveSession({
           {/* Exercise name & muscle */}
           <div className="flex items-start justify-between gap-3 mb-4">
             <div>
-              <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-white/35 mb-1">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-white/70 mb-1">
                 {ex.muscle}
               </p>
               <h2 className="text-2xl font-semibold text-white leading-tight">{ex.name}</h2>
@@ -277,24 +385,24 @@ function ActiveSession({
           {/* Stats row */}
           <div className="grid grid-cols-3 gap-3 mb-5">
             {[
-              { icon: <BarChart3 className="h-3.5 w-3.5" />, label: "Sets",       value: `${setsCompleted} / ${ex.sets}` },
-              { icon: <Target className="h-3.5 w-3.5" />,    label: "Reps",       value: ex.reps },
-              { icon: <Timer className="h-3.5 w-3.5" />,     label: "Rest",       value: ex.rest },
+              { icon: <BarChart3 className="h-3.5 w-3.5" />, label: "Sets", value: `${setsCompleted} / ${ex.sets}` },
+              { icon: <Target    className="h-3.5 w-3.5" />, label: "Reps", value: ex.reps                         },
+              { icon: <Timer     className="h-3.5 w-3.5" />, label: "Rest", value: ex.rest                         },
             ].map((s) => (
               <div
                 key={s.label}
                 className="flex flex-col items-center gap-1.5 py-3 rounded-2xl"
                 style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.07)" }}
               >
-                <span className="text-white/25">{s.icon}</span>
+                <span className="text-white/35">{s.icon}</span>
                 <span className="text-base font-semibold text-white">{s.value}</span>
-                <span className="text-[9px] text-white/35 uppercase tracking-[0.1em]">{s.label}</span>
+                <span className="text-[9px] text-white/60 uppercase tracking-[0.1em]">{s.label}</span>
               </div>
             ))}
           </div>
 
           {/* Set logging */}
-          <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-white/30 mb-3">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-white/40 mb-3">
             Log Sets
           </p>
           <div className="flex gap-2 flex-wrap mb-5">
@@ -305,14 +413,12 @@ function ActiveSession({
                 className="flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold min-h-[44px] transition-all duration-200"
                 style={{
                   background: done ? "rgba(52,211,153,0.12)" : "rgba(255,255,255,0.05)",
-                  border: done ? "1px solid rgba(52,211,153,0.35)" : "1px solid rgba(255,255,255,0.09)",
-                  color: done ? "rgba(52,211,153,0.95)" : "rgba(255,255,255,0.5)",
-                  boxShadow: done ? "0 0 12px rgba(52,211,153,0.18)" : "none",
+                  border:     done ? "1px solid rgba(52,211,153,0.35)" : "1px solid rgba(255,255,255,0.09)",
+                  color:      done ? "rgba(52,211,153,0.95)" : "rgba(255,255,255,0.5)",
+                  boxShadow:  done ? "0 0 12px rgba(52,211,153,0.18)" : "none",
                 }}
               >
-                {done
-                  ? <CheckCircle2 className="h-3.5 w-3.5" />
-                  : <Circle className="h-3.5 w-3.5" />}
+                {done ? <CheckCircle2 className="h-3.5 w-3.5" /> : <Circle className="h-3.5 w-3.5" />}
                 Set {i + 1}
               </button>
             ))}
@@ -320,21 +426,34 @@ function ActiveSession({
 
           {/* Coaching cues */}
           <div
-            className="rounded-2xl p-4 space-y-2"
-            style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.06)" }}
+            className="rounded-2xl p-4 space-y-2.5"
+            style={{
+              background:  `linear-gradient(135deg, ${rpeStyle.bg}, rgba(255,255,255,0.015))`,
+              borderTop:   `1px solid ${rpeStyle.border}`,
+              borderLeft:  "1px solid rgba(255,255,255,0.05)",
+              borderRight: "1px solid rgba(255,255,255,0.05)",
+              borderBottom:"1px solid rgba(255,255,255,0.04)",
+            }}
           >
-            <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-white/30 mb-2">
+            <p
+              className="text-[9px] font-bold uppercase tracking-[0.18em] mb-3"
+              style={{ color: rpeStyle.text, textShadow: `0 0 8px ${rpeStyle.glow}` }}
+            >
               Coaching Cues
             </p>
             {ex.cues.map((cue, i) => (
-              <div key={i} className="flex items-start gap-2">
+              <div key={i} className="flex items-start gap-3">
                 <span
-                  className="text-[9px] font-bold rounded-full w-4 h-4 flex items-center justify-center shrink-0 mt-0.5"
-                  style={{ background: "rgba(34,211,238,0.15)", color: "rgba(34,211,238,0.7)" }}
+                  className="text-[9px] font-bold w-5 h-5 rounded-full flex items-center justify-center shrink-0 mt-0.5"
+                  style={{
+                    background: rpeStyle.bg,
+                    border:     `1px solid ${rpeStyle.border}`,
+                    color:      rpeStyle.text,
+                  }}
                 >
                   {i + 1}
                 </span>
-                <p className="text-xs text-white/50 leading-relaxed">{cue}</p>
+                <p className="text-xs text-white/75 leading-relaxed">{cue}</p>
               </div>
             ))}
           </div>
@@ -345,10 +464,10 @@ function ActiveSession({
       <div
         className="fixed bottom-0 left-0 right-0 px-4 pb-6 pt-4"
         style={{
-          zIndex: 25,
-          background: "rgba(7,9,18,0.8)",
+          zIndex:         25,
+          background:     "rgba(7,9,18,0.85)",
           backdropFilter: "blur(24px)",
-          borderTop: "1px solid rgba(255,255,255,0.07)",
+          borderTop:      "1px solid rgba(255,255,255,0.07)",
         }}
       >
         <button
@@ -358,11 +477,9 @@ function ActiveSession({
             background: allSetsComplete
               ? "linear-gradient(135deg, rgba(52,211,153,0.22), rgba(34,211,238,0.15))"
               : "rgba(255,255,255,0.07)",
-            border: allSetsComplete
-              ? "1px solid rgba(52,211,153,0.4)"
-              : "1px solid rgba(255,255,255,0.1)",
-            color: allSetsComplete ? "rgba(52,211,153,1)" : "rgba(255,255,255,0.4)",
-            boxShadow: allSetsComplete ? "0 0 32px rgba(52,211,153,0.2)" : "none",
+            border:     allSetsComplete ? "1px solid rgba(52,211,153,0.4)" : "1px solid rgba(255,255,255,0.1)",
+            color:      allSetsComplete ? "rgba(52,211,153,1)" : "rgba(255,255,255,0.4)",
+            boxShadow:  allSetsComplete ? "0 0 32px rgba(52,211,153,0.2)" : "none",
           }}
         >
           {exIdx < EXERCISES.length - 1 ? (
@@ -376,15 +493,16 @@ function ActiveSession({
   );
 }
 
-// ── MAIN EXPORT ──────────────────────────────────────────────────────────────
+// ── MAIN EXPORT ───────────────────────────────────────────────────────────────
 
 export function TrainingView({ viewMode }: { viewMode: ViewMode }) {
-  const [isActive, setIsActive] = useState(false);
+  const [isActive, setIsActive]     = useState(false);
   const [flowChecked, setFlowChecked] = useState<Set<string>>(new Set());
 
   const toggleFlow = (name: string) =>
     setFlowChecked((s) => { const n = new Set(s); n.has(name) ? n.delete(name) : n.add(name); return n; });
 
+  // ── FLOW mode ──────────────────────────────────────────────────────────────
   if (viewMode === "FLOW") {
     const allDone = flowChecked.size === EXERCISES.length;
     return (
@@ -396,32 +514,33 @@ export function TrainingView({ viewMode }: { viewMode: ViewMode }) {
       >
         {/* Session header */}
         <div
-          className="rounded-3xl px-5 py-5"
+          className="rounded-[28px] px-5 py-5 backdrop-blur-2xl"
           style={{
-            background: "linear-gradient(135deg, rgba(167,139,250,0.09), rgba(34,211,238,0.06))",
-            border: "1px solid rgba(167,139,250,0.18)",
+            background:    "linear-gradient(135deg, rgba(167,139,250,0.07), rgba(34,211,238,0.04))",
+            borderTop:     "1px solid rgba(167,139,250,0.3)",
+            borderLeft:    "1px solid rgba(167,139,250,0.12)",
+            borderRight:   "1px solid rgba(167,139,250,0.12)",
+            borderBottom:  "1px solid rgba(167,139,250,0.07)",
+            boxShadow:     "0 8px 32px rgba(0,0,0,0.4)",
           }}
         >
-          <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-purple-300/55 mb-1.5">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-purple-300/70 mb-1.5">
             Today's Session
           </p>
           <h2 className="text-2xl font-light text-white tracking-tight">
             Functional Hypertrophy
           </h2>
-          <p className="text-sm text-white/35 mt-1">
+          <p className="text-sm text-white/60 mt-1">
             {EXERCISES.length} movements · ~45 min · Week 3 of 4
           </p>
-          {/* Progress dots */}
           <div className="flex items-center gap-2 mt-4">
             {EXERCISES.map((ex) => (
               <div
                 key={ex.name}
                 className="flex-1 h-1 rounded-full transition-all duration-400"
                 style={{
-                  background: flowChecked.has(ex.name)
-                    ? "rgba(52,211,153,0.85)"
-                    : "rgba(255,255,255,0.1)",
-                  boxShadow: flowChecked.has(ex.name) ? "0 0 6px rgba(52,211,153,0.5)" : "none",
+                  background: flowChecked.has(ex.name) ? "rgba(52,211,153,0.85)" : "rgba(255,255,255,0.1)",
+                  boxShadow:  flowChecked.has(ex.name) ? "0 0 6px rgba(52,211,153,0.5)" : "none",
                 }}
               />
             ))}
@@ -443,21 +562,17 @@ export function TrainingView({ viewMode }: { viewMode: ViewMode }) {
                   opacity: checked ? 0.5 : 1,
                 }}
               >
-                {/* Circular checkbox */}
                 <div
                   className="w-7 h-7 rounded-full flex items-center justify-center shrink-0 transition-all duration-300"
                   style={{
                     background: checked ? "rgba(52,211,153,0.18)" : "transparent",
-                    border: checked
-                      ? "2px solid rgba(52,211,153,0.75)"
-                      : "2px solid rgba(255,255,255,0.2)",
-                    boxShadow: checked ? "0 0 14px rgba(52,211,153,0.35)" : "none",
+                    border:     checked ? "2px solid rgba(52,211,153,0.75)" : "2px solid rgba(255,255,255,0.2)",
+                    boxShadow:  checked ? "0 0 14px rgba(52,211,153,0.35)" : "none",
                   }}
                 >
                   {checked && <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />}
                 </div>
 
-                {/* Text */}
                 <div className="flex-1 py-4">
                   <p
                     className="text-base font-semibold text-white leading-tight transition-all duration-200"
@@ -465,11 +580,10 @@ export function TrainingView({ viewMode }: { viewMode: ViewMode }) {
                   >
                     {ex.name}
                   </p>
-                  <p className="text-xs text-white/30 mt-0.5">{ex.muscle}</p>
+                  <p className="text-xs text-white/70 mt-0.5">{ex.muscle}</p>
                 </div>
 
-                {/* Index */}
-                <span className="text-[11px] font-semibold text-white/20 tabular-nums">
+                <span className="text-[11px] font-semibold text-white/25 tabular-nums">
                   {String(i + 1).padStart(2, "0")}
                 </span>
               </motion.button>
@@ -499,10 +613,10 @@ export function TrainingView({ viewMode }: { viewMode: ViewMode }) {
         <div
           className="fixed bottom-0 left-0 right-0 px-4 pb-6 pt-4"
           style={{
-            zIndex: 25,
-            background: "rgba(7,9,18,0.8)",
+            zIndex:         25,
+            background:     "rgba(7,9,18,0.85)",
             backdropFilter: "blur(24px)",
-            borderTop: "1px solid rgba(255,255,255,0.07)",
+            borderTop:      "1px solid rgba(255,255,255,0.07)",
           }}
         >
           <button
@@ -510,9 +624,9 @@ export function TrainingView({ viewMode }: { viewMode: ViewMode }) {
             className="w-full flex items-center justify-center gap-3 py-4 rounded-2xl text-base font-bold min-h-[60px] transition-all duration-300"
             style={{
               background: "linear-gradient(135deg, rgba(34,211,238,0.15), rgba(167,139,250,0.12))",
-              border: "1px solid rgba(34,211,238,0.3)",
-              color: "rgba(34,211,238,0.9)",
-              boxShadow: "0 0 36px rgba(34,211,238,0.15)",
+              border:     "1px solid rgba(34,211,238,0.3)",
+              color:      "rgba(34,211,238,0.9)",
+              boxShadow:  "0 0 36px rgba(34,211,238,0.15)",
             }}
           >
             <Play className="h-5 w-5 fill-current" /> Begin Session
@@ -522,20 +636,16 @@ export function TrainingView({ viewMode }: { viewMode: ViewMode }) {
     );
   }
 
-  // PRO: Active session or static overview
+  // ── PRO: Active session ────────────────────────────────────────────────────
   if (isActive) {
     return (
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.25 }}
-      >
+      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.25 }}>
         <ActiveSession onEnd={() => setIsActive(false)} />
       </motion.div>
     );
   }
 
-  // PRO: Static overview
+  // ── PRO: Static overview ───────────────────────────────────────────────────
   const totalSets = EXERCISES.reduce((s, e) => s + e.sets, 0);
 
   return (
@@ -547,11 +657,14 @@ export function TrainingView({ viewMode }: { viewMode: ViewMode }) {
     >
       {/* Agentic persona header */}
       <div
-        className="rounded-3xl p-5"
+        className="rounded-[28px] p-5 backdrop-blur-2xl"
         style={{
-          background: "linear-gradient(135deg, rgba(167,139,250,0.1), rgba(34,211,238,0.07))",
-          border: "1px solid rgba(167,139,250,0.2)",
-          boxShadow: "0 0 40px rgba(167,139,250,0.07)",
+          background:   "linear-gradient(135deg, rgba(167,139,250,0.08), rgba(34,211,238,0.05))",
+          borderTop:    "1px solid rgba(167,139,250,0.3)",
+          borderLeft:   "1px solid rgba(167,139,250,0.12)",
+          borderRight:  "1px solid rgba(167,139,250,0.12)",
+          borderBottom: "1px solid rgba(167,139,250,0.06)",
+          boxShadow:    "0 8px 32px rgba(0,0,0,0.4), 0 0 32px rgba(167,139,250,0.06)",
         }}
       >
         <div className="flex items-center gap-2 mb-3">
@@ -561,13 +674,13 @@ export function TrainingView({ viewMode }: { viewMode: ViewMode }) {
           >
             <span className="text-xs">🤖</span>
           </div>
-          <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-purple-300/60">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-purple-300/70">
             AI Coach · Session Generated
           </p>
         </div>
-        <p className="text-sm text-white/60 leading-relaxed">
+        <p className="text-sm text-white/65 leading-relaxed">
           Session built for{" "}
-          <span className="text-white/85 font-semibold">32M · 185 lbs · Hypertrophy Goal</span>.
+          <span className="text-white/90 font-semibold">32M · 185 lbs · Hypertrophy Goal</span>.
           Intensity adjusted for today's{" "}
           <span className="text-cyan-400 font-semibold">87.5 HRV recovery score</span> — RPE
           targets kept below ceiling to protect training adaptation.
@@ -576,18 +689,22 @@ export function TrainingView({ viewMode }: { viewMode: ViewMode }) {
 
       {/* Phase banner */}
       <div
-        className="rounded-3xl px-5 py-4 flex items-center justify-between"
+        className="rounded-[28px] px-5 py-4 flex items-center justify-between backdrop-blur-2xl"
         style={{
-          background: "rgba(255,255,255,0.04)",
-          border: "1px solid rgba(255,255,255,0.08)",
+          background:   "rgba(255,255,255,0.02)",
+          borderTop:    "1px solid rgba(255,255,255,0.14)",
+          borderLeft:   "1px solid rgba(255,255,255,0.05)",
+          borderRight:  "1px solid rgba(255,255,255,0.05)",
+          borderBottom: "1px solid rgba(255,255,255,0.04)",
+          boxShadow:    "0 8px 32px rgba(0,0,0,0.4)",
         }}
       >
         <div>
-          <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-white/35 mb-1">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-white/50 mb-1">
             Macrocycle Phase
           </p>
           <p className="text-lg font-semibold text-white">Functional Hypertrophy</p>
-          <p className="text-xs text-white/35 mt-0.5">Week 3 of 4 · Deload next week</p>
+          <p className="text-xs text-white/60 mt-0.5">Week 3 of 4 · Deload next week</p>
         </div>
         <div className="flex flex-col items-end gap-1.5">
           <div className="flex gap-1.5">
@@ -599,25 +716,35 @@ export function TrainingView({ viewMode }: { viewMode: ViewMode }) {
               />
             ))}
           </div>
-          <p className="text-[10px] text-white/25">Phase Progress</p>
+          <p className="text-[10px] text-white/40">Phase Progress</p>
         </div>
       </div>
 
-      {/* Stats row */}
+      {/* Stats row — Volume replaced with Est. Duration */}
       <div className="grid grid-cols-3 gap-3">
         {[
-          { label: "Exercises", value: EXERCISES.length.toString(), icon: <Dumbbell className="h-4 w-4" /> },
-          { label: "Total Sets",value: totalSets.toString(),          icon: <BarChart3 className="h-4 w-4" /> },
-          { label: "~Volume",   value: "~176 reps",                   icon: <Flame className="h-4 w-4" />    },
+          { label: "Exercises",     value: EXERCISES.length.toString(), icon: <Dumbbell className="h-4 w-4" /> },
+          { label: "Total Sets",    value: totalSets.toString(),         icon: <BarChart3 className="h-4 w-4" /> },
+          { label: "Est. Duration", value: "~45 Mins",                  icon: <Clock     className="h-4 w-4" /> },
         ].map((s) => (
           <div
             key={s.label}
-            className="flex flex-col items-center gap-1.5 py-4 rounded-2xl"
-            style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.07)" }}
+            className="flex flex-col items-center gap-1.5 py-4 rounded-[20px] backdrop-blur-2xl"
+            style={{
+              background:   "rgba(255,255,255,0.02)",
+              borderTop:    "1px solid rgba(255,255,255,0.13)",
+              borderLeft:   "1px solid rgba(255,255,255,0.05)",
+              borderRight:  "1px solid rgba(255,255,255,0.05)",
+              borderBottom: "1px solid rgba(255,255,255,0.04)",
+              boxShadow:    "0 4px 16px rgba(0,0,0,0.3)",
+            }}
           >
-            <span className="text-white/25">{s.icon}</span>
-            <span className="text-xl font-semibold text-white">{s.value}</span>
-            <span className="text-[9px] text-white/35 uppercase tracking-[0.1em]">{s.label}</span>
+            <span className="text-white/35">{s.icon}</span>
+            <span className="text-xl font-semibold text-white"
+              style={{ textShadow: "0 0 12px rgba(255,255,255,0.15)" }}>{s.value}</span>
+            <span className="text-[9px] text-white/60 uppercase tracking-[0.1em] text-center leading-tight px-1">
+              {s.label}
+            </span>
           </div>
         ))}
       </div>
@@ -628,23 +755,32 @@ export function TrainingView({ viewMode }: { viewMode: ViewMode }) {
           className="px-5 py-3.5 flex items-center gap-2"
           style={{ borderBottom: "1px solid rgba(255,255,255,0.06)" }}
         >
-          <Dumbbell className="h-3.5 w-3.5 text-white/30" />
-          <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-white/40">
+          <Dumbbell className="h-3.5 w-3.5 text-white/40" />
+          <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-white/60">
             Session Prescription
           </span>
+          <span className="ml-auto text-[10px] text-white/30">Tap row for form cues</span>
         </div>
         <div className="px-5">
-          {EXERCISES.map((ex, i) => <ExerciseRow key={ex.name} ex={ex} index={i} />)}
+          {EXERCISES.map((ex, i) => (
+            <ExerciseRow key={ex.name} ex={ex} index={i} />
+          ))}
         </div>
         <div className="px-5 py-4">
           <div
-            className="rounded-2xl px-4 py-3 flex items-center gap-3"
-            style={{ background: "rgba(251,191,36,0.07)", border: "1px solid rgba(251,191,36,0.18)" }}
+            className="rounded-[18px] px-4 py-3 flex items-center gap-3"
+            style={{
+              background:   "rgba(251,191,36,0.06)",
+              borderTop:    "1px solid rgba(251,191,36,0.28)",
+              borderLeft:   "1px solid rgba(251,191,36,0.12)",
+              borderRight:  "1px solid rgba(251,191,36,0.12)",
+              borderBottom: "1px solid rgba(251,191,36,0.08)",
+            }}
           >
             <span>⚠️</span>
-            <p className="text-xs text-amber-300/60 leading-relaxed">
+            <p className="text-xs text-amber-300/75 leading-relaxed">
               RPE targets account for your current recovery score of{" "}
-              <span className="text-amber-300/90 font-semibold">87.5/100</span>. Stay within prescribed ranges.
+              <span className="text-amber-300 font-semibold">87.5/100</span>. Stay within prescribed ranges.
             </p>
           </div>
         </div>
@@ -654,10 +790,10 @@ export function TrainingView({ viewMode }: { viewMode: ViewMode }) {
       <div
         className="fixed bottom-0 left-0 right-0 px-4 pb-6 pt-4"
         style={{
-          zIndex: 25,
-          background: "rgba(7,9,18,0.8)",
+          zIndex:         25,
+          background:     "rgba(7,9,18,0.85)",
           backdropFilter: "blur(24px)",
-          borderTop: "1px solid rgba(255,255,255,0.07)",
+          borderTop:      "1px solid rgba(255,255,255,0.07)",
         }}
       >
         <button
@@ -665,9 +801,9 @@ export function TrainingView({ viewMode }: { viewMode: ViewMode }) {
           className="w-full flex items-center justify-center gap-3 py-4 rounded-2xl text-base font-bold min-h-[60px] transition-all duration-300"
           style={{
             background: "linear-gradient(135deg, rgba(34,211,238,0.18), rgba(167,139,250,0.14))",
-            border: "1px solid rgba(34,211,238,0.35)",
-            color: "rgb(34,211,238)",
-            boxShadow: "0 0 40px rgba(34,211,238,0.2), inset 0 1px 0 rgba(255,255,255,0.08)",
+            border:     "1px solid rgba(34,211,238,0.35)",
+            color:      "rgb(34,211,238)",
+            boxShadow:  "0 0 40px rgba(34,211,238,0.2), inset 0 1px 0 rgba(255,255,255,0.08)",
           }}
         >
           <Play className="h-5 w-5 fill-current" /> Start Session

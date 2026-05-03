@@ -1,0 +1,49 @@
+Act as an Elite Product Manager and Lead React Architect. We are building the "Active Session Tracker" (Focus Mode) for the BioSync OS Fitness tab. When the user clicks "Start Session", the UI must transition from a planning overview into a live, interactive workout coach.
+
+STRICT MANDATE: Maintain the premium "Liquid Glass" iOS aesthetic (bg-white/5 backdrop-blur-xl border-white/10).
+
+1. State Management (The Session Engine)
+Add new React states to manage the live session:
+
+const [isActiveSession, setIsActiveSession] = useState(false);
+
+const [currentExerciseIndex, setCurrentExerciseIndex] = useState(0);
+
+const [completedSets, setCompletedSets] = useState<number[]>([]); (Tracks which sets are checked off for the active exercise).
+
+2. The "Start Session" Trigger
+Ensure the big Start Session button at the bottom of the default view sets isActiveSession(true).
+
+3. The "Focus Mode" UI (Conditional Rendering)
+If isActiveSession === true, hide the standard exercise list and render the Active Session Interface.
+
+Header: A sleek, minimal header showing a pulsing 🔴 live indicator and "Session in Progress." Include an "X" or "End Early" button in the top right to abort and return to the main list.
+
+Progress Bar: A thin, glowing horizontal progress bar at the top indicating how far along they are in the workout (e.g., Exercise 2 of 5).
+
+The Main Stage (Current Exercise Card):
+
+Display the current exercise name in massive, highly legible typography (text-4xl font-bold text-white).
+
+Display the Target RPE badge prominently, using the semantic color coding we previously established.
+
+Render a subtle, glassmorphic panel containing the "Form Cues" so the user doesn't forget how to perform the movement mid-session.
+
+The Sets Checklist (Interactive):
+
+Below the exercise title, dynamically render a checklist based on the sets count for that exercise (e.g., if it's 4 sets of 8 reps, render 4 rows).
+
+Each row should look like a premium iOS Reminders item: [ ] Set 1 • 8 Reps.
+
+When a user taps a set, toggle it into a "completed" state (e.g., fill the circle with neon green, dim the text opacity to 50%, and add a strikethrough).
+
+The Navigation Footer:
+
+Add a massive, glowing button at the bottom of the screen.
+
+If it is NOT the last exercise: Next Exercise ➔ (Increments currentExerciseIndex and resets completedSets).
+
+If it IS the last exercise: Finish Workout 🏁 (For now, just sets isActiveSession(false) and resets the index).
+
+Execution Mandate:
+Provide the complete updated FitnessView component. Ensure the transition into isActiveSession feels like a dramatic, focused screen takeover. The sets checklist must be fully interactive. Output the complete necessary code.
