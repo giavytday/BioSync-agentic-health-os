@@ -1,6 +1,9 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ChevronDown, Droplets, Beef, Wheat, Flame, RefreshCw, Clock, X, ShoppingCart, ArrowLeft, Check } from "lucide-react";
+import {
+  ChevronDown, Droplets, Beef, Wheat, Flame, RefreshCw,
+  Clock, X, ShoppingCart, ArrowLeft, Check,
+} from "lucide-react";
 import type { ViewMode } from "@/pages/home";
 
 // ── Types & helpers ───────────────────────────────────────────────────────────
@@ -15,13 +18,13 @@ type MealDef = {
   ingredients: IngredientDef[]; steps: string[];
 };
 type DayPlan = { breakfast: MealDef; lunch: MealDef; dinner: MealDef };
-type GroceryItem = { name: string; qty: number; unit: string };
+type GroceryItem = { name: string };
 type GroceryCategory = { category: string; emoji: string; color: string; items: GroceryItem[] };
 
 function ing(
-  name: string, defaultQty: number, minQty: number, maxQty: number,
-  step: number, unit: string, cals: number, p: number, c: number, f: number
-): IngredientDef { return { name, defaultQty, minQty, maxQty, step, unit, cals, p, c, f }; }
+  name: string, dq: number, mn: number, mx: number,
+  st: number, unit: string, cals: number, p: number, c: number, f: number
+): IngredientDef { return { name, defaultQty: dq, minQty: mn, maxQty: mx, step: st, unit, cals, p, c, f }; }
 
 function round1(n: number) { return Math.round(n * 10) / 10; }
 function fmt(n: number) { return Math.round(n).toString(); }
@@ -37,52 +40,114 @@ function calcTotals(meal: MealDef, qtys: Record<string, number>): Macros {
   );
 }
 
+// ── Store-unit conversion ────────────────────────────────────────────────────
+
+const STORE_UNIT_MAP: Record<string, string> = {
+  "Whey Protein":       "1 Tub (2 lbs)",
+  "Whole Eggs":         "1 Carton (12 ct)",
+  "Hard-Boiled Eggs":   "1 Carton (12 ct)",
+  "Olive Oil":          "1 Bottle (16 oz)",
+  "Mixed Greens":       "1 Clamshell (5 oz)",
+  "Almond Butter":      "1 Jar (16 oz)",
+  "Brown Rice":         "1 Bag (2 lbs)",
+  "Jasmine Rice":       "1 Bag (2 lbs)",
+  "Quinoa":             "1 Bag (16 oz)",
+  "Rolled Oats":        "1 Canister (42 oz)",
+  "Salmon Fillet":      "2 Fillets (~12 oz ea.)",
+  "Chicken Breast":     "1 Pack (2 lbs)",
+  "Grass-Fed Sirloin":  "1 Pack (16 oz)",
+  "Turkey Breast":      "1 Pack (16 oz)",
+  "Yellowfin Tuna":     "2 Cans (~10 oz)",
+  "Large Shrimp":       "1 Bag (12 oz)",
+  "Smoked Salmon":      "1 Pack (4 oz)",
+  "Whole Milk":         "1 Half Gallon",
+  "Cream Cheese":       "1 Block (8 oz)",
+  "Butter":             "1 Pack (4 sticks)",
+  "Ghee":               "1 Jar (7.5 oz)",
+  "Feta Cheese":        "1 Block (6 oz)",
+  "Blueberries":        "1 Pint (~6 oz)",
+  "Cherry Tomatoes":    "1 Pint",
+  "Avocado":            "4-Pack Bag",
+  "Broccoli":           "1 Head (~1 lb)",
+  "Broccolini":         "1 Bunch",
+  "Asparagus":          "1 Bunch (~1 lb)",
+  "Sweet Potato":       "2–3 Medium",
+  "Baby Potatoes":      "1 Bag (24 oz)",
+  "Snap Peas":          "1 Bag (8 oz)",
+  "Red Onion":          "2 Medium",
+  "Kalamata Olives":    "1 Jar (6 oz)",
+  "Roasted Peppers":    "1 Jar (12 oz)",
+  "Capers":             "1 Jar (3.5 oz)",
+  "Sourdough Toast":    "1 Artisan Loaf",
+  "Dijon Vinaigrette":  "1 Bottle (12 oz)",
+  "Lemon Tahini":       "1 Jar (8 oz)",
+  "Sesame Oil":         "1 Bottle (8 oz)",
+  "Coconut Aminos":     "1 Bottle (8 oz)",
+  "Rosemary Sprig":     "1 Fresh Bundle",
+  "Lemon Juice":        "1 Bottle (4 oz)",
+};
+
+function convertToStoreUnit(name: string): string {
+  return STORE_UNIT_MAP[name] ?? `See label`;
+}
+
+// ── Category map ─────────────────────────────────────────────────────────────
+
 const CATEGORY_MAP: Record<string, { cat: string; emoji: string; color: string }> = {
-  "Avocado":            { cat: "Produce",         emoji: "🥬", color: "rgba(52,211,153,0.9)"  },
-  "Blueberries":        { cat: "Produce",         emoji: "🥬", color: "rgba(52,211,153,0.9)"  },
-  "Broccoli":           { cat: "Produce",         emoji: "🥬", color: "rgba(52,211,153,0.9)"  },
-  "Cherry Tomatoes":    { cat: "Produce",         emoji: "🥬", color: "rgba(52,211,153,0.9)"  },
-  "Snap Peas":          { cat: "Produce",         emoji: "🥬", color: "rgba(52,211,153,0.9)"  },
-  "Broccolini":         { cat: "Produce",         emoji: "🥬", color: "rgba(52,211,153,0.9)"  },
-  "Red Onion":          { cat: "Produce",         emoji: "🥬", color: "rgba(52,211,153,0.9)"  },
-  "Mixed Greens":       { cat: "Produce",         emoji: "🥬", color: "rgba(52,211,153,0.9)"  },
-  "Asparagus":          { cat: "Produce",         emoji: "🥬", color: "rgba(52,211,153,0.9)"  },
-  "Sweet Potato":       { cat: "Produce",         emoji: "🥬", color: "rgba(52,211,153,0.9)"  },
-  "Baby Potatoes":      { cat: "Produce",         emoji: "🥬", color: "rgba(52,211,153,0.9)"  },
-  "Chicken Breast":     { cat: "Proteins",        emoji: "🥩", color: "rgba(248,113,113,0.9)" },
-  "Salmon Fillet":      { cat: "Proteins",        emoji: "🥩", color: "rgba(248,113,113,0.9)" },
-  "Grass-Fed Sirloin":  { cat: "Proteins",        emoji: "🥩", color: "rgba(248,113,113,0.9)" },
-  "Turkey Breast":      { cat: "Proteins",        emoji: "🥩", color: "rgba(248,113,113,0.9)" },
-  "Yellowfin Tuna":     { cat: "Proteins",        emoji: "🥩", color: "rgba(248,113,113,0.9)" },
-  "Large Shrimp":       { cat: "Proteins",        emoji: "🥩", color: "rgba(248,113,113,0.9)" },
-  "Whole Eggs":         { cat: "Proteins",        emoji: "🥩", color: "rgba(248,113,113,0.9)" },
-  "Smoked Salmon":      { cat: "Proteins",        emoji: "🥩", color: "rgba(248,113,113,0.9)" },
-  "Whey Protein":       { cat: "Proteins",        emoji: "🥩", color: "rgba(248,113,113,0.9)" },
-  "Hard-Boiled Eggs":   { cat: "Proteins",        emoji: "🥩", color: "rgba(248,113,113,0.9)" },
-  "Whole Milk":         { cat: "Dairy",           emoji: "🧀", color: "rgba(251,191,36,0.9)"  },
-  "Cream Cheese":       { cat: "Dairy",           emoji: "🧀", color: "rgba(251,191,36,0.9)"  },
-  "Butter":             { cat: "Dairy",           emoji: "🧀", color: "rgba(251,191,36,0.9)"  },
-  "Ghee":               { cat: "Dairy",           emoji: "🧀", color: "rgba(251,191,36,0.9)"  },
-  "Feta Cheese":        { cat: "Dairy",           emoji: "🧀", color: "rgba(251,191,36,0.9)"  },
-  "Rolled Oats":        { cat: "Pantry",          emoji: "🫙", color: "rgba(34,211,238,0.9)"  },
-  "Brown Rice":         { cat: "Pantry",          emoji: "🫙", color: "rgba(34,211,238,0.9)"  },
-  "Jasmine Rice":       { cat: "Pantry",          emoji: "🫙", color: "rgba(34,211,238,0.9)"  },
-  "Quinoa":             { cat: "Pantry",          emoji: "🫙", color: "rgba(34,211,238,0.9)"  },
-  "Olive Oil":          { cat: "Pantry",          emoji: "🫙", color: "rgba(34,211,238,0.9)"  },
-  "Almond Butter":      { cat: "Pantry",          emoji: "🫙", color: "rgba(34,211,238,0.9)"  },
-  "Sesame Oil":         { cat: "Pantry",          emoji: "🫙", color: "rgba(34,211,238,0.9)"  },
-  "Coconut Aminos":     { cat: "Pantry",          emoji: "🫙", color: "rgba(34,211,238,0.9)"  },
-  "Capers":             { cat: "Pantry",          emoji: "🫙", color: "rgba(34,211,238,0.9)"  },
-  "Sourdough Toast":    { cat: "Pantry",          emoji: "🫙", color: "rgba(34,211,238,0.9)"  },
-  "Dijon Vinaigrette":  { cat: "Pantry",          emoji: "🫙", color: "rgba(34,211,238,0.9)"  },
-  "Lemon Tahini":       { cat: "Pantry",          emoji: "🫙", color: "rgba(34,211,238,0.9)"  },
-  "Kalamata Olives":    { cat: "Pantry",          emoji: "🫙", color: "rgba(34,211,238,0.9)"  },
-  "Roasted Peppers":    { cat: "Pantry",          emoji: "🫙", color: "rgba(34,211,238,0.9)"  },
-  "Rosemary Sprig":     { cat: "Herbs & Spices",  emoji: "🌿", color: "rgba(167,139,250,0.9)" },
-  "Lemon Juice":        { cat: "Herbs & Spices",  emoji: "🌿", color: "rgba(167,139,250,0.9)" },
+  "Avocado":            { cat: "Produce",        emoji: "🥬", color: "rgba(52,211,153,0.9)"  },
+  "Blueberries":        { cat: "Produce",        emoji: "🥬", color: "rgba(52,211,153,0.9)"  },
+  "Broccoli":           { cat: "Produce",        emoji: "🥬", color: "rgba(52,211,153,0.9)"  },
+  "Cherry Tomatoes":    { cat: "Produce",        emoji: "🥬", color: "rgba(52,211,153,0.9)"  },
+  "Snap Peas":          { cat: "Produce",        emoji: "🥬", color: "rgba(52,211,153,0.9)"  },
+  "Broccolini":         { cat: "Produce",        emoji: "🥬", color: "rgba(52,211,153,0.9)"  },
+  "Red Onion":          { cat: "Produce",        emoji: "🥬", color: "rgba(52,211,153,0.9)"  },
+  "Mixed Greens":       { cat: "Produce",        emoji: "🥬", color: "rgba(52,211,153,0.9)"  },
+  "Asparagus":          { cat: "Produce",        emoji: "🥬", color: "rgba(52,211,153,0.9)"  },
+  "Sweet Potato":       { cat: "Produce",        emoji: "🥬", color: "rgba(52,211,153,0.9)"  },
+  "Baby Potatoes":      { cat: "Produce",        emoji: "🥬", color: "rgba(52,211,153,0.9)"  },
+  "Chicken Breast":     { cat: "Proteins",       emoji: "🥩", color: "rgba(248,113,113,0.9)" },
+  "Salmon Fillet":      { cat: "Proteins",       emoji: "🥩", color: "rgba(248,113,113,0.9)" },
+  "Grass-Fed Sirloin":  { cat: "Proteins",       emoji: "🥩", color: "rgba(248,113,113,0.9)" },
+  "Turkey Breast":      { cat: "Proteins",       emoji: "🥩", color: "rgba(248,113,113,0.9)" },
+  "Yellowfin Tuna":     { cat: "Proteins",       emoji: "🥩", color: "rgba(248,113,113,0.9)" },
+  "Large Shrimp":       { cat: "Proteins",       emoji: "🥩", color: "rgba(248,113,113,0.9)" },
+  "Whole Eggs":         { cat: "Proteins",       emoji: "🥩", color: "rgba(248,113,113,0.9)" },
+  "Smoked Salmon":      { cat: "Proteins",       emoji: "🥩", color: "rgba(248,113,113,0.9)" },
+  "Whey Protein":       { cat: "Proteins",       emoji: "🥩", color: "rgba(248,113,113,0.9)" },
+  "Hard-Boiled Eggs":   { cat: "Proteins",       emoji: "🥩", color: "rgba(248,113,113,0.9)" },
+  "Whole Milk":         { cat: "Dairy",          emoji: "🧀", color: "rgba(251,191,36,0.9)"  },
+  "Cream Cheese":       { cat: "Dairy",          emoji: "🧀", color: "rgba(251,191,36,0.9)"  },
+  "Butter":             { cat: "Dairy",          emoji: "🧀", color: "rgba(251,191,36,0.9)"  },
+  "Ghee":               { cat: "Dairy",          emoji: "🧀", color: "rgba(251,191,36,0.9)"  },
+  "Feta Cheese":        { cat: "Dairy",          emoji: "🧀", color: "rgba(251,191,36,0.9)"  },
+  "Rolled Oats":        { cat: "Pantry",         emoji: "🫙", color: "rgba(34,211,238,0.9)"  },
+  "Brown Rice":         { cat: "Pantry",         emoji: "🫙", color: "rgba(34,211,238,0.9)"  },
+  "Jasmine Rice":       { cat: "Pantry",         emoji: "🫙", color: "rgba(34,211,238,0.9)"  },
+  "Quinoa":             { cat: "Pantry",         emoji: "🫙", color: "rgba(34,211,238,0.9)"  },
+  "Olive Oil":          { cat: "Pantry",         emoji: "🫙", color: "rgba(34,211,238,0.9)"  },
+  "Almond Butter":      { cat: "Pantry",         emoji: "🫙", color: "rgba(34,211,238,0.9)"  },
+  "Sesame Oil":         { cat: "Pantry",         emoji: "🫙", color: "rgba(34,211,238,0.9)"  },
+  "Coconut Aminos":     { cat: "Pantry",         emoji: "🫙", color: "rgba(34,211,238,0.9)"  },
+  "Capers":             { cat: "Pantry",         emoji: "🫙", color: "rgba(34,211,238,0.9)"  },
+  "Sourdough Toast":    { cat: "Pantry",         emoji: "🫙", color: "rgba(34,211,238,0.9)"  },
+  "Dijon Vinaigrette":  { cat: "Pantry",         emoji: "🫙", color: "rgba(34,211,238,0.9)"  },
+  "Lemon Tahini":       { cat: "Pantry",         emoji: "🫙", color: "rgba(34,211,238,0.9)"  },
+  "Kalamata Olives":    { cat: "Pantry",         emoji: "🫙", color: "rgba(34,211,238,0.9)"  },
+  "Roasted Peppers":    { cat: "Pantry",         emoji: "🫙", color: "rgba(34,211,238,0.9)"  },
+  "Rosemary Sprig":     { cat: "Herbs & Spices", emoji: "🌿", color: "rgba(167,139,250,0.9)" },
+  "Lemon Juice":        { cat: "Herbs & Spices", emoji: "🌿", color: "rgba(167,139,250,0.9)" },
 };
 
 const CAT_ORDER = ["Produce", "Proteins", "Dairy", "Pantry", "Herbs & Spices"];
+
+// ── Meal title lookup ─────────────────────────────────────────────────────────
+
+const MEAL_TITLES: Record<string, string> = {
+  b0: "Protein Oats Bowl",     b1: "Avocado Egg Toast",    b2: "Smoked Salmon Scramble",
+  l0: "Chicken Power Bowl",    l1: "Tuna Niçoise Salad",   l2: "Turkey Quinoa Bowl",
+  d0: "Herb-Crusted Salmon",   d1: "Grass-Fed Sirloin",    d2: "Thai Shrimp Stir-Fry",
+};
+const mealTitle = (id: string) => MEAL_TITLES[id] ?? id;
 
 // ── Meal Data ─────────────────────────────────────────────────────────────────
 
@@ -92,11 +157,11 @@ const BREAKFAST: MealDef[] = [
     image: "https://images.unsplash.com/photo-1517093602195-b40af9688b0a?w=900&q=95&auto=format&fit=crop",
     prepTime: "5 min", cookTime: "10 min",
     ingredients: [
-      ing("Rolled Oats",   1, 0.5, 3,   0.5, "cup",   150, 5,  27,  3  ),
-      ing("Whey Protein",  1, 0,   3,   1,   "scoop", 120, 24, 3,   1.5),
-      ing("Blueberries",   0.5, 0, 2,   0.25,"cup",   42,  0.5,10,  0  ),
-      ing("Almond Butter", 2, 0,   4,   0.5, "tbsp",  98,  3.5,3,   9  ),
-      ing("Whole Milk",    6, 0,   12,  1,   "fl oz", 19,  1,  1.5, 1  ),
+      ing("Rolled Oats",   1,   0.5, 3,   0.5, "cup",   150, 5,   27,  3  ),
+      ing("Whey Protein",  1,   0,   3,   1,   "scoop", 120, 24,  3,   1.5),
+      ing("Blueberries",   0.5, 0,   2,   0.25,"cup",   42,  0.5, 10,  0  ),
+      ing("Almond Butter", 2,   0,   4,   0.5, "tbsp",  98,  3.5, 3,   9  ),
+      ing("Whole Milk",    6,   0,   12,  1,   "fl oz", 19,  1,   1.5, 1  ),
     ],
     steps: [
       "Bring 1¼ cups of water to a boil in a saucepan over medium-high heat.",
@@ -111,11 +176,11 @@ const BREAKFAST: MealDef[] = [
     image: "https://images.unsplash.com/photo-1525351484163-7529414f2171?w=900&q=95&auto=format&fit=crop",
     prepTime: "5 min", cookTime: "8 min",
     ingredients: [
-      ing("Whole Eggs",       3, 1, 5, 1,    "large", 70,  6,   0.5, 5  ),
-      ing("Sourdough Toast",  2, 1, 4, 1,    "slice", 80,  3,   15,  1  ),
-      ing("Avocado",          4, 1, 8, 0.5,  "oz",    45,  0.5, 2.5, 4  ),
-      ing("Cherry Tomatoes",  4, 0, 8, 1,    "oz",    18,  0.8, 3.8, 0.2),
-      ing("Olive Oil",        1, 0, 3, 0.5,  "tbsp",  119, 0,   0,   14 ),
+      ing("Whole Eggs",      3, 1, 5, 1,   "large", 70,  6,   0.5, 5  ),
+      ing("Sourdough Toast", 2, 1, 4, 1,   "slice", 80,  3,   15,  1  ),
+      ing("Avocado",         4, 1, 8, 0.5, "oz",    45,  0.5, 2.5, 4  ),
+      ing("Cherry Tomatoes", 4, 0, 8, 1,   "oz",    18,  0.8, 3.8, 0.2),
+      ing("Olive Oil",       1, 0, 3, 0.5, "tbsp",  119, 0,   0,   14 ),
     ],
     steps: [
       "Toast sourdough slices until golden-brown. Rub with half a garlic clove.",
@@ -130,11 +195,11 @@ const BREAKFAST: MealDef[] = [
     image: "https://images.unsplash.com/photo-1604909052743-94e838986d24?w=900&q=95&auto=format&fit=crop",
     prepTime: "8 min", cookTime: "6 min",
     ingredients: [
-      ing("Smoked Salmon", 3, 1, 6, 1,    "oz",   50,  7,   0,   2.5),
-      ing("Whole Eggs",    3, 1, 5, 1,    "large",70,  6,   0.5, 5  ),
-      ing("Cream Cheese",  2, 0, 4, 0.5,  "tbsp", 50,  1,   1,   5  ),
-      ing("Red Onion",     2, 0, 4, 0.5,  "oz",   11,  0.3, 2.5, 0  ),
-      ing("Capers",        1, 0, 3, 0.5,  "tbsp", 2,   0.2, 0.3, 0.1),
+      ing("Smoked Salmon", 3, 1, 6, 1,   "oz",   50,  7,   0,   2.5),
+      ing("Whole Eggs",    3, 1, 5, 1,   "large",70,  6,   0.5, 5  ),
+      ing("Cream Cheese",  2, 0, 4, 0.5, "tbsp", 50,  1,   1,   5  ),
+      ing("Red Onion",     2, 0, 4, 0.5, "oz",   11,  0.3, 2.5, 0  ),
+      ing("Capers",        1, 0, 3, 0.5, "tbsp", 2,   0.2, 0.3, 0.1),
     ],
     steps: [
       "Dice red onion finely; rinse capers and pat dry.",
@@ -152,11 +217,11 @@ const LUNCH: MealDef[] = [
     image: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=900&q=95&auto=format&fit=crop",
     prepTime: "10 min", cookTime: "15 min",
     ingredients: [
-      ing("Chicken Breast", 6, 2, 12, 1,   "oz",  33,  7,   0,  0.7),
-      ing("Brown Rice",     1, 0, 2,  0.25,"cup", 216, 4.5, 45, 1.8),
-      ing("Broccoli",       4, 0, 8,  1,   "oz",  10,  0.8, 2,  0.1),
-      ing("Olive Oil",      1, 0, 3,  0.5, "tbsp",119, 0,   0,  14 ),
-      ing("Avocado",        3, 0, 6,  0.5, "oz",  45,  0.5, 2.5,4  ),
+      ing("Chicken Breast", 6, 2, 12, 1,   "oz",   33,  7,   0,  0.7),
+      ing("Brown Rice",     1, 0, 2,  0.25,"cup",  216, 4.5, 45, 1.8),
+      ing("Broccoli",       4, 0, 8,  1,   "oz",   10,  0.8, 2,  0.1),
+      ing("Olive Oil",      1, 0, 3,  0.5, "tbsp", 119, 0,   0,  14 ),
+      ing("Avocado",        3, 0, 6,  0.5, "oz",   45,  0.5, 2.5,4  ),
     ],
     steps: [
       "Season chicken with kosher salt, black pepper, garlic powder.",
@@ -171,11 +236,11 @@ const LUNCH: MealDef[] = [
     image: "https://images.unsplash.com/photo-1512058564366-18510be2db19?w=900&q=95&auto=format&fit=crop",
     prepTime: "12 min", cookTime: "0 min",
     ingredients: [
-      ing("Yellowfin Tuna",  5, 2, 8, 1,   "oz",  37,  8,   0,  0.4),
-      ing("Mixed Greens",    3, 1, 6, 1,   "oz",  5,   0.5, 0.8,0.1),
-      ing("Kalamata Olives", 1, 0, 3, 0.5, "oz",  35,  0.3, 1,  3.3),
-      ing("Hard-Boiled Eggs",2, 1, 4, 1,   "large",70, 6,   0.5,5  ),
-      ing("Dijon Vinaigrette",2,1, 4, 0.5, "tbsp",35, 0.1, 1,  3.5),
+      ing("Yellowfin Tuna",  5, 2, 8, 1,   "oz",   37,  8,   0,  0.4),
+      ing("Mixed Greens",    3, 1, 6, 1,   "oz",   5,   0.5, 0.8,0.1),
+      ing("Kalamata Olives", 1, 0, 3, 0.5, "oz",   35,  0.3, 1,  3.3),
+      ing("Hard-Boiled Eggs",2, 1, 4, 1,   "large",70,  6,   0.5,5  ),
+      ing("Dijon Vinaigrette",2,1, 4, 0.5, "tbsp", 35,  0.1, 1,  3.5),
     ],
     steps: [
       "Drain and flake tuna; season with lemon juice, salt, cracked pepper.",
@@ -190,11 +255,11 @@ const LUNCH: MealDef[] = [
     image: "https://images.unsplash.com/photo-1498837167922-ddd27525d352?w=900&q=95&auto=format&fit=crop",
     prepTime: "8 min", cookTime: "15 min",
     ingredients: [
-      ing("Turkey Breast",   5, 2, 10,1,   "oz",  40,  8,   0,  0.5),
-      ing("Quinoa",          1, 0, 2, 0.25,"cup", 222, 8,   39, 3.5),
-      ing("Roasted Peppers", 3, 0, 6, 1,   "oz",  15,  0.5, 3,  0.1),
-      ing("Feta Cheese",     1, 0, 3, 0.5, "oz",  75,  4,   1,  6  ),
-      ing("Lemon Tahini",    2, 1, 4, 0.5, "tbsp",45,  1.5, 2,  3.5),
+      ing("Turkey Breast",   5, 2, 10,1,   "oz",   40,  8,   0,  0.5),
+      ing("Quinoa",          1, 0, 2, 0.25,"cup",  222, 8,   39, 3.5),
+      ing("Roasted Peppers", 3, 0, 6, 1,   "oz",   15,  0.5, 3,  0.1),
+      ing("Feta Cheese",     1, 0, 3, 0.5, "oz",   75,  4,   1,  6  ),
+      ing("Lemon Tahini",    2, 1, 4, 0.5, "tbsp", 45,  1.5, 2,  3.5),
     ],
     steps: [
       "Cook quinoa in salted broth (1 cup quinoa : 2 cups broth, ~15 min).",
@@ -212,11 +277,11 @@ const DINNER: MealDef[] = [
     image: "https://images.unsplash.com/photo-1467003909585-2f8a72700288?w=900&q=95&auto=format&fit=crop",
     prepTime: "10 min", cookTime: "18 min",
     ingredients: [
-      ing("Salmon Fillet",  6, 3, 10,0.5,"oz",   50,  6.5,0,   3.2),
-      ing("Sweet Potato",   7, 3, 12,1,  "oz",   24,  0.5,5.5, 0.1),
-      ing("Asparagus",      4, 2, 8, 1,  "oz",   6,   0.6,1.1, 0.1),
-      ing("Butter",         1, 0, 3, 0.5,"tbsp", 102, 0.1,0,   11.5),
-      ing("Lemon Juice",    1, 0, 3, 0.5,"tbsp", 4,   0.1,1.3, 0  ),
+      ing("Salmon Fillet", 6, 3, 10,0.5,"oz",   50,  6.5,0,   3.2),
+      ing("Sweet Potato",  7, 3, 12,1,  "oz",   24,  0.5,5.5, 0.1),
+      ing("Asparagus",     4, 2, 8, 1,  "oz",   6,   0.6,1.1, 0.1),
+      ing("Butter",        1, 0, 3, 0.5,"tbsp", 102, 0.1,0,   11.5),
+      ing("Lemon Juice",   1, 0, 3, 0.5,"tbsp", 4,   0.1,1.3, 0  ),
     ],
     steps: [
       "Preheat oven to 400 °F. Cube sweet potato, toss with olive oil and salt.",
@@ -252,11 +317,11 @@ const DINNER: MealDef[] = [
     image: "https://images.unsplash.com/photo-1516100882582-96a9ce8f5715?w=900&q=95&auto=format&fit=crop",
     prepTime: "15 min", cookTime: "10 min",
     ingredients: [
-      ing("Large Shrimp",    6, 3, 12,1,   "oz",  30,  6,  0.5,0.5),
-      ing("Jasmine Rice",    1, 0, 2, 0.25,"cup", 206, 4,  45, 0.5),
-      ing("Snap Peas",       3, 1, 6, 1,   "oz",  14,  0.9,2.5,0.1),
-      ing("Coconut Aminos",  2, 1, 4, 0.5, "tbsp",10,  0.1,2,  0  ),
-      ing("Sesame Oil",      1, 0, 2, 0.5, "tbsp",120, 0,  0,  14 ),
+      ing("Large Shrimp",    6, 3, 12,1,   "oz",   30,  6,  0.5,0.5),
+      ing("Jasmine Rice",    1, 0, 2, 0.25,"cup",  206, 4,  45, 0.5),
+      ing("Snap Peas",       3, 1, 6, 1,   "oz",   14,  0.9,2.5,0.1),
+      ing("Coconut Aminos",  2, 1, 4, 0.5, "tbsp", 10,  0.1,2,  0  ),
+      ing("Sesame Oil",      1, 0, 2, 0.5, "tbsp", 120, 0,  0,  14 ),
     ],
     steps: [
       "Cook jasmine rice per package; fluff and season with a drop of sesame oil.",
@@ -280,135 +345,105 @@ const WEEK: DayPlan[] = [
 ];
 const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
-// ── Grocery List Generator ────────────────────────────────────────────────────
+// ── Grocery List Builder ──────────────────────────────────────────────────────
 
 function buildGroceryList(): GroceryCategory[] {
-  const agg: Record<string, { qty: number; unit: string; meta: typeof CATEGORY_MAP[string] }> = {};
+  const seen = new Set<string>();
+  const byCategory: Record<string, GroceryItem[]> = {};
   for (const day of WEEK) {
     for (const meal of [day.breakfast, day.lunch, day.dinner]) {
       for (const i of meal.ingredients) {
-        if (agg[i.name]) {
-          if (agg[i.name].unit === i.unit) agg[i.name].qty = round1(agg[i.name].qty + i.defaultQty);
-        } else {
-          agg[i.name] = {
-            qty: i.defaultQty, unit: i.unit,
-            meta: CATEGORY_MAP[i.name] ?? { cat: "Other", emoji: "•", color: "rgba(255,255,255,0.6)" },
-          };
-        }
+        if (seen.has(i.name)) continue;
+        seen.add(i.name);
+        const meta = CATEGORY_MAP[i.name] ?? { cat: "Other", emoji: "•", color: "rgba(255,255,255,0.6)" };
+        if (!byCategory[meta.cat]) byCategory[meta.cat] = [];
+        byCategory[meta.cat].push({ name: i.name });
       }
     }
   }
-  const byCategory: Record<string, GroceryItem[]> = {};
-  for (const [name, data] of Object.entries(agg)) {
-    const cat = data.meta.cat;
-    if (!byCategory[cat]) byCategory[cat] = [];
-    byCategory[cat].push({ name, qty: data.qty, unit: data.unit });
-  }
-  return CAT_ORDER
-    .filter((c) => byCategory[c])
-    .map((c) => {
-      const first = Object.values(agg).find((a) => a.meta.cat === c);
-      return {
-        category: c,
-        emoji: first?.meta.emoji ?? "•",
-        color: first?.meta.color ?? "rgba(255,255,255,0.6)",
-        items: byCategory[c],
-      };
-    });
+  return CAT_ORDER.filter((c) => byCategory[c]).map((c) => {
+    const meta = Object.values(CATEGORY_MAP).find((m) => m.cat === c)!;
+    return { category: c, emoji: meta.emoji, color: meta.color, items: byCategory[c] };
+  });
 }
 
 const GROCERY_LIST = buildGroceryList();
 
+// ── Reusable dish image (blurred bg + object-contain) ─────────────────────────
+
+function DishImage({ src, animated = false }: { src: string; animated?: boolean }) {
+  const imgClass = "absolute inset-0 w-full h-full object-contain";
+  return (
+    <>
+      <img src={src} aria-hidden className="absolute inset-0 w-full h-full object-cover scale-110 pointer-events-none select-none"
+        style={{ filter: "blur(28px) brightness(0.22) saturate(1.5)" }} />
+      {animated ? (
+        <AnimatePresence mode="wait">
+          <motion.img key={src} src={src}
+            initial={{ opacity: 0, scale: 1.04 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }}
+            transition={{ duration: 0.4 }}
+            className={imgClass}
+            style={{ filter: "brightness(0.88) saturate(1.1)" }}
+          />
+        </AnimatePresence>
+      ) : (
+        <img src={src} className={imgClass} style={{ filter: "brightness(0.88) saturate(1.1)" }} />
+      )}
+      <div className="absolute inset-0 pointer-events-none"
+        style={{ background: "linear-gradient(to bottom, rgba(7,9,18,0.06) 0%, transparent 35%, rgba(7,9,18,0.96) 100%)" }} />
+    </>
+  );
+}
+
 // ── Swap Modal ────────────────────────────────────────────────────────────────
 
-function SwapModal({
-  pool,
-  currentId,
-  onSelect,
-  onClose,
-}: {
-  pool: MealDef[];
-  currentId: string;
-  onSelect: (m: MealDef) => void;
-  onClose: () => void;
+function SwapModal({ pool, currentId, onSelect, onClose }: {
+  pool: MealDef[]; currentId: string; onSelect: (m: MealDef) => void; onClose: () => void;
 }) {
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
+    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
       transition={{ duration: 0.2 }}
       className="fixed inset-0 flex flex-col"
-      style={{ zIndex: 60, background: "rgba(0,0,0,0.88)", backdropFilter: "blur(48px) saturate(1.3)", WebkitBackdropFilter: "blur(48px)" }}
-    >
-      {/* Header */}
+      style={{ zIndex: 60, background: "rgba(0,0,0,0.88)", backdropFilter: "blur(48px) saturate(1.3)", WebkitBackdropFilter: "blur(48px)" }}>
       <div className="flex items-center justify-between px-5 pt-8 pb-5">
         <div>
-          <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-white/35 mb-0.5">
-            Swap Dish
-          </p>
+          <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-white/35 mb-0.5">Swap Dish</p>
           <h2 className="text-xl font-semibold text-white">Menu of the Week</h2>
         </div>
-        <button
-          onClick={onClose}
-          className="w-10 h-10 rounded-full flex items-center justify-center transition-all"
-          style={{ background: "rgba(255,255,255,0.1)", border: "1px solid rgba(255,255,255,0.15)" }}
-        >
+        <button onClick={onClose}
+          className="w-10 h-10 rounded-full flex items-center justify-center"
+          style={{ background: "rgba(255,255,255,0.1)", border: "1px solid rgba(255,255,255,0.15)" }}>
           <X className="h-4 w-4 text-white/70" />
         </button>
       </div>
 
-      {/* Grid */}
       <div className="flex-1 overflow-y-auto px-5 pb-8">
-        <p className="text-xs text-white/30 mb-4">
-          Select an alternative dish — macros recalculate instantly.
-        </p>
+        <p className="text-xs text-white/30 mb-4">Select a dish — macros recalculate instantly.</p>
         <div className="grid grid-cols-2 gap-3">
           {pool.map((meal) => {
             const isCurrent = meal.id === currentId;
             return (
-              <motion.button
-                key={meal.id}
-                onClick={() => { onSelect(meal); onClose(); }}
+              <motion.button key={meal.id} onClick={() => { onSelect(meal); onClose(); }}
                 whileTap={{ scale: 0.97 }}
-                className="text-left rounded-3xl overflow-hidden relative"
+                className="text-left rounded-3xl overflow-hidden"
                 style={{
-                  border: isCurrent
-                    ? "2px solid rgba(34,211,238,0.6)"
-                    : "1px solid rgba(255,255,255,0.1)",
-                  boxShadow: isCurrent ? "0 0 24px rgba(34,211,238,0.2)" : "none",
-                }}
-              >
-                <div className="relative h-44 overflow-hidden">
-                  <img
-                    src={meal.image}
-                    alt={meal.label}
-                    className="w-full h-full object-cover"
-                    style={{ filter: "brightness(0.55) saturate(1.15)" }}
-                  />
-                  <div
-                    className="absolute inset-0"
-                    style={{ background: "linear-gradient(to bottom, transparent 40%, rgba(7,9,18,0.92) 100%)" }}
-                  />
+                  border: isCurrent ? "2px solid rgba(34,211,238,0.6)" : "1px solid rgba(255,255,255,0.1)",
+                  boxShadow: isCurrent ? "0 0 28px rgba(34,211,238,0.22)" : "none",
+                }}>
+                {/* HD image — blurred bg + object-contain */}
+                <div className="relative overflow-hidden" style={{ aspectRatio: "4/3" }}>
+                  <DishImage src={meal.image} />
                   {isCurrent && (
-                    <div className="absolute top-2.5 right-2.5 rounded-full px-2 py-1 flex items-center gap-1"
-                      style={{ background: "rgba(34,211,238,0.25)", border: "1px solid rgba(34,211,238,0.5)", backdropFilter: "blur(12px)" }}>
+                    <div className="absolute top-3 right-3 rounded-full px-2.5 py-1 flex items-center gap-1.5"
+                      style={{ background: "rgba(34,211,238,0.22)", border: "1px solid rgba(34,211,238,0.5)", backdropFilter: "blur(12px)" }}>
                       <Check className="h-2.5 w-2.5 text-cyan-400" />
                       <span className="text-[9px] font-bold text-cyan-400">Current</span>
                     </div>
                   )}
                   <div className="absolute bottom-0 left-0 right-0 p-3">
-                    <p className="text-[9px] font-semibold uppercase tracking-[0.12em] text-white/40 mb-0.5">
-                      {meal.time}
-                    </p>
-                    <p className="text-sm font-semibold text-white leading-tight line-clamp-2">
-                      {meal.id.startsWith("b") ? ["Protein Oats Bowl","Avocado Egg Toast","Smoked Salmon Scramble"][parseInt(meal.id[1])]
-                       : meal.id.startsWith("l") ? ["Chicken Power Bowl","Tuna Niçoise Salad","Turkey Quinoa Bowl"][parseInt(meal.id[1])]
-                       : ["Herb-Crusted Salmon","Grass-Fed Sirloin","Thai Shrimp Stir-Fry"][parseInt(meal.id[1])]}
-                    </p>
-                    <p className="text-[10px] text-white/35 mt-1">
-                      {meal.ingredients.length} ingredients · {meal.prepTime} prep
-                    </p>
+                    <p className="text-[9px] uppercase tracking-[0.12em] text-white/40 mb-0.5">{meal.time}</p>
+                    <p className="text-sm font-semibold text-white leading-tight">{mealTitle(meal.id)}</p>
+                    <p className="text-[10px] text-white/35 mt-1">{meal.ingredients.length} items · {meal.prepTime} prep</p>
                   </div>
                 </div>
               </motion.button>
@@ -420,7 +455,7 @@ function SwapModal({
   );
 }
 
-// ── Macro Bar ─────────────────────────────────────────────────────────────────
+// ── Sub-components ────────────────────────────────────────────────────────────
 
 function MacroBar({ label, value, max, color }: { label: string; value: number; max: number; color: string }) {
   return (
@@ -430,27 +465,20 @@ function MacroBar({ label, value, max, color }: { label: string; value: number; 
         <motion.div className="h-full rounded-full"
           initial={{ width: 0 }} animate={{ width: `${Math.min((value / max) * 100, 100)}%` }}
           transition={{ duration: 0.45, ease: "easeOut" }}
-          style={{ background: color, boxShadow: `0 0 6px ${color}60` }}
-        />
+          style={{ background: color, boxShadow: `0 0 6px ${color}60` }} />
       </div>
       <span className="text-[10px] font-semibold text-white/55 w-8 shrink-0">{fmt(value)}g</span>
     </div>
   );
 }
 
-// ── Ingredient Stepper ────────────────────────────────────────────────────────
-
 function IngredientStepper({ ing: i, qty, onChange }: { ing: IngredientDef; qty: number; onChange: (v: number) => void }) {
   const m = { cal: qty * i.cals, p: qty * i.p, c: qty * i.c, f: qty * i.f };
   return (
-    <div className="rounded-2xl px-4 py-3.5"
-      style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.07)" }}>
+    <div className="rounded-2xl px-4 py-3.5" style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.07)" }}>
       <div className="flex items-center gap-3">
-        <div className="flex-1 min-w-0">
-          <p className="text-sm font-semibold text-white">{i.name}</p>
-        </div>
-        <div className="flex items-center rounded-xl overflow-hidden"
-          style={{ border: "1px solid rgba(255,255,255,0.1)" }}>
+        <div className="flex-1 min-w-0"><p className="text-sm font-semibold text-white">{i.name}</p></div>
+        <div className="flex items-center rounded-xl overflow-hidden" style={{ border: "1px solid rgba(255,255,255,0.1)" }}>
           <button onClick={() => onChange(Math.max(i.minQty, round1(qty - i.step)))} disabled={qty <= i.minQty}
             className="w-9 h-9 flex items-center justify-center text-sm font-bold text-white/60 disabled:opacity-25 hover:text-white transition-colors"
             style={{ background: "rgba(255,255,255,0.04)" }}>−</button>
@@ -466,9 +494,9 @@ function IngredientStepper({ ing: i, qty, onChange }: { ing: IngredientDef; qty:
       <div className="flex gap-4 mt-2">
         {[
           { l: "kcal", v: fmt(m.cal), c: "rgba(255,255,255,0.45)" },
-          { l: "P",    v: `${fmt(m.p)}g`, c: "rgba(52,211,153,0.8)"  },
-          { l: "C",    v: `${fmt(m.c)}g`, c: "rgba(34,211,238,0.8)"  },
-          { l: "F",    v: `${fmt(m.f)}g`, c: "rgba(251,191,36,0.8)"  },
+          { l: "P", v: `${fmt(m.p)}g`, c: "rgba(52,211,153,0.8)"  },
+          { l: "C", v: `${fmt(m.c)}g`, c: "rgba(34,211,238,0.8)"  },
+          { l: "F", v: `${fmt(m.f)}g`, c: "rgba(251,191,36,0.8)"  },
         ].map((x) => (
           <div key={x.l} className="flex items-center gap-1">
             <span className="text-[9px] text-white/25 uppercase">{x.l}</span>
@@ -480,13 +508,13 @@ function IngredientStepper({ ing: i, qty, onChange }: { ing: IngredientDef; qty:
   );
 }
 
-// ── Meal Card ─────────────────────────────────────────────────────────────────
+// ── PRO Meal Card ─────────────────────────────────────────────────────────────
 
 function MealCard({ mealBase, pool }: { mealBase: MealDef; pool: MealDef[] }) {
-  const [meal, setMeal]       = useState(mealBase);
+  const [meal, setMeal]         = useState(mealBase);
   const [expanded, setExpanded] = useState(false);
   const [showSwap, setShowSwap] = useState(false);
-  const [qtys, setQtys]       = useState<Record<string, number>>(
+  const [qtys, setQtys]         = useState<Record<string, number>>(
     () => Object.fromEntries(meal.ingredients.map((i) => [i.name, i.defaultQty]))
   );
 
@@ -502,31 +530,25 @@ function MealCard({ mealBase, pool }: { mealBase: MealDef; pool: MealDef[] }) {
       <div className="rounded-3xl overflow-hidden"
         style={{ background: "rgba(255,255,255,0.045)", border: "1px solid rgba(255,255,255,0.08)", boxShadow: "0 24px 64px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.06)" }}>
 
-        {/* Edge-to-edge image */}
-        <button onClick={() => setExpanded((v) => !v)} className="w-full text-left block relative">
-          <div className="relative h-52 overflow-hidden">
-            <AnimatePresence mode="wait">
-              <motion.img key={meal.image} src={meal.image} alt={meal.label}
-                initial={{ opacity: 0, scale: 1.05 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }}
-                transition={{ duration: 0.45 }}
-                className="w-full h-full object-cover"
-                style={{ filter: "brightness(0.58) saturate(1.2)" }}
-              />
-            </AnimatePresence>
-            <div className="absolute inset-0"
-              style={{ background: "linear-gradient(to bottom, rgba(0,0,0,0.1) 0%, transparent 35%, rgba(7,9,18,0.92) 100%)" }} />
+        {/* Edge-to-edge HD image */}
+        <button onClick={() => setExpanded((v) => !v)} className="w-full text-left block">
+          <div className="relative overflow-hidden" style={{ aspectRatio: "4/3", maxHeight: "280px" }}>
+            <DishImage src={meal.image} animated />
+
+            {/* Swap button */}
+            <button onClick={(e) => { e.stopPropagation(); setShowSwap(true); }}
+              className="absolute top-4 right-4 flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[10px] font-semibold z-10"
+              style={{ background: "rgba(7,9,18,0.72)", border: "1px solid rgba(255,255,255,0.2)", backdropFilter: "blur(16px)", color: "rgba(255,255,255,0.75)" }}>
+              <RefreshCw className="h-3 w-3" /> Swap
+            </button>
 
             <div className="absolute bottom-0 left-0 right-0 px-5 pb-5 flex items-end justify-between">
               <div>
                 <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-white/45">{meal.time}</p>
-                <p className="text-2xl font-semibold text-white leading-tight">
-                  {meal.id.startsWith("b") ? ["Protein Oats Bowl","Avocado Egg Toast","Smoked Salmon Scramble"][parseInt(meal.id[1])]
-                   : meal.id.startsWith("l") ? ["Chicken Power Bowl","Tuna Niçoise Salad","Turkey Quinoa Bowl"][parseInt(meal.id[1])]
-                   : ["Herb-Crusted Salmon","Grass-Fed Sirloin","Thai Shrimp Stir-Fry"][parseInt(meal.id[1])]}
-                </p>
+                <p className="text-2xl font-semibold text-white leading-tight">{mealTitle(meal.id)}</p>
               </div>
               <div className="flex items-center gap-1.5 px-3 py-2 rounded-2xl"
-                style={{ background: "rgba(0,0,0,0.5)", border: "1px solid rgba(255,255,255,0.18)", backdropFilter: "blur(16px)" }}>
+                style={{ background: "rgba(0,0,0,0.52)", border: "1px solid rgba(255,255,255,0.18)", backdropFilter: "blur(16px)" }}>
                 <span className="text-base font-semibold text-white">{fmt(totals.cal)}</span>
                 <span className="text-xs text-white/50">kcal</span>
                 <ChevronDown className="h-3.5 w-3.5 text-white/40 ml-0.5 transition-transform duration-300"
@@ -536,16 +558,7 @@ function MealCard({ mealBase, pool }: { mealBase: MealDef; pool: MealDef[] }) {
           </div>
         </button>
 
-        {/* Swap button over image */}
-        <div className="absolute" style={{ position: "relative" }}>
-          <button onClick={() => setShowSwap(true)}
-            className="absolute right-4 flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[10px] font-semibold transition-all duration-200"
-            style={{ top: "-220px", background: "rgba(7,9,18,0.7)", border: "1px solid rgba(255,255,255,0.2)", backdropFilter: "blur(16px)", color: "rgba(255,255,255,0.75)" }}>
-            <RefreshCw className="h-3 w-3" /> Swap
-          </button>
-        </div>
-
-        {/* Always-visible macro bars */}
+        {/* Macro bars */}
         <div className="px-5 py-3.5" style={{ borderBottom: expanded ? "1px solid rgba(255,255,255,0.06)" : "none" }}>
           <div className="space-y-1.5">
             <MacroBar label="Protein" value={totals.p} max={60}  color="rgba(52,211,153,0.85)"  />
@@ -554,15 +567,14 @@ function MealCard({ mealBase, pool }: { mealBase: MealDef; pool: MealDef[] }) {
           </div>
         </div>
 
-        {/* Expanded: ingredients + nutrition label + prep */}
+        {/* Expanded */}
         <AnimatePresence>
           {expanded && (
             <motion.div key="exp"
               initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }}
-              exit={{ opacity: 0, height: 0 }}
-              transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
+              exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
               style={{ overflow: "hidden" }}>
-              {/* Ingredients */}
+              {/* Steppers */}
               <div className="px-5 pt-4 pb-2">
                 <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-white/30 mb-3">
                   Ingredients — adjust to recalculate
@@ -585,10 +597,10 @@ function MealCard({ mealBase, pool }: { mealBase: MealDef; pool: MealDef[] }) {
                   </div>
                   <div className="px-4 py-3 grid grid-cols-4 gap-2">
                     {[
-                      { icon: <Flame className="h-3.5 w-3.5" />,    l: "Calories", v: fmt(totals.cal), c: "rgba(255,255,255,0.7)", bg: "rgba(255,255,255,0.04)", b: "rgba(255,255,255,0.08)" },
-                      { icon: <Beef className="h-3.5 w-3.5" />,     l: "Protein",  v: fmt(totals.p),   c: "rgba(52,211,153,0.95)",  bg: "rgba(52,211,153,0.07)",   b: "rgba(52,211,153,0.18)"  },
-                      { icon: <Wheat className="h-3.5 w-3.5" />,    l: "Carbs",    v: fmt(totals.c),   c: "rgba(34,211,238,0.95)",  bg: "rgba(34,211,238,0.06)",   b: "rgba(34,211,238,0.16)"  },
-                      { icon: <Droplets className="h-3.5 w-3.5" />, l: "Fats",     v: fmt(totals.f),   c: "rgba(251,191,36,0.95)",  bg: "rgba(251,191,36,0.07)",   b: "rgba(251,191,36,0.18)"  },
+                      { icon: <Flame className="h-3.5 w-3.5" />,    l: "Calories", v: fmt(totals.cal), c: "rgba(255,255,255,0.7)",  bg: "rgba(255,255,255,0.04)", b: "rgba(255,255,255,0.08)" },
+                      { icon: <Beef className="h-3.5 w-3.5" />,     l: "Protein",  v: fmt(totals.p),   c: "rgba(52,211,153,0.95)",  bg: "rgba(52,211,153,0.07)",  b: "rgba(52,211,153,0.18)"  },
+                      { icon: <Wheat className="h-3.5 w-3.5" />,    l: "Carbs",    v: fmt(totals.c),   c: "rgba(34,211,238,0.95)",  bg: "rgba(34,211,238,0.06)",  b: "rgba(34,211,238,0.16)"  },
+                      { icon: <Droplets className="h-3.5 w-3.5" />, l: "Fats",     v: fmt(totals.f),   c: "rgba(251,191,36,0.95)",  bg: "rgba(251,191,36,0.07)",  b: "rgba(251,191,36,0.18)"  },
                     ].map((x) => (
                       <div key={x.l} className="flex flex-col items-center gap-1 py-2.5 rounded-xl"
                         style={{ background: x.bg, border: `1px solid ${x.b}` }}>
@@ -634,11 +646,76 @@ function MealCard({ mealBase, pool }: { mealBase: MealDef; pool: MealDef[] }) {
         </AnimatePresence>
       </div>
 
-      {/* Swap modal */}
       <AnimatePresence>
-        {showSwap && (
-          <SwapModal pool={pool} currentId={meal.id} onSelect={handleSelectMeal} onClose={() => setShowSwap(false)} />
-        )}
+        {showSwap && <SwapModal pool={pool} currentId={meal.id} onSelect={handleSelectMeal} onClose={() => setShowSwap(false)} />}
+      </AnimatePresence>
+    </>
+  );
+}
+
+// ── FLOW Menu Card (restaurant-style, no macro data) ──────────────────────────
+
+const MEAL_DESCRIPTIONS: Record<string, string> = {
+  b0: "Warm oats, wild blueberries & almond butter",
+  b1: "Sourdough, poached egg & smashed avocado",
+  b2: "Soft-scrambled eggs with cured Atlantic salmon",
+  l0: "Pan-seared chicken over brown rice & avocado",
+  l1: "Seared yellowfin, soft-boiled egg & olives",
+  l2: "Shaved turkey, herbed quinoa & lemon tahini",
+  d0: "Butter-basted salmon fillet, roasted sweet potato",
+  d1: "Grass-fed sirloin, baby potatoes & broccolini",
+  d2: "Wok-fried tiger shrimp, jasmine rice, snap peas",
+};
+
+function MenuCard({ mealBase, pool }: { mealBase: MealDef; pool: MealDef[] }) {
+  const [meal, setMeal]     = useState(mealBase);
+  const [showSwap, setShowSwap] = useState(false);
+
+  return (
+    <>
+      <div className="rounded-3xl overflow-hidden"
+        style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)", boxShadow: "0 20px 56px rgba(0,0,0,0.3)" }}>
+        {/* Full HD image — blurred bg + object-contain */}
+        <div className="relative overflow-hidden" style={{ aspectRatio: "4/3", maxHeight: "300px" }}>
+          <DishImage src={meal.image} animated />
+
+          {/* Swap button */}
+          <button onClick={() => setShowSwap(true)}
+            className="absolute top-4 right-4 flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[10px] font-semibold z-10"
+            style={{ background: "rgba(7,9,18,0.72)", border: "1px solid rgba(255,255,255,0.2)", backdropFilter: "blur(16px)", color: "rgba(255,255,255,0.75)" }}>
+            <RefreshCw className="h-3 w-3" /> Swap
+          </button>
+
+          {/* Meal slot badge */}
+          <div className="absolute top-4 left-4 px-2.5 py-1 rounded-full z-10"
+            style={{ background: "rgba(7,9,18,0.65)", border: "1px solid rgba(255,255,255,0.15)", backdropFilter: "blur(12px)" }}>
+            <span className="text-[9px] font-bold uppercase tracking-[0.14em] text-white/55">{meal.time}</span>
+          </div>
+
+          {/* Text overlay */}
+          <div className="absolute bottom-0 left-0 right-0 px-6 pb-6">
+            <p className="text-2xl font-light text-white tracking-tight leading-tight">
+              {mealTitle(meal.id)}
+            </p>
+            <p className="text-sm text-white/45 mt-1.5 font-light italic leading-snug">
+              {MEAL_DESCRIPTIONS[meal.id]}
+            </p>
+          </div>
+        </div>
+
+        {/* Minimal footer */}
+        <div className="px-5 py-3.5 flex items-center gap-4">
+          {[{ icon: <Clock className="h-3 w-3" />, v: `Prep ${meal.prepTime}` }, { icon: <Flame className="h-3 w-3" />, v: `Cook ${meal.cookTime}` }].map((t, i) => (
+            <div key={i} className="flex items-center gap-1.5">
+              <span className="text-white/25">{t.icon}</span>
+              <span className="text-xs text-white/35">{t.v}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <AnimatePresence>
+        {showSwap && <SwapModal pool={pool} currentId={meal.id} onSelect={(m) => setMeal(m)} onClose={() => setShowSwap(false)} />}
       </AnimatePresence>
     </>
   );
@@ -661,21 +738,19 @@ function GroceryMode({ onBack }: { onBack: () => void }) {
       {/* Header */}
       <div className="flex items-center justify-between mb-5">
         <div>
-          <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-white/35 mb-0.5">
-            Weekly Grocery List
-          </p>
+          <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-white/35 mb-0.5">Weekly Grocery List</p>
           <h2 className="text-xl font-semibold text-white">
             {done} / {total} <span className="text-white/30 font-light text-base">items</span>
           </h2>
         </div>
         <button onClick={onBack}
-          className="flex items-center gap-1.5 px-4 py-2.5 rounded-2xl text-xs font-semibold min-h-[44px] transition-all duration-200"
+          className="flex items-center gap-1.5 px-4 py-2.5 rounded-2xl text-xs font-semibold min-h-[44px]"
           style={{ background: "rgba(255,255,255,0.07)", border: "1px solid rgba(255,255,255,0.12)", color: "rgba(255,255,255,0.65)" }}>
           <ArrowLeft className="h-3.5 w-3.5" /> Meal Plan
         </button>
       </div>
 
-      {/* Progress bar */}
+      {/* Progress */}
       <div className="h-1 rounded-full bg-white/[0.07] overflow-hidden mb-6">
         <motion.div className="h-full rounded-full"
           initial={{ width: 0 }} animate={{ width: `${(done / total) * 100}%` }}
@@ -683,44 +758,44 @@ function GroceryMode({ onBack }: { onBack: () => void }) {
           transition={{ duration: 0.4 }} />
       </div>
 
-      {/* Category groups */}
+      {/* Categories */}
       <div className="space-y-4">
         {GROCERY_LIST.map((cat) => (
           <div key={cat.category} className="rounded-3xl overflow-hidden"
             style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.07)" }}>
-            {/* Category header */}
-            <div className="px-5 py-3 flex items-center gap-2.5"
-              style={{ borderBottom: "1px solid rgba(255,255,255,0.06)" }}>
+            <div className="px-5 py-3 flex items-center gap-2.5" style={{ borderBottom: "1px solid rgba(255,255,255,0.06)" }}>
               <span className="text-base">{cat.emoji}</span>
-              <span className="text-[11px] font-bold uppercase tracking-[0.14em]" style={{ color: cat.color }}>
-                {cat.category}
-              </span>
+              <span className="text-[11px] font-bold uppercase tracking-[0.14em]" style={{ color: cat.color }}>{cat.category}</span>
               <span className="ml-auto text-[10px] text-white/25">{cat.items.length} items</span>
             </div>
-
-            {/* Items */}
             <div className="px-4 py-2">
               {cat.items.map((item, idx) => {
                 const isChecked = checked.has(item.name);
                 return (
                   <button key={item.name} onClick={() => toggle(item.name)}
-                    className="w-full flex items-center gap-4 py-3.5 text-left transition-all duration-200 min-h-[56px]"
-                    style={{ borderBottom: idx < cat.items.length - 1 ? "1px solid rgba(255,255,255,0.04)" : "none", opacity: isChecked ? 0.45 : 1 }}>
-                    {/* Circular checkbox */}
+                    className="w-full flex items-center gap-4 py-3.5 text-left min-h-[60px] transition-all duration-200"
+                    style={{
+                      borderBottom: idx < cat.items.length - 1 ? "1px solid rgba(255,255,255,0.04)" : "none",
+                      opacity: isChecked ? 0.42 : 1,
+                    }}>
+                    {/* iOS-style circular checkbox */}
                     <div className="w-7 h-7 rounded-full flex items-center justify-center shrink-0 transition-all duration-200"
                       style={{
                         background: isChecked ? "rgba(52,211,153,0.2)" : "transparent",
-                        border: isChecked ? "2px solid rgba(52,211,153,0.7)" : "2px solid rgba(255,255,255,0.2)",
-                        boxShadow: isChecked ? "0 0 12px rgba(52,211,153,0.3)" : "none",
+                        border: isChecked ? "2px solid rgba(52,211,153,0.75)" : "2px solid rgba(255,255,255,0.22)",
+                        boxShadow: isChecked ? "0 0 14px rgba(52,211,153,0.35)" : "none",
                       }}>
                       {isChecked && <Check className="h-3.5 w-3.5 text-emerald-400" />}
                     </div>
-                    <span className="flex-1 text-sm font-semibold text-white"
-                      style={{ textDecoration: isChecked ? "line-through" : "none" }}>
-                      {item.name}
-                    </span>
-                    <span className="text-xs text-white/35 tabular-nums shrink-0">
-                      {item.qty} {item.unit}
+                    <div className="flex-1">
+                      <span className="text-sm font-semibold text-white"
+                        style={{ textDecoration: isChecked ? "line-through" : "none" }}>
+                        {item.name}
+                      </span>
+                    </div>
+                    {/* Store-ready unit */}
+                    <span className="text-xs text-white/35 text-right shrink-0 max-w-[120px] leading-tight">
+                      {convertToStoreUnit(item.name)}
                     </span>
                   </button>
                 );
@@ -733,6 +808,52 @@ function GroceryMode({ onBack }: { onBack: () => void }) {
   );
 }
 
+// ── Shared top bar (day selector + grocery) ───────────────────────────────────
+
+function TopBar({
+  selectedDay, todayIdx, onSelectDay, onGrocery,
+}: {
+  selectedDay: number; todayIdx: number; onSelectDay: (i: number) => void; onGrocery: () => void;
+}) {
+  return (
+    <div className="px-4 md:px-8 flex items-center gap-3">
+      <div className="flex items-center gap-2 overflow-x-auto pb-1 flex-1" style={{ scrollbarWidth: "none" }}>
+        {DAYS.map((day, i) => {
+          const active = i === selectedDay;
+          const isToday = i === todayIdx;
+          return (
+            <button key={day} onClick={() => onSelectDay(i)}
+              className="flex flex-col items-center gap-1 py-2.5 px-4 rounded-2xl transition-all duration-200 shrink-0 min-w-[56px] min-h-[60px]"
+              style={{
+                background: active ? "rgba(34,211,238,0.14)" : "rgba(255,255,255,0.04)",
+                border: active ? "1px solid rgba(34,211,238,0.35)" : "1px solid rgba(255,255,255,0.07)",
+                boxShadow: active ? "0 0 20px rgba(34,211,238,0.12)" : "none",
+              }}>
+              <span className="text-[11px] font-bold uppercase tracking-[0.1em]"
+                style={{ color: active ? "rgba(34,211,238,0.95)" : "rgba(255,255,255,0.4)" }}>{day}</span>
+              {isToday && (
+                <div className="w-1.5 h-1.5 rounded-full"
+                  style={{ background: active ? "rgba(34,211,238,0.9)" : "rgba(255,255,255,0.3)", boxShadow: active ? "0 0 5px rgba(34,211,238,0.8)" : "none" }} />
+              )}
+            </button>
+          );
+        })}
+      </div>
+      <button onClick={onGrocery}
+        className="shrink-0 flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs font-bold min-h-[60px] transition-all duration-200"
+        style={{
+          background: "linear-gradient(135deg, rgba(52,211,153,0.14), rgba(34,211,238,0.1))",
+          border: "1px solid rgba(52,211,153,0.3)",
+          color: "rgba(52,211,153,0.95)",
+          boxShadow: "0 0 20px rgba(52,211,153,0.12)",
+        }}>
+        <ShoppingCart className="h-4 w-4" />
+        <span className="hidden sm:inline">Grocery</span>
+      </button>
+    </div>
+  );
+}
+
 // ── Main export ───────────────────────────────────────────────────────────────
 
 export function NutritionView({ viewMode }: { viewMode: ViewMode }) {
@@ -742,97 +863,34 @@ export function NutritionView({ viewMode }: { viewMode: ViewMode }) {
 
   const dayPlan = WEEK[selectedDay];
 
-  if (viewMode === "FLOW") {
-    return (
-      <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }}
-        className="px-4 md:px-8 pb-8 space-y-4">
-        <div className="rounded-3xl overflow-hidden bg-white/[0.05] backdrop-blur-2xl border border-white/[0.08] shadow-2xl p-6">
-          <div className="flex items-start gap-4">
-            <div className="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0"
-              style={{ background: "rgba(34,211,238,0.1)", border: "1px solid rgba(34,211,238,0.22)" }}>
-              <span className="text-2xl">🥦</span>
-            </div>
-            <div>
-              <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-cyan-400/70 mb-1">Today's Diet Focus</p>
-              <h3 className="text-xl font-semibold text-white leading-snug">Keep it Simple</h3>
-              <p className="text-sm text-white/50 mt-2 leading-relaxed">
-                Aim for <span className="text-emerald-400 font-semibold">120g of protein</span> and prioritize
-                hydration. Whole foods first — keep processed sugars low.
-              </p>
-            </div>
-          </div>
-          <div className="mt-5 grid grid-cols-2 gap-3">
-            {[
-              { label: "Protein Target",  value: "120g",           c: "rgba(52,211,153,0.9)",  bg: "rgba(52,211,153,0.08)",  b: "rgba(52,211,153,0.2)"  },
-              { label: "Water Target",    value: "3.5L",           c: "rgba(34,211,238,0.9)",  bg: "rgba(34,211,238,0.06)",  b: "rgba(34,211,238,0.18)" },
-              { label: "Meal Timing",     value: "3–4 meals",      c: "rgba(251,191,36,0.9)",  bg: "rgba(251,191,36,0.07)",  b: "rgba(251,191,36,0.18)" },
-              { label: "Avoid",           value: "Ultra-processed", c: "rgba(248,113,113,0.9)", bg: "rgba(248,113,113,0.07)", b: "rgba(248,113,113,0.18)" },
-            ].map((s) => (
-              <div key={s.label} className="px-4 py-3.5 rounded-2xl" style={{ background: s.bg, border: `1px solid ${s.b}` }}>
-                <p className="text-[10px] text-white/30 uppercase tracking-[0.1em] mb-1">{s.label}</p>
-                <p className="text-base font-semibold" style={{ color: s.c }}>{s.value}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </motion.div>
-    );
-  }
-
-  // PRO MODE
   return (
     <AnimatePresence mode="wait">
       {groceryMode ? (
         <GroceryMode key="grocery" onBack={() => setGroceryMode(false)} />
-      ) : (
-        <motion.div key="mealplan" initial={{ opacity: 0, x: -30 }} animate={{ opacity: 1, x: 0 }}
-          exit={{ opacity: 0, x: -30 }} transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+      ) : viewMode === "FLOW" ? (
+        /* ── FLOW: restaurant menu cards, no macro data ── */
+        <motion.div key="flow" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.3 }}
           className="pb-8 space-y-4">
-
-          {/* Top bar: day selector + grocery button */}
-          <div className="px-4 md:px-8 flex items-center gap-3">
-            <div className="flex items-center gap-2 overflow-x-auto pb-1 flex-1" style={{ scrollbarWidth: "none" }}>
-              {DAYS.map((day, i) => {
-                const active = i === selectedDay;
-                const isToday = i === todayIdx;
-                return (
-                  <button key={day} onClick={() => setSelectedDay(i)}
-                    className="flex flex-col items-center gap-1 py-2.5 px-4 rounded-2xl transition-all duration-200 shrink-0 min-w-[56px] min-h-[60px]"
-                    style={{
-                      background: active ? "rgba(34,211,238,0.14)" : "rgba(255,255,255,0.04)",
-                      border: active ? "1px solid rgba(34,211,238,0.35)" : "1px solid rgba(255,255,255,0.07)",
-                      boxShadow: active ? "0 0 20px rgba(34,211,238,0.12)" : "none",
-                    }}>
-                    <span className="text-[11px] font-bold uppercase tracking-[0.1em]"
-                      style={{ color: active ? "rgba(34,211,238,0.95)" : "rgba(255,255,255,0.4)" }}>{day}</span>
-                    {isToday && (
-                      <div className="w-1.5 h-1.5 rounded-full"
-                        style={{ background: active ? "rgba(34,211,238,0.9)" : "rgba(255,255,255,0.3)", boxShadow: active ? "0 0 5px rgba(34,211,238,0.8)" : "none" }} />
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Grocery button */}
-            <button onClick={() => setGroceryMode(true)}
-              className="shrink-0 flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs font-bold min-h-[60px] transition-all duration-200"
-              style={{
-                background: "linear-gradient(135deg, rgba(52,211,153,0.14), rgba(34,211,238,0.1))",
-                border: "1px solid rgba(52,211,153,0.3)",
-                color: "rgba(52,211,153,0.95)",
-                boxShadow: "0 0 20px rgba(52,211,153,0.12)",
-              }}>
-              <ShoppingCart className="h-4 w-4" />
-              <span className="hidden sm:inline">Grocery</span>
-            </button>
-          </div>
-
+          <TopBar selectedDay={selectedDay} todayIdx={todayIdx} onSelectDay={setSelectedDay} onGrocery={() => setGroceryMode(true)} />
           <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-white/20 px-5 md:px-9">
-            Tap to expand · use steppers to recalculate · ↺ swap dish
+            Today's curated menu — tap ↺ to swap
           </p>
-
-          {/* Meal cards */}
+          <div className="px-4 md:px-8 space-y-4">
+            <MenuCard key={`${selectedDay}-b-flow`} mealBase={dayPlan.breakfast} pool={BREAKFAST} />
+            <MenuCard key={`${selectedDay}-l-flow`} mealBase={dayPlan.lunch}     pool={LUNCH}     />
+            <MenuCard key={`${selectedDay}-d-flow`} mealBase={dayPlan.dinner}    pool={DINNER}    />
+          </div>
+        </motion.div>
+      ) : (
+        /* ── PRO: full macro tracking ── */
+        <motion.div key="pro" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.3 }}
+          className="pb-8 space-y-4">
+          <TopBar selectedDay={selectedDay} todayIdx={todayIdx} onSelectDay={setSelectedDay} onGrocery={() => setGroceryMode(true)} />
+          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-white/20 px-5 md:px-9">
+            Tap to expand · steppers recalculate macros · ↺ swap dish
+          </p>
           <div className="px-4 md:px-8 space-y-4">
             <MealCard key={`${selectedDay}-b`} mealBase={dayPlan.breakfast} pool={BREAKFAST} />
             <MealCard key={`${selectedDay}-l`} mealBase={dayPlan.lunch}     pool={LUNCH}     />

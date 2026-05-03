@@ -1,0 +1,37 @@
+Act as an Elite Product Manager and Lead React Architect. We are refining the "BioSync OS" to solve three critical UX/UI issues to make the app feel like a premium, real-world utility.
+
+STRICT MANDATE: Maintain the "Liquid Glass" iOS aesthetic. Do not break existing state management.
+
+1. The "Real-World" Grocery List Engine
+The Problem: The grocery list currently shows raw recipe math (e.g., "3 scoops Whey Protein", "4 tbsp Olive Oil", "12 large Eggs").
+
+The Solution: Write a helper function (e.g., convertToStoreUnit) that intercepts the aggregated ingredient totals and maps them to actual store-bought packaging.
+
+Implementation: Use a mock mapping dictionary for the conversion.
+
+Examples: Any amount of "Whey Protein" -> "1 Standard Tub (2lbs)". Any amount of "Eggs" between 1-12 -> "1 Carton (Dozen)". "Olive Oil" -> "1 Bottle (16oz)". "Mixed Greens" -> "1 Large Clamshell". "Almond Milk" -> "1 Carton (32oz)".
+
+Update the Grocery Mode UI to display these store-ready units instead of the raw measurements.
+
+2. HD Un-Cropped Dish Imagery
+The Problem: The Unsplash food images are too zoomed in and aggressively cropped, hiding the actual dish.
+
+The Solution: Fix the image container aspect ratios in the DietView and the Swap Menu Modal.
+
+Implementation: * Increase the height of the image containers to give the photos room to breathe (e.g., h-64 or aspect-[4/3]).
+
+Instead of a tight, harsh object-cover that cuts off the edges, use a layered approach: set the background of the container to the same image with a heavy blur, and place the main image over it using object-contain so the entire dish is always fully visible without ugly blank borders.
+
+Add a subtle bg-gradient-to-t from the dark glass color up into the image to blend the bottom edge seamlessly.
+
+3. Redefining "FLOW" Mode (Lite-Pro)
+The Problem: Flow mode is currently too generalized and abstract. We want it to be a simplified, beautifully curated version of the PRO plan.
+
+The Solution: Update the conditional rendering for viewMode === 'FLOW'.
+
+Fitness Tab (FLOW): Show the actual exercises generated in PRO, but hide the complex data. Remove the Sets, Reps, RPE, and the intense physiological rationale. Just show a clean, gorgeous checklist of the day's movements (e.g., "Back Squats", "Walking Lunges").
+
+Diet Tab (FLOW): Show the actual daily meal plan (with the new, un-cropped HD pictures), but hide the macro tracking, the ingredient steppers, and the calorie math. Make it look like a high-end restaurant menu rather than a dietician's spreadsheet. Keep the "Swap" and "Grocery" buttons accessible.
+
+Execution Mandate:
+Provide the updated React code for the Grocery Mode logic (including the conversion helper), the fixed Image containers in the DietView, and the updated FLOW mode UI states. Ensure the transitions remain buttery smooth.

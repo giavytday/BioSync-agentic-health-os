@@ -380,62 +380,143 @@ function ActiveSession({
 
 export function TrainingView({ viewMode }: { viewMode: ViewMode }) {
   const [isActive, setIsActive] = useState(false);
+  const [flowChecked, setFlowChecked] = useState<Set<string>>(new Set());
+
+  const toggleFlow = (name: string) =>
+    setFlowChecked((s) => { const n = new Set(s); n.has(name) ? n.delete(name) : n.add(name); return n; });
 
   if (viewMode === "FLOW") {
+    const allDone = flowChecked.size === EXERCISES.length;
     return (
       <motion.div
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.35 }}
-        className="px-4 md:px-8 pb-8 space-y-4"
+        className="px-4 md:px-8 pb-36 space-y-4"
       >
-        <div className={`${glass} p-6`}>
-          <div className="flex items-start gap-4">
-            <div
-              className="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0"
-              style={{ background: "rgba(52,211,153,0.12)", border: "1px solid rgba(52,211,153,0.25)" }}
-            >
-              <span className="text-2xl">🚶</span>
-            </div>
-            <div className="flex-1">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-emerald-400/70 mb-1">
-                Today's Movement Focus
-              </p>
-              <h3 className="text-xl font-semibold text-white leading-snug">
-                30-Min Outdoor Recovery Walk
-              </h3>
-              <p className="text-sm text-white/50 mt-2 leading-relaxed">
-                Keep your heart rate below 120 bpm. This lowers your stress index
-                and boosts parasympathetic tone without adding recovery debt.
-              </p>
-            </div>
-          </div>
-          <div className="mt-5 grid grid-cols-3 gap-3">
-            {[
-              { label: "Duration", value: "30 min",   icon: "⏱" },
-              { label: "Intensity", value: "Zone 1–2", icon: "🔥" },
-              { label: "Target HR",value: "< 120 bpm", icon: "💓" },
-            ].map((s) => (
+        {/* Session header */}
+        <div
+          className="rounded-3xl px-5 py-5"
+          style={{
+            background: "linear-gradient(135deg, rgba(167,139,250,0.09), rgba(34,211,238,0.06))",
+            border: "1px solid rgba(167,139,250,0.18)",
+          }}
+        >
+          <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-purple-300/55 mb-1.5">
+            Today's Session
+          </p>
+          <h2 className="text-2xl font-light text-white tracking-tight">
+            Functional Hypertrophy
+          </h2>
+          <p className="text-sm text-white/35 mt-1">
+            {EXERCISES.length} movements · ~45 min · Week 3 of 4
+          </p>
+          {/* Progress dots */}
+          <div className="flex items-center gap-2 mt-4">
+            {EXERCISES.map((ex) => (
               <div
-                key={s.label}
-                className="flex flex-col items-center gap-1.5 py-3 rounded-2xl"
-                style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.07)" }}
-              >
-                <span>{s.icon}</span>
-                <span className="text-sm font-semibold text-white">{s.value}</span>
-                <span className="text-[9px] text-white/35 uppercase tracking-[0.1em]">{s.label}</span>
-              </div>
+                key={ex.name}
+                className="flex-1 h-1 rounded-full transition-all duration-400"
+                style={{
+                  background: flowChecked.has(ex.name)
+                    ? "rgba(52,211,153,0.85)"
+                    : "rgba(255,255,255,0.1)",
+                  boxShadow: flowChecked.has(ex.name) ? "0 0 6px rgba(52,211,153,0.5)" : "none",
+                }}
+              />
             ))}
           </div>
         </div>
+
+        {/* Exercise checklist */}
+        <div className={glass}>
+          {EXERCISES.map((ex, i) => {
+            const checked = flowChecked.has(ex.name);
+            return (
+              <motion.button
+                key={ex.name}
+                onClick={() => toggleFlow(ex.name)}
+                whileTap={{ scale: 0.985 }}
+                className="w-full flex items-center gap-4 px-5 text-left min-h-[68px] transition-all duration-200"
+                style={{
+                  borderBottom: i < EXERCISES.length - 1 ? "1px solid rgba(255,255,255,0.05)" : "none",
+                  opacity: checked ? 0.5 : 1,
+                }}
+              >
+                {/* Circular checkbox */}
+                <div
+                  className="w-7 h-7 rounded-full flex items-center justify-center shrink-0 transition-all duration-300"
+                  style={{
+                    background: checked ? "rgba(52,211,153,0.18)" : "transparent",
+                    border: checked
+                      ? "2px solid rgba(52,211,153,0.75)"
+                      : "2px solid rgba(255,255,255,0.2)",
+                    boxShadow: checked ? "0 0 14px rgba(52,211,153,0.35)" : "none",
+                  }}
+                >
+                  {checked && <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />}
+                </div>
+
+                {/* Text */}
+                <div className="flex-1 py-4">
+                  <p
+                    className="text-base font-semibold text-white leading-tight transition-all duration-200"
+                    style={{ textDecoration: checked ? "line-through" : "none" }}
+                  >
+                    {ex.name}
+                  </p>
+                  <p className="text-xs text-white/30 mt-0.5">{ex.muscle}</p>
+                </div>
+
+                {/* Index */}
+                <span className="text-[11px] font-semibold text-white/20 tabular-nums">
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+              </motion.button>
+            );
+          })}
+        </div>
+
+        {/* Completion message */}
+        <AnimatePresence>
+          {allDone && (
+            <motion.div
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
+              className="rounded-2xl px-5 py-4 flex items-center gap-3"
+              style={{ background: "rgba(52,211,153,0.09)", border: "1px solid rgba(52,211,153,0.25)" }}
+            >
+              <Trophy className="h-5 w-5 text-emerald-400 shrink-0" />
+              <p className="text-sm font-semibold text-emerald-400/90">
+                All movements complete — great session.
+              </p>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* Fixed Start button */}
         <div
-          className="rounded-2xl px-5 py-4 flex items-center gap-3"
-          style={{ background: "rgba(34,211,238,0.06)", border: "1px solid rgba(34,211,238,0.15)" }}
+          className="fixed bottom-0 left-0 right-0 px-4 pb-6 pt-4"
+          style={{
+            zIndex: 25,
+            background: "rgba(7,9,18,0.8)",
+            backdropFilter: "blur(24px)",
+            borderTop: "1px solid rgba(255,255,255,0.07)",
+          }}
         >
-          <span className="text-xl">🧠</span>
-          <p className="text-sm text-white/55 leading-relaxed">
-            Your HRV is solid today. Light movement compounds recovery — stay in Zone 2.
-          </p>
+          <button
+            onClick={() => setIsActive(true)}
+            className="w-full flex items-center justify-center gap-3 py-4 rounded-2xl text-base font-bold min-h-[60px] transition-all duration-300"
+            style={{
+              background: "linear-gradient(135deg, rgba(34,211,238,0.15), rgba(167,139,250,0.12))",
+              border: "1px solid rgba(34,211,238,0.3)",
+              color: "rgba(34,211,238,0.9)",
+              boxShadow: "0 0 36px rgba(34,211,238,0.15)",
+            }}
+          >
+            <Play className="h-5 w-5 fill-current" /> Begin Session
+          </button>
         </div>
       </motion.div>
     );
