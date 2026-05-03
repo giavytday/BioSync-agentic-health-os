@@ -1,0 +1,52 @@
+Act as an Elite Product Manager and Lead React Architect. We are building the "Post-Workout Debrief" loop for the BioSync OS Fitness tab. This intercepts the "Finish Workout" action to capture the user's actual subjective exertion before returning them to the dashboard.
+
+STRICT MANDATE: Maintain the premium "Liquid Glass" iOS aesthetic (bg-white/5 backdrop-blur-xl border-white/10).
+
+1. State Management (The Debrief Intercept)
+Add a new React state: const [isDebriefOpen, setIsDebriefOpen] = useState(false);
+
+The Intercept: Locate the Finish Workout 🏁 button inside the Active Session view. Instead of setting isActiveSession(false), change its onClick handler to set isDebriefOpen(true).
+
+2. The Debrief Modal UI
+If isDebriefOpen === true, render a full-screen, highly blurred glassmorphic overlay (fixed inset-0 z-[100] flex items-center justify-center backdrop-blur-3xl bg-black/80).
+
+The Card: Center a premium glass card (bg-white/5 border border-white/10 rounded-[32px] p-8 max-w-lg w-full shadow-2xl).
+
+Header: "Session Complete."
+
+Subtitle: "Calibrate the AI by logging your actual exertion. This trains your N=1 actuarial model."
+
+3. The Subjective Inputs
+Input 1: Actual RPE (Slider): * Add a 1-10 slider labeled "Average Perceived Exertion (Actual RPE)".
+
+Use React state to track the value.
+
+Add dynamic helper text under the slider based on the value (e.g., 1-4: "Light Recovery", 5-7: "Moderate/Target", 8-10: "Maximal/CNS Taxing").
+
+Input 2: System Fatigue (Pill Toggles):
+
+Label: "How does your central nervous system feel?"
+
+Create a sleek 3-segment toggle: [ Under-Stimulated ], [ Perfectly Stimulated ], [ Over-Taxed ].
+
+Input 3: Joint/Tissue Friction:
+
+Add a subtle text area (bg-black/20 border-white/10 rounded-xl p-3) with the placeholder: "Any joint pain, tweaks, or excessive soreness to note?"
+
+4. The "Close the Loop" Action
+At the bottom of the card, add a glowing, premium button: Log Session & Update AI.
+
+The Action: When clicked:
+
+Show a brief loading state on the button (e.g., "Recalibrating baseline...").
+
+Simulate sending this data to the backend (use a 1-second setTimeout).
+
+Close the modal (setIsDebriefOpen(false)).
+
+End the active session (isActiveSession(false)).
+
+Reset the session states to return the user cleanly to the main Fitness overview.
+
+Execution Mandate:
+Provide the updated React code for the FitnessView component. Ensure the modal overlay successfully blocks out the background workout screen and that the inputs feel native to iOS. The final submit action must cleanly reset the UI back to the planning phase.
