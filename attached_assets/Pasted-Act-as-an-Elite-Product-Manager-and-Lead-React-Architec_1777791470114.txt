@@ -1,0 +1,45 @@
+Act as an Elite Product Manager and Lead React Architect. We need to implement a "Device Integration Modal" for BioSync OS so users can connect alternative hardware (Oura, Fitbit, Whoop, etc.).
+
+STRICT MANDATE: Maintain the premium "Liquid Glass" iOS aesthetic (bg-white/5 backdrop-blur-xl border-white/10).
+
+1. The Trigger UI (The Add Icon)
+Locate the LIVE TELEMETRY header section on the Health dashboard where the 🟢 Apple Health Synced badge is currently displayed.
+
+Right next to this badge, add a small, sleek + icon button.
+
+Styling: Make it a circular glassmorphic button (e.g., w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition-all cursor-pointer).
+
+2. The State Logic
+Create a React state to manage the modal visibility: const [isDeviceModalOpen, setIsDeviceModalOpen] = useState(false);
+
+Create a React state to manage the currently active device if one doesn't already exist (e.g., const [activeDevice, setActiveDevice] = useState('Apple Health');). Update the telemetry badge to dynamically display 🟢 ${activeDevice} Synced.
+
+3. The Device Integration Modal
+When the + button is clicked, open a full-screen, highly blurred glassmorphic overlay modal (backdrop-blur-3xl bg-black/80 z-50).
+
+Modal Layout: Create a sleek, centered glass card (bg-white/5 border border-white/10 rounded-[32px] p-8 max-w-md w-full).
+
+Header: Add a title "Connect Integrations" and a subtitle "Select your primary biometric source."
+
+The Device List: Render a vertical list of premium integration cards for the following devices:
+
+Oura Ring (Subtext: "HRV, Sleep, Temperature")
+
+Whoop 4.0 (Subtext: "Strain, Recovery, Sleep")
+
+Fitbit (Subtext: "Steps, HR, Sleep Stages")
+
+Garmin (Subtext: "Body Battery, V02 Max")
+
+Card Styling: Each device card should look like an iOS settings row (bg-white/5 hover:bg-white/10 rounded-xl p-4 flex justify-between items-center cursor-pointer transition-all).
+
+The Interaction: When a user clicks a device card:
+
+Show a quick simulated loading state on that card (e.g., change the text to "Authenticating...").
+
+After 1 second, update the activeDevice state to the new device name.
+
+Automatically close the modal.
+
+Execution Mandate:
+Provide the updated React code for the Dashboard/Health view. Ensure the + button is perfectly aligned with the existing badge, the modal transitions smoothly, and clicking a device dynamically updates the badge on the main dashboard. Output the complete necessary code.

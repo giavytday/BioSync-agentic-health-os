@@ -531,7 +531,9 @@ function MealCard({ mealBase, pool }: { mealBase: MealDef; pool: MealDef[] }) {
         style={{ background: "rgba(255,255,255,0.045)", border: "1px solid rgba(255,255,255,0.08)", boxShadow: "0 24px 64px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.06)" }}>
 
         {/* Edge-to-edge HD image */}
-        <button onClick={() => setExpanded((v) => !v)} className="w-full text-left block">
+        <div role="button" tabIndex={0} onClick={() => setExpanded((v) => !v)}
+          onKeyDown={(e) => e.key === "Enter" && setExpanded((v) => !v)}
+          className="w-full text-left block cursor-pointer">
           <div className="relative overflow-hidden" style={{ aspectRatio: "4/3", maxHeight: "280px" }}>
             <DishImage src={meal.image} animated />
 
@@ -556,7 +558,7 @@ function MealCard({ mealBase, pool }: { mealBase: MealDef; pool: MealDef[] }) {
               </div>
             </div>
           </div>
-        </button>
+        </div>
 
         {/* Macro bars */}
         <div className="px-5 py-3.5" style={{ borderBottom: expanded ? "1px solid rgba(255,255,255,0.06)" : "none" }}>
